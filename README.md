@@ -2,7 +2,7 @@
 
 Bakery commerce platform for an artisan pastry shop in Da Nang, Vietnam: **Next.js web**, **Expo mobile app**, **Node (Hono + Socket.io) API**, **PostgreSQL**.
 
-> **Status:** project skeleton in place (plan step 0.2). No product features yet; see [`docs/plan.md`](docs/plan.md) §13.
+> **Status:** foundations deployed (plan steps 0.2, 0.4–0.6): [web](https://scorns.vercel.app) · [API health](https://scorns-api-zqc3.onrender.com/health). No product features yet; see [`docs/plan.md`](docs/plan.md) §13.
 
 ## Highlights (planned MVP)
 - **OvenDrop**: live oven board with batch countdowns and race-safe reservations (prepaid via VietQR).
@@ -18,6 +18,7 @@ Bakery commerce platform for an artisan pastry shop in Da Nang, Vietnam: **Next.
 | Plan (screens, data, roles, roadmap) | [`docs/plan.md`](docs/plan.md) |
 | Diagrams (architecture, ERD, use cases, sequences…) | [`docs/diagrams/`](docs/diagrams/README.md) |
 | Architecture decisions | [`docs/adr/`](docs/adr/README.md) |
+| Deployment and CI/CD | [`docs/deployment.md`](docs/deployment.md) |
 | Mobile primer for web developers | [`docs/learning/mobile-for-web-devs.md`](docs/learning/mobile-for-web-devs.md) |
 | Test cases | [`docs/testing/test-cases.csv`](docs/testing/test-cases.csv) |
 | AI agent instructions | [`AGENTS.md`](AGENTS.md), [`.agents/`](.agents) |

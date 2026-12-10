@@ -525,14 +525,14 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 - [ ] **0.3 CI trên GitHub Actions**
   - Làm: workflow `ci.yml` chạy lint, typecheck, test trên mỗi push/PR; bật branch protection cho `main`.
   - Kiểm tra: mở PR thử thì thấy dấu ✅; cố tình làm hỏng lint thì thấy ❌.
-- [ ] **0.4 Design tokens và trang styleguide**
+- [x] **0.4 Design tokens và trang styleguide**
   - Làm: `packages/ui-tokens` (bảng màu §11), theme Tailwind v4 cho web, cài shadcn/ui, font Playfair Display + Be Vietnam Pro, trang `/dev/styleguide`.
   - Kiểm tra: trang hiển thị đủ 13 màu, chữ "Bánh sừng bò nướng mẻ đầu" hiện đúng dấu; công cụ kiểm tra tương phản của trình duyệt không báo lỗi.
-- [ ] **0.5 API "hello" và deploy Render**
+- [x] **0.5 API "hello" và deploy Render**
   - Làm: Hono + `/health` (trả version, uptime, kết nối DB), gắn Socket.io chung server, sự kiện `ping/pong`, log bằng pino; deploy lên Render.
   - Kiểm tra: `curl https://<api>/health` trả `{"status":"ok"}`; trang `/dev/realtime` trên web thấy `pong`.
   - 🎓 Server HTTP vs WebSocket; Render ngủ và thức như thế nào.
-- [ ] **0.6 Web deploy Vercel và proxy `/api`**
+- [x] **0.6 Web deploy Vercel và proxy `/api`**
   - Làm: Next.js gọi `/api/health` qua rewrites tới Render; mỗi PR có link preview.
   - Kiểm tra: trang chủ trên Vercel hiện "API OK" (lấy từ Render).
 - [ ] **0.7 Khung app Expo**
