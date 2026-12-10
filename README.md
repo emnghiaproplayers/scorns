@@ -1,5 +1,7 @@
 # 🥐 Scorns
 
+[![CI](https://github.com/emnghiaproplayers/scorns/actions/workflows/ci.yml/badge.svg)](https://github.com/emnghiaproplayers/scorns/actions/workflows/ci.yml)
+
 Bakery commerce platform for an artisan pastry shop in Da Nang, Vietnam: **Next.js web**, **Expo mobile app**, **Node (Hono + Socket.io) API**, **PostgreSQL**.
 
 > **Status:** foundations deployed (plan steps 0.2, 0.4–0.6): [web](https://scorns.vercel.app) · [API health](https://scorns-api-zqc3.onrender.com/health). No product features yet; see [`docs/plan.md`](docs/plan.md) §13.
