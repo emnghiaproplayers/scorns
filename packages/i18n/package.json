@@ -1,0 +1,24 @@
+{
+  "name": "@scorns/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./vi.json": "./messages/vi.json",
+    "./en.json": "./messages/en.json"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "check": "node scripts/check.ts",
+    "test": "node scripts/check.ts"
+  },
+  "dependencies": {
+    "@scorns/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@scorns/config": "workspace:*",
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.3"
+  }
+}

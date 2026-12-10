@@ -1,0 +1,21 @@
+{
+  "home": {
+    "title": "Scorns",
+    "tagline": "Tiệm bánh thủ công ở Đà Nẵng"
+  },
+  "health": {
+    "ok": "API hoạt động tốt",
+    "unreachable": "Chưa kết nối được API",
+    "checking": "Đang kiểm tra API…"
+  },
+  "tabs": {
+    "oven": "Tủ bánh",
+    "orders": "Đơn hàng",
+    "rewards": "Ưu đãi",
+    "chat": "Hỏi quầy",
+    "profile": "Tài khoản"
+  },
+  "common": {
+    "comingSoon": "Sắp ra mắt"
+  }
+}

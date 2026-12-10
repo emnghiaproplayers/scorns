@@ -1,0 +1,21 @@
+{
+  "home": {
+    "title": "Scorns",
+    "tagline": "An artisan bakery in Da Nang"
+  },
+  "health": {
+    "ok": "API is healthy",
+    "unreachable": "Cannot reach the API",
+    "checking": "Checking the API…"
+  },
+  "tabs": {
+    "oven": "Oven",
+    "orders": "Orders",
+    "rewards": "Rewards",
+    "chat": "Ask us",
+    "profile": "Profile"
+  },
+  "common": {
+    "comingSoon": "Coming soon"
+  }
+}

@@ -1,0 +1,16 @@
+/* Tailwind v4 theme. Must mirror colors.json (enforced by theme.test.ts). */
+@theme {
+  --color-espresso: #3b2a1e;
+  --color-mocha: #5a4636;
+  --color-cocoa: #6b4226;
+  --color-crust: #8c5a35;
+  --color-caramel: #b7793a;
+  --color-mustard: #d4a24c;
+  --color-butter: #ebcb8b;
+  --color-latte: #d9c6a5;
+  --color-cream: #f6eedc;
+  --color-parchment: #fbf7ee;
+  --color-sage: #5e6e45;
+  --color-brick: #9e3b2a;
+  --color-dusty: #46667a;
+}

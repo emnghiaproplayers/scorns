@@ -1,0 +1,26 @@
+# Diagrams index
+
+All diagrams are Mermaid and render natively on GitHub and in Antigravity's Markdown preview. Colours follow the Scorns vintage palette (see `docs/plan.md` §11).
+
+| # | File | Type | Shows |
+|---|---|---|---|
+| 01 | [system-context](01-system-context.md) | Flowchart (C4 L1) | Users, Scorns, external services |
+| 02 | [container-architecture](02-container-architecture.md) | Flowchart (C4 L2/L3) | Web, mobile, API modules, adapters, DB; request lifecycle |
+| 03 | [monorepo-structure](03-monorepo-structure.md) | Dependency graph | Apps ↔ packages imports, folder tree |
+| 04 | [deployment](04-deployment.md) | Deployment | Vercel, Render, Neon, GitHub Actions, EAS; environments |
+| 05 | [erd](05-erd.md) | ER diagram | All MVP tables, keys, DB constraints |
+| 06 | [use-cases](06-use-cases.md) | Use case | Customer side & back-office actors |
+| 07 | [sequence-ovendrop-reserve-pay](07-sequence-ovendrop-reserve-pay.md) | Sequence | Reserve → pay → pickup / no-show / expiry |
+| 08 | [sequence-payment-webhook](08-sequence-payment-webhook.md) | Activity + class | Webhook idempotency & edge cases; adapter contract |
+| 09 | [sequence-ai-agent](09-sequence-ai-agent.md) | Sequence + flow | Tool calling, approval, handoff, fallback, guardrails |
+| 10 | [sequence-auth-otp](10-sequence-auth-otp.md) | Sequence | Guest OTP, Google on Expo, cookies & realtime token |
+| 11 | [state-order](11-state-order.md) | State machine | Order lifecycle + side effects |
+| 12 | [state-bake-batch](12-state-bake-batch.md) | State + Gantt | Batch lifecycle, reservation windows timeline |
+| 13 | [activity-costing](13-activity-costing.md) | Activity + class | Price change → margins; batch scaler; domain API |
+| 14 | [loyalty-flow](14-loyalty-flow.md) | Activity | Earn, redeem, expire, reverse, reconcile; tiers |
+| 15 | [screen-flow](15-screen-flow.md) | Sitemap | Web storefront, back office, mobile navigation |
+| 16 | [code-sharing-web-mobile](16-code-sharing-web-mobile.md) | Flowchart + table | What's shared vs. per platform |
+| 17 | [realtime-events](17-realtime-events.md) | Flow + sequence | Socket rooms, events, connection lifecycle |
+| 18 | [cicd-pipeline](18-cicd-pipeline.md) | Flow + gitGraph | CI checks, deploys, branch naming |
+| 19 | [roadmap-gantt](19-roadmap-gantt.md) | Gantt | 6-week plan |
+| 20 | [test-pyramid](20-test-pyramid.md) | Pyramid + table | Test layers, cadence |

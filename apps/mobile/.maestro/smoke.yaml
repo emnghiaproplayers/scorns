@@ -1,0 +1,5 @@
+# Run against a development build: maestro test apps/mobile/.maestro/
+appId: host.exp.exponent
+---
+- launchApp
+- assertVisible: "Scorns"
