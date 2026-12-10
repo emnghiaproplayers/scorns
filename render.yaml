@@ -9,7 +9,6 @@ services:
     # Deploy only after the GitHub Actions checks pass.
     autoDeployTrigger: checksPass
     buildCommand: >-
-      corepack enable &&
       pnpm install --frozen-lockfile --prod=false &&
       pnpm turbo run build --filter=api &&
       pnpm --filter @scorns/db migrate:deploy &&
