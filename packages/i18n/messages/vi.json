@@ -17,5 +17,28 @@
   },
   "common": {
     "comingSoon": "Sắp ra mắt"
+  },
+  "styleguide": {
+    "title": "Bảng phong cách",
+    "colors": "Màu sắc",
+    "typography": "Chữ",
+    "components": "Thành phần",
+    "sample": "Bánh sừng bò nướng mẻ đầu",
+    "link": "Liên kết mẫu",
+    "primary": "Đặt bánh",
+    "secondary": "Giữ suất",
+    "outline": "Xem thêm",
+    "destructive": "Hủy đơn",
+    "fresh": "Mới ra lò",
+    "inStock": "Còn hàng",
+    "soldOut": "Hết hàng",
+    "preparing": "Đang chuẩn bị",
+    "productName": "Bánh sừng bò bơ"
+  },
+  "realtime": {
+    "title": "Kiểm tra realtime",
+    "connected": "Đã kết nối",
+    "connecting": "Đang kết nối…",
+    "waiting": "Đang chờ phản hồi…"
   }
 }

@@ -17,7 +17,7 @@ export function healthRoutes(checkDatabase: () => Promise<Health['database']>) {
     return context.json(
       {
         status: 'ok' as const,
-        version: process.env.RENDER_GIT_COMMIT ?? 'dev',
+        version: process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'dev',
         uptimeSeconds: Math.floor(process.uptime()),
         database: await checkDatabase(),
       },

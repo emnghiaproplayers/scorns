@@ -8,9 +8,26 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: scorns_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Throwaway database that only exists during this job.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/scorns_ci
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -24,3 +41,7 @@ jobs:
       - run: pnpm test
       - run: pnpm i18n:check
       - run: pnpm build
+      - name: Apply migrations and seed on a fresh database
+        run: pnpm --filter @scorns/db migrate:deploy && pnpm db:seed
+      - name: Bundle the Android app
+        run: pnpm --filter mobile exec expo export --platform android --output-dir /tmp/expo-export

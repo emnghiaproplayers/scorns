@@ -8,7 +8,7 @@ import { createRealtimeServer } from './server';
 describe('realtime server', () => {
   it('answers ping with pong', async () => {
     const httpServer = createServer();
-    const server = createRealtimeServer(httpServer, 'http://localhost:3000');
+    const server = createRealtimeServer(httpServer, ['http://localhost:3000']);
     await new Promise<void>((resolve) => httpServer.listen(0, resolve));
     const { port } = httpServer.address() as AddressInfo;
     const client: Socket<ServerToClientEvents, ClientToServerEvents> = io(

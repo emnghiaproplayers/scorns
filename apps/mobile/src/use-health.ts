@@ -11,6 +11,8 @@ export function useHealth() {
       if (!response.ok) throw new Error(`Health check failed with ${response.status}`);
       return healthSchema.parse(await response.json());
     },
-    retry: 1,
+    // Long enough to cover a Render cold start.
+    retry: 8,
+    retryDelay: 7000,
   });
 }

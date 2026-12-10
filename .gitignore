@@ -22,6 +22,7 @@ apps/mobile/ios/
 .env
 .env.*
 !.env.example
+!apps/mobile/.env.example
 *.pem
 
 # tests

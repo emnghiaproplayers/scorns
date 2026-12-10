@@ -1,7 +1,52 @@
 @import "tailwindcss";
 @import "@scorns/ui-tokens/theme.css";
 
+/* shadcn/ui semantic colours, mapped onto the Scorns tokens. */
 @theme inline {
   --font-heading: var(--font-playfair), serif;
   --font-body: var(--font-be-vietnam), sans-serif;
+
+  --color-background: var(--color-cream);
+  --color-foreground: var(--color-espresso);
+  --color-card: var(--color-parchment);
+  --color-card-foreground: var(--color-espresso);
+  --color-popover: var(--color-parchment);
+  --color-popover-foreground: var(--color-espresso);
+  --color-primary: var(--color-cocoa);
+  --color-primary-foreground: var(--color-cream);
+  --color-secondary: var(--color-butter);
+  --color-secondary-foreground: var(--color-espresso);
+  --color-muted: var(--color-latte);
+  --color-muted-foreground: var(--color-mocha);
+  --color-accent: var(--color-butter);
+  --color-accent-foreground: var(--color-espresso);
+  --color-destructive: var(--color-brick);
+  --color-destructive-foreground: var(--color-cream);
+  --color-border: var(--color-latte);
+  --color-input: var(--color-latte);
+  --color-ring: var(--color-crust);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply min-h-screen bg-background font-body text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
 }

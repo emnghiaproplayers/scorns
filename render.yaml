@@ -1,0 +1,29 @@
+# Render Blueprint for the API. Secrets (sync: false) are typed into the dashboard, never committed.
+services:
+  - type: web
+    name: scorns-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    # Deploy only after the GitHub Actions checks pass.
+    autoDeployTrigger: checksPass
+    buildCommand: >-
+      corepack enable &&
+      pnpm install --frozen-lockfile --prod=false &&
+      pnpm turbo run build --filter=api &&
+      pnpm --filter @scorns/db migrate:deploy &&
+      pnpm --filter @scorns/db seed
+    startCommand: node apps/api/dist/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false

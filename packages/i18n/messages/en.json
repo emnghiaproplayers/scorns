@@ -17,5 +17,28 @@
   },
   "common": {
     "comingSoon": "Coming soon"
+  },
+  "styleguide": {
+    "title": "Style guide",
+    "colors": "Colours",
+    "typography": "Typography",
+    "components": "Components",
+    "sample": "First batch of croissants",
+    "link": "Sample link",
+    "primary": "Order",
+    "secondary": "Reserve",
+    "outline": "See more",
+    "destructive": "Cancel order",
+    "fresh": "Fresh out",
+    "inStock": "In stock",
+    "soldOut": "Sold out",
+    "preparing": "Preparing",
+    "productName": "Butter croissant"
+  },
+  "realtime": {
+    "title": "Realtime check",
+    "connected": "Connected",
+    "connecting": "Connecting…",
+    "waiting": "Waiting for a reply…"
   }
 }

@@ -3,9 +3,9 @@ import type { ClientToServerEvents, ServerToClientEvents } from '@scorns/shared/
 import { Server } from 'socket.io';
 
 /** Attaches Socket.io to the HTTP server. Token handshake and rooms arrive with plan step 3.1. */
-export function createRealtimeServer(httpServer: HttpServer, webOrigin: string) {
+export function createRealtimeServer(httpServer: HttpServer, webOrigins: string[]) {
   const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
-    cors: { origin: webOrigin },
+    cors: { origin: webOrigins },
   });
 
   io.on('connection', (socket) => {

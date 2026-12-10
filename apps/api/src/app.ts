@@ -11,6 +11,21 @@ export type AppDependencies = {
 export function createApp({ checkDatabase }: AppDependencies) {
   const app = new OpenAPIHono();
 
+  app.use(async (context, next) => {
+    const startedAt = Date.now();
+    await next();
+    // Path only: query strings may carry personal data.
+    logger.info(
+      {
+        method: context.req.method,
+        path: context.req.path,
+        status: context.res.status,
+        durationMs: Date.now() - startedAt,
+      },
+      'request',
+    );
+  });
+
   app.onError((error, context) => {
     if (error instanceof AppError) {
       return context.json(
