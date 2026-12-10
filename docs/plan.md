@@ -522,7 +522,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
   - Làm: pnpm workspaces, Turborepo, `packages/config` (tsconfig, Biome), khung trống cho `apps/web`, `apps/api`, `apps/mobile` và các `packages/*`.
   - Kiểm tra: `pnpm install && pnpm build && pnpm lint && pnpm typecheck` đều xanh; `pnpm turbo run build` lần 2 báo *cache hit*.
   - 🎓 Monorepo là gì, workspace, Turborepo cache.
-- [ ] **0.3 CI trên GitHub Actions**
+- [x] **0.3 CI trên GitHub Actions**
   - Làm: workflow `ci.yml` chạy lint, typecheck, test trên mỗi push/PR; bật branch protection cho `main`.
   - Kiểm tra: mở PR thử thì thấy dấu ✅; cố tình làm hỏng lint thì thấy ❌.
 - [x] **0.4 Design tokens và trang styleguide**
