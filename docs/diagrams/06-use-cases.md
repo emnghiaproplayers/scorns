@@ -49,7 +49,7 @@ flowchart LR
 
   UC3 -. include .-> UC5
   UC4 -. include .-> UC5
-  UC4 -. "include (guest)" .-> UC6
+  UC4 -. "extend (phone not verified)" .-> UC6
   UC8 -. extend .-> UC9
   UC9 -. include .-> UC10
   UC10 -. include .-> UC3
