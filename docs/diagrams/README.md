@@ -1,6 +1,6 @@
 # Diagrams index
 
-All diagrams are Mermaid and render natively on GitHub and in Antigravity's Markdown preview. Colours follow the Scorns vintage palette (see `docs/plan.md` §11).
+The diagrams to read and edit are the draw.io files in [`drawio/`](drawio/) (same file names, one page per diagram; open them with [app.diagrams.net](https://app.diagrams.net) or the draw.io extension). The Markdown files below hold the same content as Mermaid text, so it can also be read on GitHub. Colours follow the Scorns vintage palette (see `docs/plan.md` §11).
 
 | # | File | Type | Shows |
 |---|---|---|---|
