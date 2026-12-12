@@ -7,14 +7,214 @@ datasource db {
   provider = "postgresql"
 }
 
+// ---------------------------------------------------------------- Store
+
 /// A physical shop. Per-store tables reference it through branchId.
 model Branch {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  name         String
+  address      String
+  lat          Float?
+  lng          Float?
+  timezone     String   @default("Asia/Ho_Chi_Minh")
+  openingHours Json?    @map("opening_hours")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  staff    User[]
+  settings StoreSetting[]
+
+  @@map("branch")
+}
+
+/// Key-value configuration of one branch (hold minutes, VND per point, ...).
+model StoreSetting {
   id        String   @id @default(cuid())
-  slug      String   @unique
-  name      String
-  address   String
+  branchId  String   @map("branch_id")
+  key       String
+  value     Json
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  @@map("branch")
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, key])
+  @@map("store_setting")
+}
+
+// ---------------------------------------------------------------- Users (Better Auth)
+// Field names of User, Session, Account and Verification follow Better Auth 1.7
+// core schema plus the admin and phoneNumber plugins. Do not rename them.
+
+enum UserRole {
+  CUSTOMER
+  COUNTER_STAFF
+  BAKER
+  SHIPPER
+  OWNER
+
+  @@map("user_role")
+}
+
+model User {
+  id                  String    @id @default(cuid())
+  name                String
+  /// Required by Better Auth. Phone-only accounts get a placeholder address.
+  email               String    @unique
+  emailVerified       Boolean   @default(false) @map("email_verified")
+  image               String?
+  phoneNumber         String?   @unique @map("phone_number")
+  phoneNumberVerified Boolean?  @map("phone_number_verified")
+  role                UserRole  @default(CUSTOMER)
+  banned              Boolean?  @default(false)
+  banReason           String?   @map("ban_reason")
+  banExpires          DateTime? @map("ban_expires")
+  locale              String    @default("vi")
+  /// Set for staff only.
+  branchId            String?   @map("branch_id")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  branch   Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  sessions Session[]
+  accounts Account[]
+
+  @@index([branchId])
+  @@map("user")
+}
+
+model Session {
+  id             String   @id @default(cuid())
+  expiresAt      DateTime @map("expires_at")
+  token          String   @unique
+  ipAddress      String?  @map("ip_address")
+  userAgent      String?  @map("user_agent")
+  userId         String   @map("user_id")
+  impersonatedBy String?  @map("impersonated_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id")
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------------------------------------------------------------- Catalog
+
+enum Allergen {
+  GLUTEN
+  DAIRY
+  EGG
+  NUTS
+
+  @@map("allergen")
+}
+
+enum ReheatDevice {
+  AIR_FRYER
+  OVEN
+
+  @@map("reheat_device")
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  /// { "vi": string, "en": string }
+  name      Json
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  products Product[]
+
+  @@map("category")
+}
+
+model Product {
+  id           String     @id @default(cuid())
+  categoryId   String     @map("category_id")
+  slug         String     @unique
+  /// { "vi": string, "en": string }
+  name         Json
+  description  Json
+  priceVnd     Int        @map("price_vnd")
+  allergens    Allergen[]
+  storageNotes Json       @map("storage_notes")
+  isActive     Boolean    @default(true) @map("is_active")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  category     Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images       ProductImage[]
+  reheatGuides ReheatGuide[]
+
+  @@index([categoryId])
+  @@map("product")
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String   @map("product_id")
+  url       String
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("product_image")
+}
+
+model ReheatGuide {
+  id           String       @id @default(cuid())
+  productId    String       @map("product_id")
+  device       ReheatDevice
+  temperatureC Int          @map("temperature_c")
+  durationSec  Int          @map("duration_sec")
+  /// Array of { "vi": string, "en": string }
+  steps        Json
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, device])
+  @@map("reheat_guide")
 }

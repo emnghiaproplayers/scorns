@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createPrismaClient } from '../src/index';
+import { branch, categories, products, reheatGuides, storeSettings } from './seed-data';
 
 const envFile = fileURLToPath(new URL('../../../.env', import.meta.url));
 if (existsSync(envFile)) process.loadEnvFile(envFile);
@@ -10,12 +11,64 @@ if (!connectionString) throw new Error('DATABASE_URL is required to seed the dat
 
 const prisma = createPrismaClient(connectionString);
 
-// Idempotent: products, rewards and staff accounts arrive with plan step 1.1.
-const branch = { name: 'Scorns Da Nang', address: 'Da Nang, Vietnam' };
-await prisma.branch.upsert({
-  where: { slug: 'da-nang' },
-  create: { slug: 'da-nang', ...branch },
-  update: branch,
+// Idempotent and non-destructive: rows are created when missing and never overwritten, because this
+// runs on every deploy and must not undo what the owner edits in the admin screens.
+const { openingHours } = branch;
+let shop = await prisma.branch.upsert({
+  where: { slug: branch.slug },
+  create: branch,
+  update: {},
 });
+if (shop.openingHours === null) {
+  shop = await prisma.branch.update({ where: { id: shop.id }, data: { openingHours } });
+}
+
+for (const [key, value] of Object.entries(storeSettings)) {
+  await prisma.storeSetting.upsert({
+    where: { branchId_key: { branchId: shop.id, key } },
+    create: { branchId: shop.id, key, value },
+    update: {},
+  });
+}
+
+const categoryIds = new Map<string, string>();
+for (const [sortOrder, category] of categories.entries()) {
+  const row = await prisma.category.upsert({
+    where: { slug: category.slug },
+    create: { ...category, sortOrder },
+    update: {},
+  });
+  categoryIds.set(category.slug, row.id);
+}
+
+const productIds = new Map<string, string>();
+for (const { category, ...data } of products) {
+  const categoryId = categoryIds.get(category);
+  if (!categoryId) throw new Error(`Unknown category "${category}" for ${data.slug}`);
+  const row = await prisma.product.upsert({
+    where: { slug: data.slug },
+    create: { ...data, categoryId },
+    update: {},
+  });
+  productIds.set(data.slug, row.id);
+}
+
+for (const { slug, ...guide } of reheatGuides) {
+  const productId = productIds.get(slug);
+  if (!productId) throw new Error(`Unknown product "${slug}" in reheat guides`);
+  await prisma.reheatGuide.upsert({
+    where: { productId_device: { productId, device: guide.device } },
+    create: { ...guide, productId },
+    update: {},
+  });
+}
+
+const counts = {
+  branches: await prisma.branch.count(),
+  settings: await prisma.storeSetting.count(),
+  categories: await prisma.category.count(),
+  products: await prisma.product.count(),
+  reheatGuides: await prisma.reheatGuide.count(),
+};
 await prisma.$disconnect();
-console.log('Seed complete');
+console.log('Seed complete', counts);

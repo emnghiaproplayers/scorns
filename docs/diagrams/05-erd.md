@@ -53,13 +53,17 @@ erDiagram
   User {
     String id PK
     String name
-    String email UK "nullable"
-    String phoneNumber UK "E.164 +84..."
+    String email UK "required by Better Auth; placeholder for phone-only accounts"
+    Boolean emailVerified
+    String image "nullable"
+    String phoneNumber UK "nullable, E.164 +84..."
     Boolean phoneNumberVerified
     String role "CUSTOMER|COUNTER_STAFF|BAKER|SHIPPER|OWNER"
     String locale "vi|en"
     String branchId FK "staff only"
     Boolean banned
+    String banReason "nullable"
+    DateTime banExpires "nullable"
   }
   Session {
     String id PK
@@ -72,6 +76,12 @@ erDiagram
     String userId FK
     String providerId "google|credential"
     String accountId
+  }
+  Verification {
+    String id PK
+    String identifier
+    String value "OTP or token"
+    DateTime expiresAt
   }
   Address {
     String id PK
@@ -104,7 +114,7 @@ erDiagram
     Json name
     Json description
     Int priceVnd
-    String[] allergens "gluten,dairy,egg,nuts"
+    Allergen[] allergens "GLUTEN|DAIRY|EGG|NUTS"
     Json storageNotes
     Boolean isActive
   }
