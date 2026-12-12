@@ -12,7 +12,8 @@
     "migrate:deploy": "tsx scripts/check-database-url.ts && prisma migrate deploy",
     "seed": "tsx prisma/seed.ts",
     "studio": "prisma studio",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "vitest run"
   },
   "dependencies": {
     "@prisma/adapter-pg": "~7.10.1",
@@ -23,6 +24,7 @@
     "@types/node": "^24.0.0",
     "prisma": "~7.10.1",
     "tsx": "^4.23.15",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.12"
   }
 }

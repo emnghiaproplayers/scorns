@@ -9,6 +9,10 @@
 
 Health check: `/health` on the API, or `/api/health` through the web proxy.
 
+Local development uses a separate Neon branch, `dev` (copied from `production`), so that new
+migrations and seed data are tried there first. Only the local `.env` points at it; Render keeps
+pointing at `production`.
+
 ## How a change reaches production
 1. Push or merge to `main`.
 2. GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, tests, i18n check, build,

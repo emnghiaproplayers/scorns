@@ -1,0 +1,212 @@
+// Sample catalog. Prices and reheat settings are placeholders for the demo, not real ones.
+// Kept free of database code so it can be tested on its own.
+
+type Text = { vi: string; en: string };
+type Allergen = 'GLUTEN' | 'DAIRY' | 'EGG' | 'NUTS';
+
+const text = (vi: string, en: string): Text => ({ vi, en });
+
+export const branch = {
+  slug: 'da-nang',
+  name: 'Scorns Da Nang',
+  address: 'Da Nang, Vietnam',
+  openingHours: { open: '06:30', close: '20:00' },
+};
+
+/** Defaults from the business rules (docs/plan.md §9). */
+export const storeSettings = {
+  holdMinutes: 10,
+  pickupGraceMinutes: 30,
+  noShowVoucherDays: 30,
+  vndPerPoint: 10_000,
+  pointsExpiryMonths: 12,
+  marginWarningPercent: 60,
+};
+
+export const categories = [
+  { slug: 'croissant', name: text('Bánh sừng bò', 'Croissants') },
+  { slug: 'sweet-pastry', name: text('Bánh ngọt', 'Sweet pastries') },
+  { slug: 'bread', name: text('Bánh mì', 'Bread') },
+  { slug: 'cake', name: text('Bánh kem', 'Cakes') },
+  { slug: 'cookie', name: text('Bánh quy', 'Cookies') },
+  { slug: 'savory', name: text('Bánh mặn', 'Savoury') },
+];
+
+const storage = {
+  flaky: text(
+    'Để nhiệt độ phòng, ngon nhất trong ngày. Không để tủ lạnh.',
+    'Keep at room temperature, best on the day. Do not refrigerate.',
+  ),
+  bread: text(
+    'Bọc kín, để nhiệt độ phòng tối đa 2 ngày.',
+    'Wrap and keep at room temperature for up to 2 days.',
+  ),
+  chilled: text('Bảo quản lạnh, dùng trong 2 ngày.', 'Keep refrigerated and eat within 2 days.'),
+  dry: text('Đậy kín, nơi khô mát, dùng trong 7 ngày.', 'Keep sealed and dry for up to 7 days.'),
+};
+
+function product(
+  category: string,
+  slug: string,
+  priceVnd: number,
+  allergens: Allergen[],
+  storageNotes: Text,
+  name: Text,
+  description: Text,
+) {
+  return { category, slug, priceVnd, allergens, storageNotes, name, description };
+}
+
+export const products = [
+  product(
+    'croissant',
+    'butter-croissant',
+    45_000,
+    ['GLUTEN', 'DAIRY', 'EGG'],
+    storage.flaky,
+    text('Croissant bơ', 'Butter croissant'),
+    text('Vỏ giòn nhiều lớp, thơm mùi bơ.', 'Crisp layers with a deep butter aroma.'),
+  ),
+  product(
+    'croissant',
+    'almond-croissant',
+    55_000,
+    ['GLUTEN', 'DAIRY', 'EGG', 'NUTS'],
+    storage.flaky,
+    text('Croissant hạnh nhân', 'Almond croissant'),
+    text('Nhân kem hạnh nhân, phủ hạnh nhân lát.', 'Almond cream inside, flaked almonds on top.'),
+  ),
+  product(
+    'croissant',
+    'pain-au-chocolat',
+    50_000,
+    ['GLUTEN', 'DAIRY', 'EGG'],
+    storage.flaky,
+    text('Croissant sô-cô-la', 'Pain au chocolat'),
+    text('Hai thanh sô-cô-la trong lớp bột ngàn lớp.', 'Two chocolate batons in laminated dough.'),
+  ),
+  product(
+    'sweet-pastry',
+    'cinnamon-roll',
+    40_000,
+    ['GLUTEN', 'DAIRY', 'EGG'],
+    storage.flaky,
+    text('Cuộn quế', 'Cinnamon roll'),
+    text('Cuộn mềm, đường quế và kem phô mai.', 'Soft swirl with cinnamon sugar and cream cheese.'),
+  ),
+  product(
+    'sweet-pastry',
+    'fruit-tart',
+    60_000,
+    ['GLUTEN', 'DAIRY', 'EGG'],
+    storage.chilled,
+    text('Tart trái cây', 'Fruit tart'),
+    text('Đế bơ giòn, kem trứng và trái cây tươi.', 'Butter shell, custard and fresh fruit.'),
+  ),
+  product(
+    'sweet-pastry',
+    'apple-danish',
+    48_000,
+    ['GLUTEN', 'DAIRY', 'EGG'],
+    storage.flaky,
+    text('Danish táo', 'Apple danish'),
+    text('Táo nấu quế trên đế ngàn lớp.', 'Cinnamon apples on a laminated base.'),
+  ),
+  product(
+    'bread',
+    'sourdough-loaf',
+    75_000,
+    ['GLUTEN'],
+    storage.bread,
+    text('Bánh mì men chua', 'Sourdough loaf'),
+    text('Lên men chậm, vỏ dày, ruột ẩm.', 'Slow fermented, thick crust, moist crumb.'),
+  ),
+  product(
+    'bread',
+    'rye-loaf',
+    70_000,
+    ['GLUTEN'],
+    storage.bread,
+    text('Bánh mì lúa mạch đen', 'Rye loaf'),
+    text('Đậm vị, hơi chua, chắc ruột.', 'Hearty and tangy with a dense crumb.'),
+  ),
+  product(
+    'bread',
+    'baguette',
+    25_000,
+    ['GLUTEN'],
+    storage.bread,
+    text('Bánh mì baguette', 'Baguette'),
+    text('Vỏ giòn, ruột thoáng.', 'Crackling crust and an open crumb.'),
+  ),
+  product(
+    'cake',
+    'tiramisu',
+    65_000,
+    ['GLUTEN', 'DAIRY', 'EGG'],
+    storage.chilled,
+    text('Tiramisu', 'Tiramisu'),
+    text('Mascarpone, cà phê và cacao.', 'Mascarpone, coffee and cocoa.'),
+  ),
+  product(
+    'cake',
+    'basque-cheesecake',
+    70_000,
+    ['DAIRY', 'EGG'],
+    storage.chilled,
+    text('Phô mai nướng Basque', 'Basque cheesecake'),
+    text('Mặt cháy caramel, ruột mềm.', 'Burnt caramel top, soft centre.'),
+  ),
+  product(
+    'cake',
+    'chocolate-cake',
+    60_000,
+    ['GLUTEN', 'DAIRY', 'EGG'],
+    storage.chilled,
+    text('Bánh sô-cô-la', 'Chocolate cake'),
+    text('Bạt ẩm, phủ ganache.', 'Moist sponge under ganache.'),
+  ),
+  product(
+    'cookie',
+    'butter-cookie-box',
+    90_000,
+    ['GLUTEN', 'DAIRY', 'EGG'],
+    storage.dry,
+    text('Hộp bánh quy bơ', 'Butter cookie box'),
+    text('Hộp quy bơ giòn tan.', 'A box of crumbly butter cookies.'),
+  ),
+  product(
+    'cookie',
+    'oat-cookie',
+    20_000,
+    ['GLUTEN', 'DAIRY', 'EGG'],
+    storage.dry,
+    text('Quy yến mạch', 'Oat cookie'),
+    text('Yến mạch giòn rìa, dẻo giữa.', 'Crisp edges, chewy middle.'),
+  ),
+  product(
+    'savory',
+    'ham-cheese-croissant',
+    60_000,
+    ['GLUTEN', 'DAIRY', 'EGG'],
+    storage.chilled,
+    text('Croissant giăm bông phô mai', 'Ham and cheese croissant'),
+    text('Giăm bông và phô mai chảy.', 'Ham with melted cheese.'),
+  ),
+];
+
+const warmSteps = [
+  text('Làm nóng trước 3 phút.', 'Preheat for 3 minutes.'),
+  text('Xếp bánh thành một lớp, không chồng lên nhau.', 'Place in a single layer, not stacked.'),
+  text('Lấy ra, để nguội 1 phút rồi thưởng thức.', 'Take out, rest for a minute and enjoy.'),
+];
+
+export const reheatGuides = [
+  'butter-croissant',
+  'almond-croissant',
+  'pain-au-chocolat',
+  'ham-cheese-croissant',
+].flatMap((slug) => [
+  { slug, device: 'AIR_FRYER' as const, temperatureC: 160, durationSec: 180, steps: warmSteps },
+  { slug, device: 'OVEN' as const, temperatureC: 170, durationSec: 300, steps: warmSteps },
+]);

@@ -541,7 +541,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 
 ### Giai đoạn 1: Dữ liệu, đăng nhập, đa ngôn ngữ (Tuần 1–2)
 
-- [ ] **1.1 Prisma schema v1 + seed**
+- [x] **1.1 Prisma schema v1 + seed**
   - Làm: `packages/db` với Branch, StoreSetting, User (+ bảng Better Auth), Category, Product, ProductImage, ReheatGuide; migration lên Neon; seed 1 chi nhánh Đà Nẵng, 6 danh mục, 15 bánh có tên song ngữ.
   - Kiểm tra: `pnpm db:migrate && pnpm db:seed` chạy xong; Prisma Studio thấy 15 sản phẩm; chạy seed lần 2 không tạo trùng.
   - 🎓 Migration là gì; vì sao tiền lưu bằng số nguyên.
