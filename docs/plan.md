@@ -241,6 +241,8 @@ Ký hiệu giai đoạn: **MVP** = 4–6 tuần đầu · **P2** = Giai đoạn 
 
 ### 7.2. Web, khu quản trị (`/admin`, tùy vai trò)
 
+Khu quản trị là **web co giãn**: mở trên điện thoại thì tự đổi bố cục (bảng thành thẻ xếp dọc, menu thành thanh tab ở đáy, form thành bảng trượt từ đáy). Không làm màn nhân viên trong app Expo.
+
 | ID | Màn hình | Route | Vai trò | Nội dung | GĐ |
 |---|---|---|---|---|---|
 | A01 | Đăng nhập nhân viên | `/admin/login` | Staff | Email + mật khẩu | MVP |
@@ -515,9 +517,10 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 
 ### Giai đoạn 0: Nền móng (Tuần 1, ngày 1–3)
 
-- [ ] **0.1 Đăng ký tài khoản và ghi hạn mức free**
+- [x] **0.1 Đăng ký tài khoản và ghi hạn mức free**
   - Làm: tạo GitHub repo `scorns`, Vercel, Render, Neon, SePay (bật Test mode), Google Cloud (OAuth client), Google AI Studio (Gemini key), Groq, Cloudinary, Expo. Ghi hạn mức free hiện tại vào `docs/accounts.md` (không ghi secret).
   - Kiểm tra: `docs/accounts.md` có đủ 10 dòng; file `.env.example` liệt kê đủ biến (§15).
+  - Tài khoản chưa có thì tạo ở đúng bước cần dùng (cột cuối trong `docs/accounts.md`).
 - [x] **0.2 Khởi tạo monorepo**
   - Làm: pnpm workspaces, Turborepo, `packages/config` (tsconfig, Biome), khung trống cho `apps/web`, `apps/api`, `apps/mobile` và các `packages/*`.
   - Kiểm tra: `pnpm install && pnpm build && pnpm lint && pnpm typecheck` đều xanh; `pnpm turbo run build` lần 2 báo *cache hit*.
@@ -535,10 +538,6 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 - [x] **0.6 Web deploy Vercel và proxy `/api`**
   - Làm: Next.js gọi `/api/health` qua rewrites tới Render; mỗi PR có link preview.
   - Kiểm tra: trang chủ trên Vercel hiện "API OK" (lấy từ Render).
-- [ ] **0.7 Khung app Expo**
-  - Làm: Expo Router, NativeWind dùng chung token, màn hình gọi `/health`.
-  - Kiểm tra: quét QR bằng Expo Go trên điện thoại thấy "API OK" với màu vintage.
-  - 🎓 **Bài mobile #1:** React Native khác React web ở đâu (`View`/`Text` thay `div`/`p`, không có CSS cascade, Metro bundler, Expo Go vs development build).
 
 ### Giai đoạn 1: Dữ liệu, đăng nhập, đa ngôn ngữ (Tuần 1–2)
 
@@ -555,12 +554,8 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 - [ ] **1.4 OTP số điện thoại (giả lập)**
   - Làm: plugin `phoneNumber` + adapter `OtpSender` (`DevOtpSender` ghi log + lưu cho `/dev/otp-inbox`); giới hạn gửi (3 lần/10 phút/SĐT), sai 5 lần thì khóa 15 phút; chuẩn hóa SĐT Việt Nam về dạng `+84…`.
   - Kiểm tra: đăng nhập bằng SĐT trên web, mã hiện ở `/dev/otp-inbox`; test API cho trường hợp khóa sau 5 lần sai; khi `DEMO_MODE=false` thì mọi route `/dev/*` trả 404.
-- [ ] **1.5 Đăng nhập trên app**
-  - Làm: `@better-auth/expo`, lưu phiên trong SecureStore, đăng nhập Google qua trình duyệt hệ thống + deep link, đăng nhập OTP.
-  - Kiểm tra: đăng nhập trên điện thoại, tắt hẳn app rồi mở lại vẫn còn đăng nhập.
-  - 🎓 **Bài mobile #2:** deep link, SecureStore vs AsyncStorage, vì sao app không dùng cookie như web.
 - [ ] **1.6 Song ngữ**
-  - Làm: `packages/i18n` (vi/en), next-intl cho web (`/vi`, `/en`), i18next cho app, nút đổi ngôn ngữ; script kiểm tra thiếu key.
+  - Làm: `packages/i18n` (vi/en), next-intl cho web (`/vi`, `/en`), nút đổi ngôn ngữ (app làm ở giai đoạn M); script kiểm tra thiếu key.
   - Kiểm tra: đổi ngôn ngữ thì toàn bộ chữ đổi theo; `pnpm i18n:check` báo 0 key thiếu.
 
 ### Giai đoạn 2: Menu, đặt hàng, thanh toán (Tuần 2–3)
@@ -590,7 +585,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
   - Làm: checkout bằng tên + SĐT + OTP, xem đơn bằng mã + SĐT.
   - Kiểm tra: E2E `guest-checkout.spec.ts` xanh (đọc OTP từ inbox dev).
 
-### Giai đoạn 3: OvenDrop realtime + giao hàng + app (Tuần 3–4)
+### Giai đoạn 3: OvenDrop realtime + giao hàng (Tuần 3–4)
 
 - [ ] **3.1 Tủ bánh realtime** (W04)
   - Làm: room `branch:{id}:oven`, snapshot khi vào, cập nhật khi giữ/hủy/ra lò; token realtime ngắn hạn.
@@ -601,14 +596,6 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 - [ ] **3.3 Giữ suất trọn vòng + không đến lấy**
   - Làm: cửa sổ giữ chung/giữ sớm, `pickupDeadline`, job `markNoShows` sinh voucher hoàn, nhận hàng bằng mã.
   - Kiểm tra: test API cho 4 tình huống: lấy đúng hạn, không đến, tiền về muộn khi còn hàng, tiền về muộn khi hết hàng (thành `NEEDS_REFUND`).
-- [ ] **3.4 OvenDrop trên app** (M03–M07)
-  - Làm: tab tủ bánh, chi tiết + giữ suất, thanh toán (nút mở app ngân hàng), đơn của tôi; socket tự kết nối lại khi app quay về foreground.
-  - Kiểm tra: giữ suất trên điện thoại thì web thấy số giảm ngay; tắt Wi-Fi rồi bật lại thì app tự cập nhật.
-  - 🎓 **Bài mobile #3:** FlatList vs map, vòng đời app (AppState), giữ kết nối khi chạy nền.
-- [ ] **3.5 Thông báo đẩy**
-  - Làm: `PushSender` (Expo), xin quyền, lưu `PushToken`, gửi khi bánh yêu thích ra lò và khi đơn READY.
-  - Kiểm tra: trên **Android dev build**, bấm "Ra lò" trên web thì điện thoại rung trong ~5 giây.
-  - 🎓 **Bài mobile #4:** dev build vs Expo Go; vì sao iOS push cần tài khoản Apple trả phí.
 - [ ] **3.6 Giao hàng tự giao** (A15, S01–S02)
   - Làm: bản đồ chọn địa chỉ, tính vùng và phí, phân shipper, trang shipper cập nhật trạng thái.
   - Kiểm tra: unit test Haversine với 3 điểm mẫu quanh Đà Nẵng (ví dụ Hội An ngoài 12 km thì không giao); E2E giao một đơn từ đầu tới `DELIVERED`.
@@ -637,7 +624,6 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
   - Kiểm tra: tài khoản Vàng giữ được ở phút −70 (trước giờ mở chung); tài khoản Đồng nhận lỗi `NOT_OPEN_YET`.
 - [ ] **5.4 Hết hạn điểm + hoàn điểm khi hủy**
   - Kiểm tra: test đồng hồ giả qua 12 tháng thì có dòng `EXPIRE` theo FIFO.
-- [ ] **5.5 Màn hình điểm trên app** (M08)
 
 ### Giai đoạn 6: AI Agent (Tuần 5)
 
@@ -652,8 +638,8 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 - [ ] **6.4 Bảo vệ và quan sát**
   - Làm: rate limit, giới hạn token, bộ test prompt injection (10 câu), log vào `ChatMessage`, trang A18.
   - Kiểm tra: 10/10 câu tấn công bị từ chối đúng; tắt Gemini key thì tự chuyển sang Groq.
-- [ ] **6.5 Giao diện chat web + app** (W14, M09)
-  - 🎓 **Bài mobile #5:** stream văn bản trên React Native, bàn phím che ô nhập (KeyboardAvoidingView).
+- [ ] **6.5 Giao diện chat web** (W14)
+  - Kiểm tra: mở ô chat trên mọi trang khách, câu trả lời hiện dần.
 
 ### Giai đoạn 7: QR Hâm nóng (Tuần 5–6)
 
@@ -665,11 +651,36 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 ### Giai đoạn 8: Kiểm thử tổng, tải, hoàn thiện (Tuần 6)
 
 - [ ] **8.1 Bộ E2E Playwright đầy đủ** (8–10 luồng) chạy hằng đêm trong CI.
-- [ ] **8.2 Maestro** 4–5 luồng app. Kiểm tra: `maestro test .maestro/` xanh trên máy ảo Android.
 - [ ] **8.3 k6 LT-01 → LT-05**. Ghi kết quả vào bảng tính và `tests/load/results/`. Kiểm tra: LT-02 đúng 10 đơn thành công.
 - [ ] **8.4 Rà soát bảo mật:** checklist OWASP cơ bản, header bảo mật, CORS, rate limit, không lộ secret (chạy `gitleaks`), test phân quyền đủ mọi vai trò.
-- [ ] **8.5 Build app Android** (APK qua EAS internal distribution hoặc build local) và đính kèm vào GitHub Release.
 - [ ] **8.6 Hồ sơ dự án:** README có ảnh/GIF, video demo 2–3 phút, kịch bản demo, gạch đầu dòng CV (§18).
+
+### Giai đoạn M: App mobile (làm sau, vừa làm vừa học)
+
+Tách riêng để tôi tự học React Native. Agent **không** làm các bước này trừ khi tôi yêu cầu; khi làm thì giải thích từng phần và so sánh với web. Số bước giữ nguyên như cũ để khớp với `docs/testing/` và `docs/learning/`. Khung app (Expo Router, NativeWind, gọi `/health`) đã có, còn bước thử trên điện thoại.
+
+- [ ] **0.7 Khung app Expo**
+  - Làm: Expo Router, NativeWind dùng chung token, màn hình gọi `/health`.
+  - Kiểm tra: quét QR bằng Expo Go trên điện thoại thấy "API OK" với màu vintage.
+  - 🎓 **Bài mobile #1:** React Native khác React web ở đâu (`View`/`Text` thay `div`/`p`, không có CSS cascade, Metro bundler, Expo Go vs development build).
+- [ ] **1.5 Đăng nhập trên app**
+  - Làm: `@better-auth/expo`, lưu phiên trong SecureStore, đăng nhập Google qua trình duyệt hệ thống + deep link, đăng nhập OTP.
+  - Kiểm tra: đăng nhập trên điện thoại, tắt hẳn app rồi mở lại vẫn còn đăng nhập.
+  - 🎓 **Bài mobile #2:** deep link, SecureStore vs AsyncStorage, vì sao app không dùng cookie như web.
+- [ ] **3.4 OvenDrop trên app** (M03–M07)
+  - Làm: tab tủ bánh, chi tiết + giữ suất, thanh toán (nút mở app ngân hàng), đơn của tôi; socket tự kết nối lại khi app quay về foreground.
+  - Kiểm tra: giữ suất trên điện thoại thì web thấy số giảm ngay; tắt Wi-Fi rồi bật lại thì app tự cập nhật.
+  - 🎓 **Bài mobile #3:** FlatList vs map, vòng đời app (AppState), giữ kết nối khi chạy nền.
+- [ ] **3.5 Thông báo đẩy**
+  - Làm: `PushSender` (Expo), xin quyền, lưu `PushToken`, gửi khi bánh yêu thích ra lò và khi đơn READY.
+  - Kiểm tra: trên **Android dev build**, bấm "Ra lò" trên web thì điện thoại rung trong ~5 giây.
+  - 🎓 **Bài mobile #4:** dev build vs Expo Go; vì sao iOS push cần tài khoản Apple trả phí.
+- [ ] **5.5 Màn hình điểm trên app** (M08)
+- [ ] **6.6 Chat AI trên app** (M09)
+  - Kiểm tra: hỏi trên app thì câu trả lời hiện dần; bàn phím không che ô nhập.
+  - 🎓 **Bài mobile #5:** stream văn bản trên React Native, bàn phím che ô nhập (KeyboardAvoidingView).
+- [ ] **8.2 Maestro** 4–5 luồng app. Kiểm tra: `maestro test .maestro/` xanh trên máy ảo Android.
+- [ ] **8.5 Build app Android** (APK qua EAS internal distribution hoặc build local) và đính kèm vào GitHub Release.
 
 ### Giai đoạn 2 của sản phẩm (sau MVP)
 - [ ] P2.1 Visual Box Builder (dnd-kit, xuất phiếu bếp PDF)
