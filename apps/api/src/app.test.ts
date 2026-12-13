@@ -1,8 +1,55 @@
+import {
+  categoryListSchema,
+  type ProductQuery,
+  productListSchema,
+  productSchema,
+} from '@scorns/shared/catalog';
 import { healthSchema } from '@scorns/shared/health';
 import { describe, expect, it } from 'vitest';
 import { createApp } from './app';
+import type { CatalogRepository } from './modules/catalog/repository';
+import { createCatalogService } from './modules/catalog/service';
 
-const app = createApp({ checkDatabase: async () => 'not_configured' });
+const text = { vi: 'Bánh', en: 'Bake' };
+const row = (slug: string) => ({
+  id: `id-${slug}`,
+  categoryId: 'c1',
+  slug,
+  name: text,
+  description: text,
+  priceVnd: 45_000,
+  allergens: ['GLUTEN' as const],
+  storageNotes: text,
+  isActive: true,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+  category: { slug: 'croissant' },
+  images: [],
+});
+
+const rows = ['a-bake', 'b-bake', 'c-bake'].map(row);
+// The fake answers with the columns the service reads; Prisma's own types are richer.
+const repository = {
+  categories: async () => [
+    {
+      id: 'c1',
+      slug: 'croissant',
+      name: text,
+      sortOrder: 0,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+  ],
+  products: async ({ cursor, limit }: ProductQuery) =>
+    rows.filter((r) => !cursor || r.slug > cursor).slice(0, limit + 1),
+  product: async (slug: string) => rows.find((r) => r.slug === slug) ?? null,
+} as unknown as CatalogRepository;
+
+const app = createApp({
+  checkDatabase: async () => 'not_configured',
+  catalog: createCatalogService(repository),
+  webOrigins: ['http://localhost:8081'],
+});
 
 describe('GET /health', () => {
   it('returns a payload that matches the shared contract', async () => {
@@ -15,5 +62,61 @@ describe('GET /health', () => {
     const response = await app.request('/nope');
     expect(response.status).toBe(404);
     expect(await response.json()).toMatchObject({ error: { code: 'NOT_FOUND' } });
+  });
+});
+
+describe('catalog', () => {
+  it('lists categories', async () => {
+    const body = categoryListSchema.parse(await (await app.request('/categories')).json());
+    expect(body.items.map((c) => c.slug)).toEqual(['croissant']);
+  });
+
+  it('pages through products with a cursor', async () => {
+    const first = productListSchema.parse(await (await app.request('/products?limit=2')).json());
+    expect(first.items.map((p) => p.slug)).toEqual(['a-bake', 'b-bake']);
+    expect(first.nextCursor).toBe('b-bake');
+
+    const second = productListSchema.parse(
+      await (await app.request('/products?limit=2&cursor=b-bake')).json(),
+    );
+    expect(second.items.map((p) => p.slug)).toEqual(['c-bake']);
+    expect(second.nextCursor).toBeNull();
+  });
+
+  it('returns only public fields', async () => {
+    const body = (await (await app.request('/products/a-bake')).json()) as Record<string, unknown>;
+    expect(productSchema.parse(body).categorySlug).toBe('croissant');
+    expect(Object.keys(body).sort()).toEqual(Object.keys(productSchema.shape).sort());
+  });
+
+  it('rejects a page that is too large', async () => {
+    const response = await app.request('/products?limit=51');
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: { code: 'INVALID_INPUT' } });
+  });
+
+  it('answers 404 for an unknown product', async () => {
+    const response = await app.request('/products/nope');
+    expect(response.status).toBe(404);
+    expect(await response.json()).toMatchObject({ error: { code: 'NOT_FOUND' } });
+  });
+});
+
+describe('documentation and CORS', () => {
+  it('serves the OpenAPI document and the docs page', async () => {
+    const spec = (await (await app.request('/openapi.json')).json()) as { paths: object };
+    expect(Object.keys(spec.paths)).toEqual(
+      expect.arrayContaining(['/health', '/categories', '/products', '/products/{slug}']),
+    );
+    const docs = await app.request('/docs');
+    expect(docs.status).toBe(200);
+    expect(docs.headers.get('content-type')).toContain('text/html');
+  });
+
+  it('allows only the configured browser origins', async () => {
+    const allowed = await app.request('/health', { headers: { Origin: 'http://localhost:8081' } });
+    expect(allowed.headers.get('access-control-allow-origin')).toBe('http://localhost:8081');
+    const other = await app.request('/health', { headers: { Origin: 'https://example.com' } });
+    expect(other.headers.get('access-control-allow-origin')).toBeNull();
   });
 });

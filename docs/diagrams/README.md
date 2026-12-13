@@ -24,3 +24,4 @@ The diagrams to read and edit are the draw.io files in [`drawio/`](drawio/) (sam
 | 18 | [cicd-pipeline](18-cicd-pipeline.md) | Flow + gitGraph | CI checks, deploys, branch naming |
 | 19 | [roadmap-gantt](19-roadmap-gantt.md) | Gantt | 6-week plan |
 | 20 | [test-pyramid](20-test-pyramid.md) | Pyramid + table | Test layers, cadence |
+| 21 | [sequence-browse-menu](21-sequence-browse-menu.md) | Sequence | Product list: typed client → API → service → database |

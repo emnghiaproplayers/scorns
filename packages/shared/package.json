@@ -6,12 +6,17 @@
   "exports": {
     "./health": "./src/health.ts",
     "./realtime": "./src/realtime.ts",
-    "./locales": "./src/locales.ts"
+    "./locales": "./src/locales.ts",
+    "./api": "./src/api.ts",
+    "./catalog": "./src/catalog.ts",
+    "./client": "./src/client.ts"
   },
   "scripts": {
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@hono/zod-openapi": "^1.6.4",
+    "hono": "^4.13.24",
     "zod": "^4.6.7"
   },
   "devDependencies": {

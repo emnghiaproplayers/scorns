@@ -545,7 +545,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
   - Làm: `packages/db` với Branch, StoreSetting, User (+ bảng Better Auth), Category, Product, ProductImage, ReheatGuide; migration lên Neon; seed 1 chi nhánh Đà Nẵng, 6 danh mục, 15 bánh có tên song ngữ.
   - Kiểm tra: `pnpm db:migrate && pnpm db:seed` chạy xong; Prisma Studio thấy 15 sản phẩm; chạy seed lần 2 không tạo trùng.
   - 🎓 Migration là gì; vì sao tiền lưu bằng số nguyên.
-- [ ] **1.2 Hợp đồng dùng chung**
+- [x] **1.2 Hợp đồng dùng chung**
   - Làm: Zod schema cho Product/Category trong `packages/shared`; API trả dữ liệu đã kiểm tra; Hono RPC client export cho web và app; tài liệu OpenAPI + trang Scalar `/docs`.
   - Kiểm tra: đổi tên một trường trong schema thì `pnpm typecheck` báo lỗi ở cả web và mobile; `/docs` hiển thị API.
 - [ ] **1.3 Better Auth: Google + nhân viên**

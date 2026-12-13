@@ -15,6 +15,7 @@
     "@hono/zod-openapi": "^1.6.4",
     "@prisma/adapter-pg": "~7.10.1",
     "@prisma/client": "~7.10.1",
+    "@scalar/hono-api-reference": "^0.12.31",
     "@scorns/db": "workspace:*",
     "@scorns/shared": "workspace:*",
     "hono": "^4.13.24",

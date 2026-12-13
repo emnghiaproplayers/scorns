@@ -40,5 +40,11 @@
     "connected": "Connected",
     "connecting": "Connecting…",
     "waiting": "Waiting for a reply…"
+  },
+  "catalog": {
+    "title": "Product list (API check)",
+    "loading": "Loading…",
+    "error": "Could not load the list",
+    "empty": "No products yet"
   }
 }
