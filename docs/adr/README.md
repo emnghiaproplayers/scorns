@@ -11,6 +11,7 @@ Short records of *what we decided, why, and what we gave up*. New ADRs use the `
 | [0005](0005-atomic-conditional-update-for-stock.md) | Atomic conditional UPDATE for stock holds | Accepted |
 | [0006](0006-ledger-based-loyalty.md) | Ledger-based loyalty points | Accepted |
 | [0007](0007-ai-agent-tool-approval.md) | AI agent: free LLMs, tool calling, human approval for writes | Accepted |
+| [0008](0008-api-contract-in-shared-package.md) | API contract lives in a shared package | Accepted |
 
 ## Template
 

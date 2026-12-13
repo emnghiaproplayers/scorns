@@ -40,5 +40,11 @@
     "connected": "Đã kết nối",
     "connecting": "Đang kết nối…",
     "waiting": "Đang chờ phản hồi…"
+  },
+  "catalog": {
+    "title": "Danh sách bánh (kiểm tra API)",
+    "loading": "Đang tải…",
+    "error": "Không tải được danh sách",
+    "empty": "Chưa có bánh nào"
   }
 }
