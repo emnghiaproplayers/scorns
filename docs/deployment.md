@@ -15,12 +15,24 @@ pointing at `production`.
 
 ## How a change reaches production
 1. Push or merge to `main`.
-2. GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, tests, i18n check, build,
+2. **CI**, job `verify` in `.github/workflows/ci.yml`: lint, typecheck, tests, i18n check, build,
    migrations and seed against a throwaway Postgres, and an Android bundle.
-3. Render deploys the API **only after those checks pass** (`autoDeployTrigger: checksPass` in
-   `render.yaml`). The build also runs `prisma migrate deploy` and the seed on Neon.
+3. **CD**, job `deploy` in the same workflow, only for `main` and only if `verify` passed: it calls the
+   Render deploy hook for that commit, waits until `/health` reports it, then runs the smoke check.
+   The Render build also runs `prisma migrate deploy` and the seed on Neon.
 4. Vercel deploys the web app on every push, and creates a preview URL for each pull request.
    Vercel does not wait for GitHub Actions.
+
+One-time setup: in Render, open the `scorns-api` service, *Settings → Deploy Hook*, and copy the URL.
+Store it in GitHub as the repository secret `RENDER_DEPLOY_HOOK_URL` (*Settings → Secrets and variables →
+Actions*). The URL is a secret: whoever has it can deploy. Auto-deploy stays off on Render.
+
+## Checking a deploy by hand
+`pnpm smoke` checks that the API reaches the database, lists the catalog, refuses bad input, serves
+`/docs`, and that the website opens and reaches the API. Add `--version <sha>` to require a version.
+
+A workflow cannot simply wait for Render's own auto-deploy: with `checksPass`, Render waits for every
+check on the commit, so the two would wait for each other. That is why the workflow starts the deploy.
 
 ## Environment variables
 | Where | Name | Notes |
@@ -29,6 +41,7 @@ pointing at `production`.
 | Render | `DIRECT_URL` | Neon **direct** connection string, used by migrations (secret) |
 | Render | `WEB_ORIGIN` | Comma-separated origins allowed to open a socket |
 | Render | `NODE_ENV`, `NODE_VERSION` | Set by `render.yaml` |
+| GitHub | `RENDER_DEPLOY_HOOK_URL` | Repository secret used by the `deploy` job (secret) |
 | Vercel | `API_ORIGIN` | API base URL. Baked into the rewrites at build time: redeploy after changing it |
 | Vercel | `DEMO_MODE` | `true` enables `/dev/*` |
 | `apps/mobile/.env` | `EXPO_PUBLIC_API_URL` | API base URL used by the phone |
