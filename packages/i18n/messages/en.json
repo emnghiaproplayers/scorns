@@ -46,5 +46,34 @@
     "loading": "Loading…",
     "error": "Could not load the list",
     "empty": "No products yet"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "account": "Account",
+    "signOut": "Sign out",
+    "google": "Sign in with Google",
+    "googleFailed": "Google sign-in did not work. Please try again later.",
+    "signedInAs": "Hello, {name}",
+    "staffTitle": "Staff sign-in",
+    "email": "Email",
+    "password": "Password",
+    "signingIn": "Signing in…",
+    "wrongLogin": "The email or password is not right.",
+    "tooMany": "Too many attempts. Wait a moment and try again.",
+    "loading": "Loading…",
+    "home": "Back to the home page"
+  },
+  "admin": {
+    "title": "Back office",
+    "noAccess": "This account may not enter the back office.",
+    "yourRole": "Role: {role}",
+    "error": "Could not connect. Try reloading the page.",
+    "roles": {
+      "COUNTER_STAFF": "Counter staff",
+      "BAKER": "Baker",
+      "SHIPPER": "Shipper",
+      "OWNER": "Owner",
+      "CUSTOMER": "Customer"
+    }
   }
 }

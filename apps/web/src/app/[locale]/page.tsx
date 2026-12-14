@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { AccountLink } from '@/components/account-link';
 import { ApiStatus } from '@/components/api-status';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -12,6 +13,7 @@ export default async function HomePage({ params }: Props) {
       <h1 className="text-5xl">{home('title')}</h1>
       <p className="text-mocha">{home('tagline')}</p>
       <ApiStatus />
+      <AccountLink />
     </main>
   );
 }
