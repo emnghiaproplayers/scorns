@@ -1,3 +1,4 @@
+import { type Me, meSchema, USER_ROLES } from '@scorns/shared/auth';
 import {
   categoryListSchema,
   type ProductQuery,
@@ -45,7 +46,24 @@ const repository = {
   product: async (slug: string) => rows.find((r) => r.slug === slug) ?? null,
 } as unknown as CatalogRepository;
 
+const person = (role: Me['role']): Me => ({
+  id: `user-${role}`,
+  name: role,
+  email: `${role.toLowerCase()}@scorns.local`,
+  image: null,
+  role,
+  locale: 'vi',
+  branchId: null,
+});
+// A test signs in by naming a role; the real cookie handling is covered in auth.test.ts.
+const signedInAs = (role: Me['role']) => ({ headers: { 'x-test-role': role } });
+
 const app = createApp({
+  currentUser: async (headers) => {
+    const role = USER_ROLES.find((r) => r === headers.get('x-test-role'));
+    return role ? person(role) : null;
+  },
+  authHandler: async () => new Response('auth'),
   checkDatabase: async () => 'not_configured',
   catalog: createCatalogService(repository),
   webOrigins: ['http://localhost:8081'],
@@ -118,5 +136,30 @@ describe('documentation and CORS', () => {
     expect(allowed.headers.get('access-control-allow-origin')).toBe('http://localhost:8081');
     const other = await app.request('/health', { headers: { Origin: 'https://example.com' } });
     expect(other.headers.get('access-control-allow-origin')).toBeNull();
+  });
+});
+
+describe('who may call what', () => {
+  it('asks for a sign-in on /me', async () => {
+    expect((await app.request('/me')).status).toBe(401);
+  });
+
+  it('describes the signed-in person and forbids caching', async () => {
+    const response = await app.request('/me', signedInAs('CUSTOMER'));
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(meSchema.parse(await response.json()).role).toBe('CUSTOMER');
+  });
+
+  it('keeps anonymous visitors and customers out of /admin', async () => {
+    expect((await app.request('/admin/me')).status).toBe(401);
+    expect((await app.request('/admin/me', signedInAs('CUSTOMER'))).status).toBe(403);
+    // Also for addresses that do not exist yet: the whole prefix is guarded.
+    expect((await app.request('/admin/anything', signedInAs('CUSTOMER'))).status).toBe(403);
+  });
+
+  it.each(['OWNER', 'COUNTER_STAFF', 'BAKER', 'SHIPPER'] as const)('lets %s in', async (role) => {
+    const response = await app.request('/admin/me', signedInAs(role));
+    expect(response.status).toBe(200);
+    expect(meSchema.parse(await response.json()).role).toBe(role);
   });
 });

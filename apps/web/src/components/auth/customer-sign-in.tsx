@@ -1,0 +1,51 @@
+'use client';
+
+import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { authClient } from '@/lib/auth-client';
+
+export function CustomerSignIn() {
+  const t = useTranslations('auth');
+  const locale = useLocale();
+  const { data, isPending } = authClient.useSession();
+  const [failed, setFailed] = useState(false);
+
+  async function signInWithGoogle() {
+    setFailed(false);
+    const back = `/${locale}/login`;
+    const { error } = await authClient.signIn.social({
+      provider: 'google',
+      callbackURL: back,
+      errorCallbackURL: back,
+    });
+    if (error) setFailed(true);
+  }
+
+  return (
+    <div className="flex flex-col items-center gap-4">
+      {isPending ? (
+        <p className="text-mocha">{t('loading')}</p>
+      ) : data ? (
+        <>
+          <p data-testid="signed-in">{t('signedInAs', { name: data.user.name })}</p>
+          <p className="text-mocha">{data.user.email}</p>
+          <Button variant="outline" onClick={() => authClient.signOut()}>
+            {t('signOut')}
+          </Button>
+        </>
+      ) : (
+        <Button onClick={signInWithGoogle}>{t('google')}</Button>
+      )}
+      {failed && (
+        <p role="alert" className="text-brick">
+          {t('googleFailed')}
+        </p>
+      )}
+      <Link href={`/${locale}`} className="underline underline-offset-4">
+        {t('home')}
+      </Link>
+    </div>
+  );
+}

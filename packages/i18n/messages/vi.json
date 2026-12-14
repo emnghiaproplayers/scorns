@@ -46,5 +46,34 @@
     "loading": "Đang tải…",
     "error": "Không tải được danh sách",
     "empty": "Chưa có bánh nào"
+  },
+  "auth": {
+    "signIn": "Đăng nhập",
+    "account": "Tài khoản",
+    "signOut": "Đăng xuất",
+    "google": "Đăng nhập bằng Google",
+    "googleFailed": "Chưa đăng nhập được bằng Google. Bạn thử lại sau nhé.",
+    "signedInAs": "Xin chào, {name}",
+    "staffTitle": "Đăng nhập nhân viên",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "signingIn": "Đang đăng nhập…",
+    "wrongLogin": "Email hoặc mật khẩu chưa đúng.",
+    "tooMany": "Thử quá nhiều lần. Đợi một chút rồi thử lại.",
+    "loading": "Đang tải…",
+    "home": "Về trang chủ"
+  },
+  "admin": {
+    "title": "Khu quản trị",
+    "noAccess": "Tài khoản này không có quyền vào khu quản trị.",
+    "yourRole": "Vai trò: {role}",
+    "error": "Không kết nối được. Bạn thử tải lại trang.",
+    "roles": {
+      "COUNTER_STAFF": "Nhân viên quầy",
+      "BAKER": "Thợ bếp",
+      "SHIPPER": "Shipper",
+      "OWNER": "Chủ tiệm",
+      "CUSTOMER": "Khách hàng"
+    }
   }
 }

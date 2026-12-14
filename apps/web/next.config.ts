@@ -13,7 +13,11 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@scorns/domain', '@scorns/i18n', '@scorns/shared', '@scorns/ui-tokens'],
   // The browser only calls /api/*, so auth cookies stay first-party (ADR-0002).
   async rewrites() {
-    return [{ source: '/api/:path*', destination: `${apiOrigin}/:path*` }];
+    return [
+      // Better Auth expects its own path, so this one keeps the /api prefix.
+      { source: '/api/auth/:path*', destination: `${apiOrigin}/api/auth/:path*` },
+      { source: '/api/:path*', destination: `${apiOrigin}/:path*` },
+    ];
   },
 };
 

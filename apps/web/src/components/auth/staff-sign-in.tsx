@@ -1,0 +1,61 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { type FormEvent, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { authClient } from '@/lib/auth-client';
+
+const field = 'h-11 w-full rounded-md border bg-card px-3';
+
+export function StaffSignIn() {
+  const t = useTranslations('auth');
+  const router = useRouter();
+  const [error, setError] = useState<'wrongLogin' | 'tooMany' | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    setError(null);
+    const result = await authClient.signIn.email({
+      email: String(form.get('email')),
+      password: String(form.get('password')),
+    });
+    if (result.error) {
+      setError(result.error.status === 429 ? 'tooMany' : 'wrongLogin');
+      setBusy(false);
+      return;
+    }
+    router.push('/admin');
+  }
+
+  return (
+    // method="post": if the script has not loaded yet, the password must not end up in the address.
+    <form method="post" onSubmit={submit} className="flex flex-col gap-4 text-left">
+      <label className="flex flex-col gap-1">
+        {t('email')}
+        <input className={field} type="email" name="email" autoComplete="username" required />
+      </label>
+      <label className="flex flex-col gap-1">
+        {t('password')}
+        <input
+          className={field}
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          required
+        />
+      </label>
+      {error && (
+        <p role="alert" className="text-brick">
+          {t(error)}
+        </p>
+      )}
+      <Button type="submit" disabled={busy}>
+        {busy ? t('signingIn') : t('signIn')}
+      </Button>
+    </form>
+  );
+}

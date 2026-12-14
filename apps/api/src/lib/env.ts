@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+// A blank line in .env means "not set".
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
@@ -10,6 +14,11 @@ const envSchema = z.object({
     .transform((value) => value.split(',').map((origin) => origin.trim().replace(/\/$/, '')))
     .pipe(z.array(z.url())),
   DATABASE_URL: z.string().optional(),
+  BETTER_AUTH_SECRET: optional(z.string().min(32)),
+  /** The address people see in the browser: the website, which proxies /api/auth to here. */
+  BETTER_AUTH_URL: optional(z.url()),
+  GOOGLE_CLIENT_ID: optional(z.string()),
+  GOOGLE_CLIENT_SECRET: optional(z.string()),
 });
 
 export type Env = z.infer<typeof envSchema>;

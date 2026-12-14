@@ -1,6 +1,7 @@
 // The HTTP contract of the API. It lives in a shared package (ADR-0008) so that web and mobile get
 // typed requests from the same route definitions without importing the API application.
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
+import { type Me, meSchema } from './auth';
 import {
   type Category,
   categoryListSchema,
@@ -18,6 +19,8 @@ export type ApiSources = {
   checkDatabase: () => Promise<Health['database']>;
   appVersion: () => string;
   uptimeSeconds: () => number;
+  /** The person behind the request's session cookie, or null. */
+  currentUser: (headers: Headers) => Promise<Me | null>;
   catalog: {
     listCategories: () => Promise<Category[]>;
     listProducts: (query: ProductQuery) => Promise<ProductList>;
@@ -67,7 +70,37 @@ const productRoute = createRoute({
   },
 });
 
-export function createRoutes({ checkDatabase, appVersion, uptimeSeconds, catalog }: ApiSources) {
+const meRoute = createRoute({
+  method: 'get',
+  path: '/me',
+  tags: ['Account'],
+  responses: {
+    200: json(meSchema, 'The signed-in person'),
+    401: json(errorSchema, 'Not signed in'),
+  },
+});
+
+// Everything under /admin is for staff; the API application guards the whole prefix.
+const adminMeRoute = createRoute({
+  method: 'get',
+  path: '/admin/me',
+  tags: ['Admin'],
+  responses: {
+    200: json(meSchema, 'The signed-in staff member'),
+    401: json(errorSchema, 'Not signed in'),
+    403: json(errorSchema, 'Signed in, but not as staff'),
+  },
+});
+
+const notSignedIn = { error: { code: 'UNAUTHENTICATED', message: 'Sign in first' } };
+
+export function createRoutes({
+  checkDatabase,
+  appVersion,
+  uptimeSeconds,
+  currentUser,
+  catalog,
+}: ApiSources) {
   const app = new OpenAPIHono({
     // Invalid input never reaches a handler.
     defaultHook: (result, context) => {
@@ -92,6 +125,16 @@ export function createRoutes({ checkDatabase, appVersion, uptimeSeconds, catalog
         200,
       ),
     )
+    .openapi(meRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      context.header('Cache-Control', 'no-store');
+      return user ? context.json(user, 200) : context.json(notSignedIn, 401);
+    })
+    .openapi(adminMeRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      context.header('Cache-Control', 'no-store');
+      return user ? context.json(user, 200) : context.json(notSignedIn, 401);
+    })
     .openapi(categoriesRoute, async (context) =>
       context.json({ items: await catalog.listCategories() }, 200),
     )
