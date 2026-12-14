@@ -22,6 +22,16 @@ pointing at `production`.
 4. Vercel deploys the web app on every push, and creates a preview URL for each pull request.
    Vercel does not wait for GitHub Actions.
 
+## Checking a deploy
+After a merge, run `pnpm smoke --version <merged commit sha>`. It checks that the API runs that version,
+reaches the database, lists the catalog, refuses bad input, serves `/docs`, and that the website opens
+and reaches the API.
+
+This is **not** wired into GitHub Actions on push. With `autoDeployTrigger: checksPass`, Render waits for
+every check on a commit before deploying, so a check that waits for the deploy would block it for ever.
+Running it in Actions needs the workflow to start the deploy itself (a Render deploy hook kept as a
+repository secret, with auto-deploy switched off).
+
 ## Environment variables
 | Where | Name | Notes |
 |---|---|---|
