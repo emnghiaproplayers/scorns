@@ -1,16 +1,26 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
 import { type ApiSources, createRoutes } from '@scorns/shared/api';
+import { STAFF_ROLES } from '@scorns/shared/auth';
 import { cors } from 'hono/cors';
 import { AppError } from './lib/errors';
 import { logger } from './lib/logger';
+import { requireRole } from './modules/auth/require-role';
 
-export type AppDependencies = Pick<ApiSources, 'checkDatabase' | 'catalog'> & {
+export type AppDependencies = Pick<ApiSources, 'checkDatabase' | 'catalog' | 'currentUser'> & {
+  /** Better Auth: sign-in, sign-out and the OAuth callbacks. */
+  authHandler: (request: Request) => Promise<Response>;
   /** Browser origins allowed to call the API directly. The website goes through its own proxy. */
   webOrigins?: string[];
 };
 
-export function createApp({ checkDatabase, catalog, webOrigins = [] }: AppDependencies) {
+export function createApp({
+  checkDatabase,
+  catalog,
+  currentUser,
+  authHandler,
+  webOrigins = [],
+}: AppDependencies) {
   const app = new OpenAPIHono();
 
   app.use(async (context, next) => {
@@ -45,11 +55,16 @@ export function createApp({ checkDatabase, catalog, webOrigins = [] }: AppDepend
     context.json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }, 404),
   );
 
+  app.on(['GET', 'POST'], '/api/auth/*', (context) => authHandler(context.req.raw));
+  // Registered before the routes, so nothing under /admin can be added without the check.
+  app.use('/admin/*', requireRole(currentUser, STAFF_ROLES));
+
   app.route(
     '/',
     createRoutes({
       checkDatabase,
       catalog,
+      currentUser,
       appVersion: () => process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'dev',
       uptimeSeconds: () => Math.floor(process.uptime()),
     }),

@@ -1,12 +1,19 @@
 import type { Server as HttpServer } from 'node:http';
 import { serve } from '@hono/node-server';
 import { createApp } from './app';
+import { authHandler, currentUser } from './lib/auth';
 import { catalog, checkDatabase } from './lib/database';
 import { env } from './lib/env';
 import { logger } from './lib/logger';
 import { createRealtimeServer } from './realtime/server';
 
-const app = createApp({ checkDatabase, catalog, webOrigins: env.WEB_ORIGIN });
+const app = createApp({
+  checkDatabase,
+  catalog,
+  currentUser,
+  authHandler,
+  webOrigins: env.WEB_ORIGIN,
+});
 
 const server = serve({ fetch: app.fetch, port: env.PORT }, ({ port }) => {
   logger.info({ port }, 'api listening');

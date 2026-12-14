@@ -8,6 +8,7 @@
     "./realtime": "./src/realtime.ts",
     "./locales": "./src/locales.ts",
     "./api": "./src/api.ts",
+    "./auth": "./src/auth.ts",
     "./catalog": "./src/catalog.ts",
     "./client": "./src/client.ts"
   },

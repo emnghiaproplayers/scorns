@@ -7,7 +7,7 @@ import { env } from './env';
 import { AppError } from './errors';
 import { logger } from './logger';
 
-const prisma = env.DATABASE_URL ? createPrismaClient(env.DATABASE_URL) : null;
+export const prisma = env.DATABASE_URL ? createPrismaClient(env.DATABASE_URL) : null;
 
 export async function checkDatabase(): Promise<Health['database']> {
   if (!prisma) return 'not_configured';
