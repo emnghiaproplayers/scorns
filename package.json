@@ -17,7 +17,8 @@
     "db:generate": "pnpm --filter @scorns/db generate",
     "db:migrate": "pnpm --filter @scorns/db migrate",
     "db:seed": "pnpm --filter @scorns/db seed",
-    "db:studio": "pnpm --filter @scorns/db studio"
+    "db:studio": "pnpm --filter @scorns/db studio",
+    "smoke": "node scripts/smoke.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
