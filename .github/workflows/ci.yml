@@ -10,7 +10,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer push replaces the run of a pull request, but never one that is deploying main.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   verify:
@@ -45,3 +46,29 @@ jobs:
         run: pnpm --filter @scorns/db migrate:deploy && pnpm db:seed
       - name: Bundle the Android app
         run: pnpm --filter mobile exec expo export --platform android --output-dir /tmp/expo-export
+
+  deploy:
+    # Continuous delivery of the API: only for main, and only after every check above passed.
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Ask Render to deploy this commit
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::Add the RENDER_DEPLOY_HOOK_URL repository secret (docs/deployment.md)"
+            exit 1
+          fi
+          curl --fail --silent --show-error --output /dev/null "$HOOK&ref=$GITHUB_SHA"
+      - name: Wait for the new version, then check the live API and website
+        run: node scripts/smoke.mjs --version "$GITHUB_SHA" --wait 900

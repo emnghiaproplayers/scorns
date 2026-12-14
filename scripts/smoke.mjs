@@ -1,5 +1,6 @@
 // Quick check of a deployed environment: does the new version answer the way it should?
-// Usage: pnpm smoke [--version <git sha>] [--api <url>] [--web <url>]   (defaults: production)
+// Usage: pnpm smoke [--version <git sha>] [--wait <seconds>] [--api <url>] [--web <url>]
+// Defaults to production. --wait keeps polling until the API runs that version.
 
 const option = (name, fallback) => {
   const at = process.argv.indexOf(`--${name}`);
@@ -8,6 +9,7 @@ const option = (name, fallback) => {
 const api = option('api', 'https://scorns-api-zqc3.onrender.com').replace(/\/$/, '');
 const web = option('web', 'https://scorns.vercel.app').replace(/\/$/, '');
 const version = option('version', '').slice(0, 7);
+const waitSeconds = Number(option('wait', '0'));
 
 /** A free Render service sleeps; the first request may need about a minute. */
 const get = (url) => fetch(url, { signal: AbortSignal.timeout(90_000) });
@@ -60,6 +62,22 @@ const checks = [
     },
   ],
 ];
+
+/** A deploy takes a few minutes; the old version keeps answering until the new one is ready. */
+const waitForVersion = async () => {
+  const deadline = Date.now() + waitSeconds * 1000;
+  while (Date.now() < deadline) {
+    const live = await json(`${api}/health`).then(
+      (health) => health.version,
+      () => undefined,
+    );
+    if (live === version) return;
+    console.log(`waiting for ${version}, live is ${live ?? 'not answering'}`);
+    await new Promise((resolve) => setTimeout(resolve, 20_000));
+  }
+};
+
+if (version && waitSeconds > 0) await waitForVersion();
 
 let failed = 0;
 for (const [name, check] of checks) {

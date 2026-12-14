@@ -6,8 +6,8 @@ services:
     plan: free
     region: singapore
     branch: main
-    # Deploy only after the GitHub Actions checks pass.
-    autoDeployTrigger: checksPass
+    # GitHub Actions starts the deploy with a deploy hook once the checks pass (.github/workflows/ci.yml).
+    autoDeployTrigger: "off"
     buildCommand: >-
       pnpm install --frozen-lockfile --prod=false &&
       pnpm turbo run build --filter=api &&
