@@ -163,3 +163,43 @@ describe('who may call what', () => {
     expect(meSchema.parse(await response.json()).role).toBe(role);
   });
 });
+
+describe('/dev/otp-inbox', () => {
+  const message = {
+    phoneNumber: '+84901234567',
+    code: '123456',
+    sentAt: '2026-12-15T00:00:00.000Z',
+    expiresAt: '2026-12-15T00:05:00.000Z',
+  };
+  const demo = (openToAll: boolean) =>
+    createApp({
+      currentUser: async (headers) => {
+        const role = USER_ROLES.find((r) => r === headers.get('x-test-role'));
+        return role ? person(role) : null;
+      },
+      authHandler: async () => new Response('auth'),
+      checkDatabase: async () => 'not_configured',
+      catalog: createCatalogService(repository),
+      devTools: { otpInbox: () => [message], openToAll },
+    });
+
+  it('does not exist outside demo mode, whoever asks', async () => {
+    expect((await app.request('/dev/otp-inbox')).status).toBe(404);
+    expect((await app.request('/dev/otp-inbox', signedInAs('OWNER'))).status).toBe(404);
+  });
+
+  it('shows the codes to anyone on a developer machine', async () => {
+    const response = await demo(true).request('/dev/otp-inbox');
+    expect(await response.json()).toEqual({ items: [message] });
+  });
+
+  it('shows the codes on a public demo to the owner only', async () => {
+    const shared = demo(false);
+    expect((await shared.request('/dev/otp-inbox')).status).toBe(401);
+    expect((await shared.request('/dev/otp-inbox', signedInAs('BAKER'))).status).toBe(403);
+    expect((await shared.request('/dev/otp-inbox', signedInAs('CUSTOMER'))).status).toBe(403);
+    const response = await shared.request('/dev/otp-inbox', signedInAs('OWNER'));
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+  });
+});

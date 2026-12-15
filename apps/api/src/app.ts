@@ -2,6 +2,7 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
 import { type ApiSources, createRoutes } from '@scorns/shared/api';
 import { STAFF_ROLES } from '@scorns/shared/auth';
+import type { OtpMessage } from '@scorns/shared/dev';
 import { cors } from 'hono/cors';
 import { AppError } from './lib/errors';
 import { logger } from './lib/logger';
@@ -12,6 +13,8 @@ export type AppDependencies = Pick<ApiSources, 'checkDatabase' | 'catalog' | 'cu
   authHandler: (request: Request) => Promise<Response>;
   /** Browser origins allowed to call the API directly. The website goes through its own proxy. */
   webOrigins?: string[];
+  /** Set on demo deployments only. Without it every /dev route answers 404. */
+  devTools?: { otpInbox: () => OtpMessage[]; openToAll: boolean };
 };
 
 export function createApp({
@@ -20,6 +23,7 @@ export function createApp({
   currentUser,
   authHandler,
   webOrigins = [],
+  devTools,
 }: AppDependencies) {
   const app = new OpenAPIHono();
 
@@ -58,6 +62,13 @@ export function createApp({
   app.on(['GET', 'POST'], '/api/auth/*', (context) => authHandler(context.req.raw));
   // Registered before the routes, so nothing under /admin can be added without the check.
   app.use('/admin/*', requireRole(currentUser, STAFF_ROLES));
+  if (!devTools?.openToAll) {
+    const ownerOnly = requireRole(currentUser, ['OWNER']);
+    app.use('/dev/*', (context, next) => {
+      if (!devTools) throw new AppError('NOT_FOUND', 404, 'Route not found');
+      return ownerOnly(context, next);
+    });
+  }
 
   app.route(
     '/',
@@ -65,6 +76,7 @@ export function createApp({
       checkDatabase,
       catalog,
       currentUser,
+      otpInbox: devTools?.otpInbox,
       appVersion: () => process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'dev',
       uptimeSeconds: () => Math.floor(process.uptime()),
     }),

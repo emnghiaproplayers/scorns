@@ -7,6 +7,11 @@ const optional = <T extends z.ZodType>(schema: T) =>
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
+  /** Turns on the /dev/* tools, among them the inbox that replaces SMS. */
+  DEMO_MODE: z
+    .string()
+    .optional()
+    .transform((value) => value === 'true'),
   /** Comma-separated list of browser origins allowed to open a socket. */
   WEB_ORIGIN: z
     .string()

@@ -215,6 +215,9 @@ importers:
       '@scorns/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@scorns/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@scorns/shared':
         specifier: workspace:*
         version: link:../../packages/shared
