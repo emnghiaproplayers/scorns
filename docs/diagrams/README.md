@@ -2,6 +2,9 @@
 
 The diagrams to read and edit are the draw.io files in [`drawio/`](drawio/) (same file names, one page per diagram; open them with [app.diagrams.net](https://app.diagrams.net) or the draw.io extension). The Markdown files below hold the same content as Mermaid text, so it can also be read on GitHub. Colours follow the Scorns vintage palette (see `docs/plan.md` §11).
 
+To read them all on one page: `node scripts/diagrams-page.mjs <file.html>` draws each diagram and links its
+draw.io version to the diagrams.net viewer.
+
 | # | File | Type | Shows |
 |---|---|---|---|
 | 01 | [system-context](01-system-context.md) | Flowchart (C4 L1) | Users, Scorns, external services |
