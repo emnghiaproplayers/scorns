@@ -1,10 +1,11 @@
 'use client';
 
+import { needsProfileSetup } from '@scorns/domain/profile-setup';
 import { homePathForRole } from '@scorns/domain/roles';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { fetchMe } from '@/lib/me';
+import { fetchMe, welcomeDone } from '@/lib/me';
 
 /** Every sign-in method ends here; the role decides where the person goes next. */
 export function AfterLogin() {
@@ -14,7 +15,11 @@ export function AfterLogin() {
 
   useEffect(() => {
     fetchMe().then(
-      (me) => router.replace(me ? homePathForRole(me.role) : '/login'),
+      (me) => {
+        if (!me) return router.replace('/login');
+        const welcome = needsProfileSetup(me, new Date(), welcomeDone());
+        router.replace(welcome ? '/welcome' : homePathForRole(me.role));
+      },
       () => setFailed(true),
     );
   }, [router]);

@@ -1,7 +1,8 @@
 {
   "home": {
     "title": "Scorns",
-    "tagline": "Tiệm bánh thủ công ở Đà Nẵng"
+    "tagline": "Tiệm bánh thủ công ở Đà Nẵng",
+    "devLinks": "Liên kết xem thử (tạm thời, cho tới khi có màn hình thật)"
   },
   "health": {
     "ok": "API hoạt động tốt",
@@ -96,6 +97,19 @@
       "OWNER": "Chủ tiệm",
       "CUSTOMER": "Khách hàng"
     }
+  },
+  "profile": {
+    "welcomeTitle": "Chào mừng đến Scorns",
+    "welcomeLead": "Cho tiệm biết cách xưng hô với bạn. Bạn có thể đổi lại sau.",
+    "accountTitle": "Tài khoản của bạn",
+    "contact": "Liên hệ",
+    "name": "Tên của bạn",
+    "language": "Ngôn ngữ",
+    "save": "Lưu",
+    "later": "Để sau",
+    "saved": "Đã lưu.",
+    "saveFailed": "Chưa lưu được. Hãy thử lại.",
+    "nameRequired": "Hãy nhập tên."
   },
   "otpInbox": {
     "title": "Hộp thư mã OTP",

@@ -10,7 +10,7 @@ export function AccountLink() {
   const { data } = authClient.useSession();
 
   return (
-    <Link href="/login" className="underline underline-offset-4">
+    <Link href={data ? '/account' : '/login'} className="underline underline-offset-4">
       {data ? t('signedInAs', { name: data.user.name }) : t('signIn')}
     </Link>
   );

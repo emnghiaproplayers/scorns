@@ -8,7 +8,10 @@ import { AppError } from './lib/errors';
 import { logger } from './lib/logger';
 import { requireRole } from './modules/auth/require-role';
 
-export type AppDependencies = Pick<ApiSources, 'checkDatabase' | 'catalog' | 'currentUser'> & {
+export type AppDependencies = Pick<
+  ApiSources,
+  'checkDatabase' | 'catalog' | 'currentUser' | 'updateProfile'
+> & {
   /** Better Auth: sign-in, sign-out and the OAuth callbacks. */
   authHandler: (request: Request) => Promise<Response>;
   /** Browser origins allowed to call the API directly. The website goes through its own proxy. */
@@ -21,6 +24,7 @@ export function createApp({
   checkDatabase,
   catalog,
   currentUser,
+  updateProfile,
   authHandler,
   webOrigins = [],
   devTools,
@@ -76,6 +80,7 @@ export function createApp({
       checkDatabase,
       catalog,
       currentUser,
+      updateProfile,
       otpInbox: devTools?.otpInbox,
       appVersion: () => process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'dev',
       uptimeSeconds: () => Math.floor(process.uptime()),

@@ -558,7 +558,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 - [x] **1.6 Song ngữ và giao diện sáng/tối**
   - Làm: `packages/i18n` (vi/en), next-intl cho web (ngôn ngữ nhớ bằng cookie, URL không đổi), nút đổi ngôn ngữ (app làm ở giai đoạn M); script kiểm tra thiếu key.
   - Kiểm tra: đổi ngôn ngữ thì toàn bộ chữ đổi theo; `pnpm i18n:check` báo 0 key thiếu.
-- [ ] **1.7 Thiết lập hồ sơ sau khi đăng ký**
+- [x] **1.7 Thiết lập hồ sơ sau khi đăng ký**
   - Làm: tài khoản **mới** (SĐT hoặc Google) được đưa tới trang điền họ tên và ngôn ngữ, có nút "Để sau"; trang tài khoản để sửa bất cứ lúc nào.
   - Kiểm tra: đăng ký mới thì thấy trang, bấm "Để sau" thì về trang chủ; đăng nhập lại không thấy nữa.
 
