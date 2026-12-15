@@ -16,7 +16,8 @@
     "profile": "Profile"
   },
   "common": {
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "switchLanguage": "Switch to Vietnamese"
   },
   "styleguide": {
     "title": "Style guide",

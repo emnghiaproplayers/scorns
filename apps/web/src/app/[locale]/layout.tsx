@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { LanguageSwitch } from '@/components/language-switch';
 import { QueryProvider } from '@/components/query-provider';
 import { routing } from '@/i18n/routing';
 import { fontVariables } from '@/lib/fonts';
@@ -25,6 +26,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html lang={locale} className={fontVariables}>
       <body>
         <NextIntlClientProvider>
+          <LanguageSwitch />
           <QueryProvider>{children}</QueryProvider>
         </NextIntlClientProvider>
       </body>
