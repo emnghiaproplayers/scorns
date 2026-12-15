@@ -39,11 +39,13 @@ const pairs: [Token, Token][] = [
 
 describe.each(themes)('%s theme', (theme) => {
   it.each(pairs)('%s on %s is at least 4.5:1', (text, background) => {
-    expect(contrast(semantic[theme][text], semantic[theme][background])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(semantic[theme][text], semantic[theme][background])).toBeGreaterThanOrEqual(
+      4.5,
+    );
   });
 
   it('is declared in semantic.css as in semantic.json', () => {
-    const selector = theme === 'light' ? ':root' : "[data-theme='dark']";
+    const selector = theme === 'light' ? ':root' : '[data-theme="dark"]';
     const block = css.slice(css.indexOf(`${selector} {`)).split('}')[0] ?? '';
     const declared = Object.fromEntries(
       [...block.matchAll(/--([a-z-]+): (#[0-9a-f]{6});/g)].map((match) => [match[1], match[2]]),

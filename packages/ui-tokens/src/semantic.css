@@ -18,7 +18,7 @@
   --ring: #8c5a35;
 }
 
-[data-theme='dark'] {
+[data-theme="dark"] {
   color-scheme: dark;
   --background: #211812;
   --foreground: #f6eedc;
