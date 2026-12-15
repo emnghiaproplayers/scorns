@@ -14,7 +14,7 @@ sequenceDiagram
   participant B as Better Auth
   participant D as PostgreSQL
 
-  S->>W: Submit /admin/login
+  S->>W: Open "I am staff" on /login and submit
   W->>A: POST /api/auth/sign-in/email (via proxy)
   A->>B: Forward the request
   B->>D: Read the user and password hash
@@ -55,6 +55,34 @@ sequenceDiagram
   G-->>B: Redirect to /api/auth/callback/google with a code
   B->>G: Exchange the code for the profile
   B->>D: Find or create the user (role CUSTOMER) and a session
-  B-->>W: Session cookie, back to /login
-  W-->>C: Show the customer's name
+  B-->>W: Session cookie, back to /after-login
+  W-->>C: Go to the area for the role (customer: shop)
+```
+
+## One page, the role decides (step 1.6b)
+
+Every method ends on `/after-login`, which asks `GET /api/me` and sends the person to the area of their
+role (`homePathForRole` in `packages/domain`). The API still guards each area.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor U as Person
+  participant W as Web (Next.js)
+  participant A as API (Hono)
+
+  U->>W: Sign in on /login (Google, phone or staff form)
+  W-->>U: Open /after-login
+  W->>A: GET /api/me
+  alt no session
+    A-->>W: 401
+    W-->>U: Back to /login
+  else CUSTOMER
+    A-->>W: 200 role CUSTOMER
+    W-->>U: Shop (/)
+  else OWNER, COUNTER_STAFF, BAKER or SHIPPER
+    A-->>W: 200 with the role
+    W-->>U: Back office (/admin)
+  end
+  Note over U,W: A customer who opens /admin is sent to /, an anonymous visitor to /login
 ```

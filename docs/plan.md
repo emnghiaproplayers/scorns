@@ -245,7 +245,7 @@ Khu quản trị là **web co giãn**: mở trên điện thoại thì tự đ�
 
 | ID | Màn hình | Route | Vai trò | Nội dung | GĐ |
 |---|---|---|---|---|---|
-| A01 | Đăng nhập nhân viên | `/admin/login` | Staff | Email + mật khẩu | MVP |
+| A01 | Đăng nhập nhân viên | `/login` (mục "Tôi là nhân viên") | Staff | Email + mật khẩu | MVP |
 | A02 | Tổng quan | `/admin` | OWNER | Doanh thu hôm nay, số đơn, mẻ đang nướng, cảnh báo biên lãi thấp, ticket mở | MVP |
 | A03 | Bảng đơn hàng | `/admin/orders` | COUNTER, OWNER | Kanban theo trạng thái, realtime, có âm báo đơn mới | MVP |
 | A04 | Chi tiết đơn | `/admin/orders/[code]` | COUNTER, OWNER | Đổi trạng thái, in phiếu (CSS print), lịch sử trạng thái | MVP |
