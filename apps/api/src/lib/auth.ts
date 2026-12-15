@@ -1,4 +1,7 @@
+import { OTP_RULES } from '@scorns/domain/otp-limits';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
+import { createDevOtpSender } from '../adapters/otp-sender';
+import { createTelegramOtpSender, preferTelegram } from '../adapters/telegram-otp-sender';
 import { createAuth } from '../modules/auth/auth';
 import { createCurrentUser } from '../modules/auth/current-user';
 import { prisma } from './database';
@@ -8,6 +11,27 @@ import { logger } from './logger';
 const { BETTER_AUTH_SECRET: secret, BETTER_AUTH_URL: baseURL } = env;
 const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } = env;
 
+// Demo deployments show the codes on /dev/otp-inbox instead of sending SMS.
+const devOtp = env.DEMO_MODE
+  ? createDevOtpSender({
+      ttlSeconds: OTP_RULES.codeTtlSeconds,
+      log: (entry, message) => logger.info(entry, message),
+    })
+  : null;
+
+const sendOtp =
+  devOtp && env.TELEGRAM_GATEWAY_TOKEN
+    ? preferTelegram({
+        telegram: createTelegramOtpSender({
+          token: env.TELEGRAM_GATEWAY_TOKEN,
+          ttlSeconds: OTP_RULES.codeTtlSeconds,
+        }),
+        phoneNumbers: env.TELEGRAM_OTP_PHONES,
+        fallback: devOtp.send,
+        warn: (entry, message) => logger.warn(entry, message),
+      })
+    : devOtp?.send;
+
 const auth =
   prisma && secret && baseURL
     ? createAuth({
@@ -16,6 +40,7 @@ const auth =
         baseURL,
         trustedOrigins: env.WEB_ORIGIN,
         google: clientId && clientSecret ? { clientId, clientSecret } : undefined,
+        sendOtp,
       })
     : null;
 
@@ -31,3 +56,9 @@ export const authHandler = async (request: Request): Promise<Response> =>
       );
 
 export const currentUser = auth ? createCurrentUser(auth) : async () => null;
+
+// Anyone can read a code in the inbox and sign in with that number, so only a site running on the
+// developer's own machine shows it to everybody.
+const localSite = baseURL ? ['localhost', '127.0.0.1'].includes(new URL(baseURL).hostname) : false;
+
+export const devTools = devOtp ? { otpInbox: devOtp.inbox, openToAll: localSite } : undefined;

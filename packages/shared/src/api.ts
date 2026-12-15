@@ -12,6 +12,7 @@ import {
   productQuerySchema,
   productSchema,
 } from './catalog';
+import { type OtpMessage, otpInboxSchema } from './dev';
 import { type Health, healthSchema } from './health';
 
 /** What the API application has to provide for the routes to work. */
@@ -21,6 +22,8 @@ export type ApiSources = {
   uptimeSeconds: () => number;
   /** The person behind the request's session cookie, or null. */
   currentUser: (headers: Headers) => Promise<Me | null>;
+  /** Missing outside demo deployments, where the inbox does not exist. */
+  otpInbox?: () => OtpMessage[];
   catalog: {
     listCategories: () => Promise<Category[]>;
     listProducts: (query: ProductQuery) => Promise<ProductList>;
@@ -92,6 +95,19 @@ const adminMeRoute = createRoute({
   },
 });
 
+// Demo only: the application guards /dev and decides who may read this.
+const otpInboxRoute = createRoute({
+  method: 'get',
+  path: '/dev/otp-inbox',
+  tags: ['Development'],
+  responses: {
+    200: json(otpInboxSchema, 'Codes that would have been sent by SMS'),
+    401: json(errorSchema, 'Not signed in'),
+    403: json(errorSchema, 'Only the owner may read the codes here'),
+    404: json(errorSchema, 'Not a demo deployment'),
+  },
+});
+
 const notSignedIn = { error: { code: 'UNAUTHENTICATED', message: 'Sign in first' } };
 
 export function createRoutes({
@@ -99,6 +115,7 @@ export function createRoutes({
   appVersion,
   uptimeSeconds,
   currentUser,
+  otpInbox,
   catalog,
 }: ApiSources) {
   const app = new OpenAPIHono({
@@ -134,6 +151,12 @@ export function createRoutes({
       const user = await currentUser(context.req.raw.headers);
       context.header('Cache-Control', 'no-store');
       return user ? context.json(user, 200) : context.json(notSignedIn, 401);
+    })
+    .openapi(otpInboxRoute, async (context) => {
+      context.header('Cache-Control', 'no-store');
+      return otpInbox
+        ? context.json({ items: otpInbox() }, 200)
+        : context.json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }, 404);
     })
     .openapi(categoriesRoute, async (context) =>
       context.json({ items: await catalog.listCategories() }, 200),

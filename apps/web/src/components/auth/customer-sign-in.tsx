@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { PhoneSignIn } from '@/components/auth/phone-sign-in';
 import { Button } from '@/components/ui/button';
 import { authClient } from '@/lib/auth-client';
 
-export function CustomerSignIn() {
+export function CustomerSignIn({ phoneEnabled }: { phoneEnabled: boolean }) {
   const t = useTranslations('auth');
   const locale = useLocale();
   const { data, isPending } = authClient.useSession();
@@ -30,13 +31,22 @@ export function CustomerSignIn() {
       ) : data ? (
         <>
           <p data-testid="signed-in">{t('signedInAs', { name: data.user.name })}</p>
-          <p className="text-mocha">{data.user.email}</p>
+          {/* Phone accounts only have a placeholder address. */}
+          <p className="text-mocha">{data.user.phoneNumber ?? data.user.email}</p>
           <Button variant="outline" onClick={() => authClient.signOut()}>
             {t('signOut')}
           </Button>
         </>
       ) : (
-        <Button onClick={signInWithGoogle}>{t('google')}</Button>
+        <>
+          <Button onClick={signInWithGoogle}>{t('google')}</Button>
+          {phoneEnabled && (
+            <>
+              <p className="text-mocha">{t('or')}</p>
+              <PhoneSignIn />
+            </>
+          )}
+        </>
       )}
       {failed && (
         <p role="alert" className="text-brick">

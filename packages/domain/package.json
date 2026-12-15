@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     "./money": "./src/money.ts",
-    "./clock": "./src/clock.ts"
+    "./clock": "./src/clock.ts",
+    "./phone": "./src/phone.ts",
+    "./otp-limits": "./src/otp-limits.ts"
   },
   "scripts": {
     "typecheck": "tsc",

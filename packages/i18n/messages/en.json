@@ -61,7 +61,23 @@
     "wrongLogin": "The email or password is not right.",
     "tooMany": "Too many attempts. Wait a moment and try again.",
     "loading": "Loading…",
-    "home": "Back to the home page"
+    "home": "Back to the home page",
+    "or": "or",
+    "phone": "Phone number",
+    "sendCode": "Send code",
+    "code": "6-digit code",
+    "codeSentTo": "A sign-in code was sent to {phone}. It works for 5 minutes.",
+    "confirmCode": "Confirm",
+    "resend": "Send again",
+    "changePhone": "Change number",
+    "badPhone": "That is not a Vietnamese mobile number.",
+    "wrongCode": "That code is not right.",
+    "expiredCode": "The code has expired. Send a new one.",
+    "sendLimit": "You asked for more than 3 codes in 10 minutes. Wait a little and try again.",
+    "locked": "Too many wrong codes. This number is locked for 15 minutes.",
+    "otpFailed": "Sign-in did not work. Please try again later.",
+    "demoCode": "This demo sends no SMS: codes go to the code inbox, or to Telegram for configured numbers.",
+    "openInbox": "Open the code inbox"
   },
   "admin": {
     "title": "Back office",
@@ -75,5 +91,13 @@
       "OWNER": "Owner",
       "CUSTOMER": "Customer"
     }
+  },
+  "otpInbox": {
+    "title": "One-time code inbox",
+    "note": "Stands in for SMS in the demo. The list updates by itself.",
+    "loading": "Loading…",
+    "error": "The inbox could not be loaded.",
+    "empty": "No code is still valid.",
+    "ownerOnly": "On the public site only the signed-in owner can read the codes."
   }
 }

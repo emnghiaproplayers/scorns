@@ -26,3 +26,4 @@ The diagrams to read and edit are the draw.io files in [`drawio/`](drawio/) (sam
 | 20 | [test-pyramid](20-test-pyramid.md) | Pyramid + table | Test layers, cadence |
 | 21 | [sequence-browse-menu](21-sequence-browse-menu.md) | Sequence | Product list: typed client → API → service → database |
 | 22 | [sequence-sign-in](22-sequence-sign-in.md) | Sequence | Staff password and customer Google sign-in, role check |
+| 23 | [sequence-phone-sign-in](23-sequence-phone-sign-in.md) | Sequence + state | Phone one-time code, send limit and lock |

@@ -20,6 +20,9 @@ services:
         value: "24"
       - key: NODE_ENV
         value: production
+      # Phone sign-in codes go to /dev/otp-inbox instead of SMS; on this address only the owner reads it.
+      - key: DEMO_MODE
+        value: "true"
       - key: DATABASE_URL
         sync: false
       - key: DIRECT_URL
@@ -33,4 +36,9 @@ services:
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      # Optional: phone codes for the listed numbers arrive on Telegram.
+      - key: TELEGRAM_GATEWAY_TOKEN
+        sync: false
+      - key: TELEGRAM_OTP_PHONES
         sync: false

@@ -1,7 +1,11 @@
+import { OTP_RULES } from '@scorns/domain/otp-limits';
+import { maskPhone } from '@scorns/domain/phone';
 import { type BetterAuthOptions, betterAuth } from 'better-auth';
-import { admin } from 'better-auth/plugins';
+import { admin, phoneNumber } from 'better-auth/plugins';
 import { createAccessControl } from 'better-auth/plugins/access';
 import { adminAc, defaultStatements } from 'better-auth/plugins/admin/access';
+import type { OtpSender } from '../../adapters/otp-sender';
+import { otpGuard } from './otp-guard';
 
 // Only the owner may manage other accounts. What staff may do in the shop is checked by requireRole.
 const accessControl = createAccessControl(defaultStatements);
@@ -21,9 +25,18 @@ export type AuthConfig = {
   baseURL: string;
   trustedOrigins?: string[];
   google?: { clientId: string; clientSecret: string };
+  /** Without a sender, no code can be requested. */
+  sendOtp?: OtpSender;
 };
 
-export function createAuth({ database, secret, baseURL, trustedOrigins, google }: AuthConfig) {
+export function createAuth({
+  database,
+  secret,
+  baseURL,
+  trustedOrigins,
+  google,
+  sendOtp,
+}: AuthConfig) {
   return betterAuth({
     database,
     secret,
@@ -40,7 +53,30 @@ export function createAuth({ database, secret, baseURL, trustedOrigins, google }
         branchId: { type: 'string', input: false, required: false },
       },
     },
-    plugins: [admin({ ac: accessControl, roles, defaultRole: 'CUSTOMER', adminRoles: ['OWNER'] })],
+    plugins: [
+      admin({ ac: accessControl, roles, defaultRole: 'CUSTOMER', adminRoles: ['OWNER'] }),
+      phoneNumber({
+        otpLength: OTP_RULES.codeLength,
+        expiresIn: OTP_RULES.codeTtlSeconds,
+        allowedAttempts: OTP_RULES.maxAttempts,
+        // Without a sender both code routes are closed below.
+        sendOTP: async ({ phoneNumber, code }) => sendOtp?.(phoneNumber, code),
+        // The first correct code creates the account. Better Auth needs an address and a name; the
+        // address is a placeholder that can never receive mail.
+        signUpOnVerification: {
+          getTempEmail: (phone) => `${phone.slice(1)}@phone.scorns.invalid`,
+          getTempName: maskPhone,
+        },
+      }),
+      otpGuard(),
+    ],
+    // Phone accounts have no password, so the password routes of the phone plugin stay closed.
+    disabledPaths: [
+      '/sign-in/phone-number',
+      '/phone-number/request-password-reset',
+      '/phone-number/reset-password',
+      ...(sendOtp ? [] : ['/phone-number/send-otp', '/phone-number/verify']),
+    ],
     telemetry: { enabled: false },
   });
 }
