@@ -7,6 +7,12 @@ export function createCurrentUser(auth: Auth) {
     const session = await auth.api.getSession({ headers });
     if (!session) return null;
     const { user } = session;
-    return meSchema.parse({ ...user, image: user.image ?? null, branchId: user.branchId ?? null });
+    return meSchema.parse({
+      ...user,
+      image: user.image ?? null,
+      phoneNumber: user.phoneNumber ?? null,
+      branchId: user.branchId ?? null,
+      createdAt: user.createdAt.toISOString(),
+    });
   };
 }

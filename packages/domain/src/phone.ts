@@ -10,3 +10,6 @@ export function normalizeVnPhone(input: string): string | null {
 
 /** For logs: only the last three digits stay readable. */
 export const maskPhone = (phone: string) => `•••${phone.slice(-3)}`;
+
+/** A phone account starts with the masked number as its name (see `maskPhone`). */
+export const hasPlaceholderName = (name: string) => name.startsWith('•••');

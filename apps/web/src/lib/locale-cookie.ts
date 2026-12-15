@@ -7,3 +7,6 @@ export const LOCALE_COOKIE = 'scorns-locale';
 export function readLocale(value: string | undefined): Locale {
   return LOCALES.find((locale) => locale === value) ?? DEFAULT_LOCALE;
 }
+
+/** Set once the person saved or skipped the welcome page, so it is not offered again. */
+export const WELCOME_COOKIE = 'scorns-welcome-done';

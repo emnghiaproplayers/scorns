@@ -31,3 +31,4 @@ draw.io version to the diagrams.net viewer.
 | 22 | [sequence-sign-in](22-sequence-sign-in.md) | Sequence | Staff password and customer Google sign-in, role check |
 | 23 | [sequence-phone-sign-in](23-sequence-phone-sign-in.md) | Sequence + state | Phone one-time code, send limit and lock |
 | 24 | [activity-language-theme](24-activity-language-theme.md) | Activity | Switching language and light/dark theme |
+| 25 | [sequence-profile-setup](25-sequence-profile-setup.md) | Sequence, decision | Welcome page after sign-up and editing the profile |

@@ -1,4 +1,5 @@
 import { OTP_RULES } from '@scorns/domain/otp-limits';
+import type { ApiSources } from '@scorns/shared/api';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { createDevOtpSender } from '../adapters/otp-sender';
 import { createTelegramOtpSender, preferTelegram } from '../adapters/telegram-otp-sender';
@@ -6,6 +7,7 @@ import { createAuth } from '../modules/auth/auth';
 import { createCurrentUser } from '../modules/auth/current-user';
 import { prisma } from './database';
 import { env } from './env';
+import { AppError } from './errors';
 import { logger } from './logger';
 
 const { BETTER_AUTH_SECRET: secret, BETTER_AUTH_URL: baseURL } = env;
@@ -56,6 +58,11 @@ export const authHandler = async (request: Request): Promise<Response> =>
       );
 
 export const currentUser = auth ? createCurrentUser(auth) : async () => null;
+
+export const updateProfile: ApiSources['updateProfile'] = async (userId, input) => {
+  if (!prisma) throw new AppError('DATABASE_UNAVAILABLE', 503, 'No database is configured');
+  await prisma.user.update({ where: { id: userId }, data: input });
+};
 
 // Anyone can read a code in the inbox and sign in with that number, so only a site running on the
 // developer's own machine shows it to everybody.

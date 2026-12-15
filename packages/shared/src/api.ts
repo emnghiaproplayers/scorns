@@ -1,7 +1,7 @@
 // The HTTP contract of the API. It lives in a shared package (ADR-0008) so that web and mobile get
 // typed requests from the same route definitions without importing the API application.
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
-import { type Me, meSchema } from './auth';
+import { type Me, meSchema, type ProfileUpdate, profileUpdateSchema } from './auth';
 import {
   type Category,
   categoryListSchema,
@@ -22,6 +22,8 @@ export type ApiSources = {
   uptimeSeconds: () => number;
   /** The person behind the request's session cookie, or null. */
   currentUser: (headers: Headers) => Promise<Me | null>;
+  /** Saves the name and language the person chose; the caller has already checked who they are. */
+  updateProfile: (userId: string, input: ProfileUpdate) => Promise<void>;
   /** Missing outside demo deployments, where the inbox does not exist. */
   otpInbox?: () => OtpMessage[];
   catalog: {
@@ -83,6 +85,20 @@ const meRoute = createRoute({
   },
 });
 
+const updateMeRoute = createRoute({
+  method: 'patch',
+  path: '/me',
+  tags: ['Account'],
+  request: {
+    body: { content: { 'application/json': { schema: profileUpdateSchema } }, required: true },
+  },
+  responses: {
+    200: json(meSchema, 'The signed-in person, as saved'),
+    400: json(errorSchema, 'Nothing valid to save'),
+    401: json(errorSchema, 'Not signed in'),
+  },
+});
+
 // Everything under /admin is for staff; the API application guards the whole prefix.
 const adminMeRoute = createRoute({
   method: 'get',
@@ -115,6 +131,7 @@ export function createRoutes({
   appVersion,
   uptimeSeconds,
   currentUser,
+  updateProfile,
   otpInbox,
   catalog,
 }: ApiSources) {
@@ -146,6 +163,14 @@ export function createRoutes({
       const user = await currentUser(context.req.raw.headers);
       context.header('Cache-Control', 'no-store');
       return user ? context.json(user, 200) : context.json(notSignedIn, 401);
+    })
+    .openapi(updateMeRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      context.header('Cache-Control', 'no-store');
+      if (!user) return context.json(notSignedIn, 401);
+      const input = context.req.valid('json');
+      await updateProfile(user.id, input);
+      return context.json({ ...user, ...input }, 200);
     })
     .openapi(adminMeRoute, async (context) => {
       const user = await currentUser(context.req.raw.headers);

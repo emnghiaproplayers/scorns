@@ -1,7 +1,8 @@
 {
   "home": {
     "title": "Scorns",
-    "tagline": "An artisan bakery in Da Nang"
+    "tagline": "An artisan bakery in Da Nang",
+    "devLinks": "Preview links (temporary, until the real screens exist)"
   },
   "health": {
     "ok": "API is healthy",
@@ -96,6 +97,19 @@
       "OWNER": "Owner",
       "CUSTOMER": "Customer"
     }
+  },
+  "profile": {
+    "welcomeTitle": "Welcome to Scorns",
+    "welcomeLead": "Tell us how to greet you. You can change this later.",
+    "accountTitle": "Your account",
+    "contact": "Contact",
+    "name": "Your name",
+    "language": "Language",
+    "save": "Save",
+    "later": "Later",
+    "saved": "Saved.",
+    "saveFailed": "Could not save. Try again.",
+    "nameRequired": "Please enter a name."
   },
   "otpInbox": {
     "title": "One-time code inbox",

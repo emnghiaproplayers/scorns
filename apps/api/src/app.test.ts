@@ -51,17 +51,23 @@ const person = (role: Me['role']): Me => ({
   name: role,
   email: `${role.toLowerCase()}@scorns.local`,
   image: null,
+  phoneNumber: null,
   role,
   locale: 'vi',
   branchId: null,
+  createdAt: '2026-12-01T00:00:00.000Z',
 });
 // A test signs in by naming a role; the real cookie handling is covered in auth.test.ts.
 const signedInAs = (role: Me['role']) => ({ headers: { 'x-test-role': role } });
 
+const saved: { id: string; input: unknown }[] = [];
 const app = createApp({
   currentUser: async (headers) => {
     const role = USER_ROLES.find((r) => r === headers.get('x-test-role'));
     return role ? person(role) : null;
+  },
+  updateProfile: async (id, input) => {
+    saved.push({ id, input });
   },
   authHandler: async () => new Response('auth'),
   checkDatabase: async () => 'not_configured',
@@ -164,6 +170,42 @@ describe('who may call what', () => {
   });
 });
 
+describe('PATCH /me', () => {
+  const patch = (body: unknown, role?: Me['role']) =>
+    app.request('/me', {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json', ...(role ? { 'x-test-role': role } : {}) },
+      body: JSON.stringify(body),
+    });
+
+  it('asks for a sign-in', async () => {
+    expect((await patch({ name: 'An' })).status).toBe(401);
+  });
+
+  it('saves a trimmed name and a language, and returns the person', async () => {
+    saved.length = 0;
+    const response = await patch({ name: '  An  ', locale: 'en' }, 'CUSTOMER');
+    expect(response.status).toBe(200);
+    expect(meSchema.parse(await response.json())).toMatchObject({ name: 'An', locale: 'en' });
+    expect(saved).toEqual([{ id: 'user-CUSTOMER', input: { name: 'An', locale: 'en' } }]);
+  });
+
+  it.each([{}, { name: '   ' }, { name: 'x'.repeat(61) }, { locale: 'fr' }])(
+    'refuses %j',
+    async (body) => {
+      saved.length = 0;
+      expect((await patch(body, 'CUSTOMER')).status).toBe(400);
+      expect(saved).toEqual([]);
+    },
+  );
+
+  it('never lets a role or a phone number through', async () => {
+    saved.length = 0;
+    await patch({ name: 'An', role: 'OWNER', phoneNumber: '+84900000000' }, 'CUSTOMER');
+    expect(saved).toEqual([{ id: 'user-CUSTOMER', input: { name: 'An' } }]);
+  });
+});
+
 describe('/dev/otp-inbox', () => {
   const message = {
     phoneNumber: '+84901234567',
@@ -177,6 +219,7 @@ describe('/dev/otp-inbox', () => {
         const role = USER_ROLES.find((r) => r === headers.get('x-test-role'));
         return role ? person(role) : null;
       },
+      updateProfile: async () => {},
       authHandler: async () => new Response('auth'),
       checkDatabase: async () => 'not_configured',
       catalog: createCatalogService(repository),
