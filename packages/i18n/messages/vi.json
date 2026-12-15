@@ -61,7 +61,23 @@
     "wrongLogin": "Email hoặc mật khẩu chưa đúng.",
     "tooMany": "Thử quá nhiều lần. Đợi một chút rồi thử lại.",
     "loading": "Đang tải…",
-    "home": "Về trang chủ"
+    "home": "Về trang chủ",
+    "or": "hoặc",
+    "phone": "Số điện thoại",
+    "sendCode": "Gửi mã",
+    "code": "Mã 6 số",
+    "codeSentTo": "Mã đăng nhập đã gửi tới {phone}. Mã dùng được trong 5 phút.",
+    "confirmCode": "Xác nhận",
+    "resend": "Gửi lại mã",
+    "changePhone": "Đổi số",
+    "badPhone": "Số di động Việt Nam chưa đúng.",
+    "wrongCode": "Mã chưa đúng.",
+    "expiredCode": "Mã đã hết hạn. Bạn gửi lại mã nhé.",
+    "sendLimit": "Bạn đã xin quá 3 mã trong 10 phút. Đợi một chút rồi thử lại.",
+    "locked": "Nhập sai quá nhiều lần. Số này tạm khóa 15 phút.",
+    "otpFailed": "Chưa đăng nhập được. Bạn thử lại sau nhé.",
+    "demoCode": "Bản demo không gửi SMS.",
+    "openInbox": "Xem hộp thư mã"
   },
   "admin": {
     "title": "Khu quản trị",
@@ -75,5 +91,13 @@
       "OWNER": "Chủ tiệm",
       "CUSTOMER": "Khách hàng"
     }
+  },
+  "otpInbox": {
+    "title": "Hộp thư mã OTP",
+    "note": "Thay cho tin nhắn SMS trong bản demo. Danh sách tự cập nhật.",
+    "loading": "Đang tải…",
+    "error": "Chưa tải được hộp thư.",
+    "empty": "Chưa có mã nào còn hạn.",
+    "ownerOnly": "Trên trang công khai, chỉ chủ tiệm đã đăng nhập mới xem được mã."
   }
 }
