@@ -2,6 +2,9 @@
 
 ## 10.1 Guest checkout with phone OTP (dev/demo sender)
 
+Planned flow for checkout. Signing in with a phone number is built: see
+[23-sequence-phone-sign-in](23-sequence-phone-sign-in.md).
+
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#F6EEDC','primaryTextColor':'#3B2A1E','primaryBorderColor':'#8C5A35','lineColor':'#6B4226','actorBkg':'#F6EEDC','actorBorder':'#6B4226','noteBkgColor':'#EBCB8B','noteTextColor':'#3B2A1E'}}}%%
 sequenceDiagram
