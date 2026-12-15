@@ -1,9 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { StaffSignIn } from '@/components/auth/staff-sign-in';
-import { applyAdminLocale } from '@/lib/admin-locale';
 
 export default async function StaffLoginPage() {
-  await applyAdminLocale();
   const t = await getTranslations('auth');
 
   return (

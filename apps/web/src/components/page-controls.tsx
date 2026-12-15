@@ -1,3 +1,5 @@
+'use client';
+
 import { useTranslations } from 'next-intl';
 import { LanguageSwitch } from './language-switch';
 import { ThemeSwitch } from './theme-switch';

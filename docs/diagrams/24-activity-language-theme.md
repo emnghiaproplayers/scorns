@@ -1,7 +1,7 @@
 # 24 · Language and theme (step 1.6)
 
-Every page carries two switches. The language is in the address (`/vi`, `/en`); the back office has no
-language there, so it follows a cookie. The theme is remembered in the browser; its colours per role
+Every page carries two switches. No address carries the language: it is kept in a cookie, so switching never changes the URL or reloads
+the page. The theme is remembered in the browser; its colours per role
 are in `packages/ui-tokens/src/semantic.json`.
 
 ## Theme
@@ -22,9 +22,9 @@ flowchart TD
 ```mermaid
 flowchart TD
   A[Language button pressed] --> B[Save the language in a cookie]
-  B --> C{Language in the address?}
-  C -- yes --> D[Open the same page under the other language]
-  C -- no, back office --> E[Refresh, the server reads the cookie]
-  D --> F[All text in the other language]
+  B --> C[Swap the text in the browser at once]
+  B --> D[Soft refresh in the background]
+  D --> E[Server-drawn text follows]
+  C --> F[Same address, same page, nothing lost]
   E --> F
 ```

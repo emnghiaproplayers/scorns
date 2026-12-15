@@ -1,14 +1,11 @@
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { CustomerSignIn } from '@/components/auth/customer-sign-in';
 import { isDemoMode } from '@/lib/demo-mode';
 
 // DEMO_MODE decides whether phone sign-in is offered, so it is read per request.
 export const dynamic = 'force-dynamic';
 
-type Props = { params: Promise<{ locale: string }> };
-
-export default async function LoginPage({ params }: Props) {
-  setRequestLocale((await params).locale);
+export default async function LoginPage() {
   const t = await getTranslations('auth');
 
   return (
