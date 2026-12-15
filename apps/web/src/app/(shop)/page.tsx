@@ -1,11 +1,8 @@
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { AccountLink } from '@/components/account-link';
 import { ApiStatus } from '@/components/api-status';
 
-type Props = { params: Promise<{ locale: string }> };
-
-export default async function HomePage({ params }: Props) {
-  setRequestLocale((await params).locale);
+export default async function HomePage() {
   const home = await getTranslations('home');
 
   return (

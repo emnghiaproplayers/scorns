@@ -28,7 +28,7 @@ export function StaffSignIn() {
       setBusy(false);
       return;
     }
-    router.push('/admin');
+    router.push('/after-login');
   }
 
   return (

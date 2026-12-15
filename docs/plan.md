@@ -120,7 +120,7 @@ Xem: `docs/diagrams/01-system-context.md`, `02-container-architecture.md`, `04-d
 | Lint/format | **Biome** | mới nhất | Một công cụ thay cả ESLint lẫn Prettier, rất nhanh |
 | Web | **Next.js** (App Router) | 16.x (16.5 ra 02/12/2026) | Bạn đã quen; SSR tốt cho SEO menu |
 | UI web | **Tailwind CSS v4 + shadcn/ui** + Motion | mới nhất | Copy component về dùng, tự chỉnh màu vintage |
-| i18n web | **next-intl** | mới nhất | Route `/vi/...`, `/en/...` |
+| i18n web | **next-intl** | mới nhất | Không có `/vi`, `/en` trong URL; cookie quyết định ngôn ngữ |
 | Mobile | **Expo (React Native) + Expo Router** | SDK 58 (10/2026) | App thật; điều hướng theo file giống Next.js |
 | UI mobile | **NativeWind** (Tailwind cho React Native) | mới nhất tương thích SDK | Dùng lại tư duy class Tailwind |
 | Data fetching | **TanStack Query** | v5 | Dùng chung cho Web và App |
@@ -245,7 +245,7 @@ Khu quản trị là **web co giãn**: mở trên điện thoại thì tự đ�
 
 | ID | Màn hình | Route | Vai trò | Nội dung | GĐ |
 |---|---|---|---|---|---|
-| A01 | Đăng nhập nhân viên | `/admin/login` | Staff | Email + mật khẩu | MVP |
+| A01 | Đăng nhập nhân viên | `/login` (mục "Tôi là nhân viên") | Staff | Email + mật khẩu | MVP |
 | A02 | Tổng quan | `/admin` | OWNER | Doanh thu hôm nay, số đơn, mẻ đang nướng, cảnh báo biên lãi thấp, ticket mở | MVP |
 | A03 | Bảng đơn hàng | `/admin/orders` | COUNTER, OWNER | Kanban theo trạng thái, realtime, có âm báo đơn mới | MVP |
 | A04 | Chi tiết đơn | `/admin/orders/[code]` | COUNTER, OWNER | Đổi trạng thái, in phiếu (CSS print), lịch sử trạng thái | MVP |
@@ -556,7 +556,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
   - Kiểm tra: đăng nhập bằng SĐT trên web, mã hiện ở `/dev/otp-inbox`; test API cho trường hợp khóa sau 5 lần sai; khi `DEMO_MODE=false` thì mọi route `/dev/*` trả 404.
   - Lưu ý: trên địa chỉ công khai, `/dev/otp-inbox` chỉ OWNER đã đăng nhập xem được mã (nếu không thì ai cũng đăng nhập được bằng số của người khác).
 - [x] **1.6 Song ngữ và giao diện sáng/tối**
-  - Làm: `packages/i18n` (vi/en), next-intl cho web (`/vi`, `/en`), nút đổi ngôn ngữ (app làm ở giai đoạn M); script kiểm tra thiếu key.
+  - Làm: `packages/i18n` (vi/en), next-intl cho web (ngôn ngữ nhớ bằng cookie, URL không đổi), nút đổi ngôn ngữ (app làm ở giai đoạn M); script kiểm tra thiếu key.
   - Kiểm tra: đổi ngôn ngữ thì toàn bộ chữ đổi theo; `pnpm i18n:check` báo 0 key thiếu.
 - [ ] **1.7 Thiết lập hồ sơ sau khi đăng ký**
   - Làm: tài khoản **mới** (SĐT hoặc Google) được đưa tới trang điền họ tên và ngôn ngữ, có nút "Để sau"; trang tài khoản để sửa bất cứ lúc nào.

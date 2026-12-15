@@ -1,10 +1,10 @@
 import { messages } from '@scorns/i18n';
-import { hasLocale } from 'next-intl';
+import { cookies } from 'next/headers';
 import { getRequestConfig } from 'next-intl/server';
-import { routing } from './routing';
+import { readLocale } from '@/lib/locale-cookie';
 
-export default getRequestConfig(async ({ requestLocale }) => {
-  const requested = await requestLocale;
-  const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
+// No language in the address: the language switch's cookie decides (default: Vietnamese).
+export default getRequestConfig(async () => {
+  const locale = readLocale((await cookies()).get('scorns-locale')?.value);
   return { locale, messages: messages[locale] };
 });

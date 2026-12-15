@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,7 @@ const errorKey = ({ code, status }: Failure) =>
 /** Two steps: ask for a code, then type it. The API normalises the number and applies the limits. */
 export function PhoneSignIn() {
   const t = useTranslations('auth');
+  const router = useRouter();
   const [phoneNumber, setPhoneNumber] = useState('');
   const [codeSent, setCodeSent] = useState(false);
   const [error, setError] = useState<ReturnType<typeof errorKey> | null>(null);
@@ -51,8 +53,10 @@ export function PhoneSignIn() {
   function verify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const code = String(new FormData(event.currentTarget).get('code')).trim();
-    // Success changes the session, and the page shows the signed-in view by itself.
-    return run(() => authClient.phoneNumber.verify({ phoneNumber, code }));
+    return run(
+      () => authClient.phoneNumber.verify({ phoneNumber, code }),
+      () => router.push('/after-login'),
+    );
   }
 
   return (

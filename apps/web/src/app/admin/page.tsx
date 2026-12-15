@@ -1,9 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { StaffHome } from '@/components/auth/staff-home';
-import { applyAdminLocale } from '@/lib/admin-locale';
 
 export default async function AdminPage() {
-  await applyAdminLocale();
   const t = await getTranslations('admin');
 
   return (

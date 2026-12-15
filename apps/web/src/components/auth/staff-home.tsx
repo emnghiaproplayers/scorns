@@ -2,9 +2,9 @@
 
 import { meSchema } from '@scorns/shared/auth';
 import { useQuery } from '@tanstack/react-query';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { authClient } from '@/lib/auth-client';
 
@@ -26,31 +26,22 @@ export function StaffHome() {
 
   async function signOut() {
     await authClient.signOut();
-    router.push('/admin/login');
+    router.push('/login');
   }
 
-  if (me.isPending) return <p className="text-muted-foreground">{auth('loading')}</p>;
+  const state = me.data?.state;
+  // Not signed in: the one sign-in page. Signed in but not staff (a customer): the shop.
+  useEffect(() => {
+    if (state === 'anonymous') router.replace('/login');
+    if (state === 'forbidden') router.replace('/');
+  }, [state, router]);
+
+  if (me.isPending || state === 'anonymous' || state === 'forbidden') {
+    return <p className="text-muted-foreground">{auth('loading')}</p>;
+  }
   if (me.isError) return <p className="text-destructive">{t('error')}</p>;
-  if (me.data.state === 'anonymous') {
-    return (
-      <Link href="/admin/login" className="underline underline-offset-4">
-        {auth('staffTitle')}
-      </Link>
-    );
-  }
-  if (me.data.state === 'forbidden') {
-    return (
-      <div className="flex flex-col items-center gap-4">
-        <p role="alert" className="text-destructive">
-          {t('noAccess')}
-        </p>
-        <Button variant="outline" onClick={signOut}>
-          {auth('signOut')}
-        </Button>
-      </div>
-    );
-  }
 
+  if (me.data?.state !== 'staff') return null;
   const { user } = me.data;
   return (
     <div className="flex flex-col items-center gap-3">
