@@ -76,7 +76,7 @@
     "sendLimit": "You asked for more than 3 codes in 10 minutes. Wait a little and try again.",
     "locked": "Too many wrong codes. This number is locked for 15 minutes.",
     "otpFailed": "Sign-in did not work. Please try again later.",
-    "demoCode": "This demo sends no SMS.",
+    "demoCode": "This demo sends no SMS: codes go to the code inbox, or to Telegram for configured numbers.",
     "openInbox": "Open the code inbox"
   },
   "admin": {

@@ -1,7 +1,7 @@
 # 23 · Sign in with a phone number (step 1.4)
 
 Use cases "Sign in with Gmail / phone" and "Verify phone by OTP" (`06-use-cases.md`). No free SMS
-exists, so codes go to `/dev/otp-inbox` on demo deployments (`DEMO_MODE=true`). On a developer
+exists. The developer's own number can get its codes on Telegram (ADR-0009); every other code goes to `/dev/otp-inbox` on demo deployments (`DEMO_MODE=true`). On a developer
 machine anyone may read the inbox; on a public address only the signed-in owner may.
 
 ## Send and check a code
@@ -12,7 +12,8 @@ sequenceDiagram
   actor C as Customer
   participant W as Web (Next.js)
   participant B as API with Better Auth
-  participant O as DevOtpSender
+  participant O as OtpSender
+  participant T as Telegram Gateway
   participant D as PostgreSQL
 
   C->>W: Type the phone number
@@ -23,7 +24,12 @@ sequenceDiagram
   else allowed
     B->>D: Store the code for 5 minutes
     B->>O: Send the code
-    O->>O: Keep it for /dev/otp-inbox, log a masked number
+    alt number is listed for Telegram
+      O->>T: sendVerificationMessage with our code
+      T-->>C: Message in the Telegram app
+    else other number, or Telegram fails
+      O->>O: Keep it for /dev/otp-inbox, log a masked number
+    end
     B-->>W: 200
   end
   C->>W: Type the 6-digit code

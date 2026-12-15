@@ -1,5 +1,5 @@
-// Sending one-time codes. No free SMS exists, so the only sender keeps them in memory for
-// /dev/otp-inbox; a real provider would implement the same type.
+// Sending one-time codes. No free SMS exists: codes are kept in memory for /dev/otp-inbox, and the
+// developer's own number can get them on Telegram (telegram-otp-sender.ts).
 import { maskPhone } from '@scorns/domain/phone';
 import type { OtpMessage } from '@scorns/shared/dev';
 

@@ -12,6 +12,7 @@ Short records of *what we decided, why, and what we gave up*. New ADRs use the `
 | [0006](0006-ledger-based-loyalty.md) | Ledger-based loyalty points | Accepted |
 | [0007](0007-ai-agent-tool-approval.md) | AI agent: free LLMs, tool calling, human approval for writes | Accepted |
 | [0008](0008-api-contract-in-shared-package.md) | API contract lives in a shared package | Accepted |
+| [0009](0009-telegram-gateway-for-one-time-codes.md) | One-time codes on Telegram, not SMS | Accepted |
 
 ## Template
 

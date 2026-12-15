@@ -1,6 +1,7 @@
 import { OTP_RULES } from '@scorns/domain/otp-limits';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { createDevOtpSender } from '../adapters/otp-sender';
+import { createTelegramOtpSender, preferTelegram } from '../adapters/telegram-otp-sender';
 import { createAuth } from '../modules/auth/auth';
 import { createCurrentUser } from '../modules/auth/current-user';
 import { prisma } from './database';
@@ -18,6 +19,19 @@ const devOtp = env.DEMO_MODE
     })
   : null;
 
+const sendOtp =
+  devOtp && env.TELEGRAM_GATEWAY_TOKEN
+    ? preferTelegram({
+        telegram: createTelegramOtpSender({
+          token: env.TELEGRAM_GATEWAY_TOKEN,
+          ttlSeconds: OTP_RULES.codeTtlSeconds,
+        }),
+        phoneNumbers: env.TELEGRAM_OTP_PHONES,
+        fallback: devOtp.send,
+        warn: (entry, message) => logger.warn(entry, message),
+      })
+    : devOtp?.send;
+
 const auth =
   prisma && secret && baseURL
     ? createAuth({
@@ -26,7 +40,7 @@ const auth =
         baseURL,
         trustedOrigins: env.WEB_ORIGIN,
         google: clientId && clientSecret ? { clientId, clientSecret } : undefined,
-        sendOtp: devOtp?.send,
+        sendOtp,
       })
     : null;
 

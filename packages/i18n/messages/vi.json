@@ -76,7 +76,7 @@
     "sendLimit": "Bạn đã xin quá 3 mã trong 10 phút. Đợi một chút rồi thử lại.",
     "locked": "Nhập sai quá nhiều lần. Số này tạm khóa 15 phút.",
     "otpFailed": "Chưa đăng nhập được. Bạn thử lại sau nhé.",
-    "demoCode": "Bản demo không gửi SMS.",
+    "demoCode": "Bản demo không gửi SMS: mã nằm ở hộp thư mã, hoặc tới Telegram nếu số đã được cấu hình.",
     "openInbox": "Xem hộp thư mã"
   },
   "admin": {
