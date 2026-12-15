@@ -555,9 +555,12 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
   - Làm: plugin `phoneNumber` + adapter `OtpSender` (`DevOtpSender` ghi log + lưu cho `/dev/otp-inbox`); giới hạn gửi (3 lần/10 phút/SĐT), sai 5 lần thì khóa 15 phút; chuẩn hóa SĐT Việt Nam về dạng `+84…`.
   - Kiểm tra: đăng nhập bằng SĐT trên web, mã hiện ở `/dev/otp-inbox`; test API cho trường hợp khóa sau 5 lần sai; khi `DEMO_MODE=false` thì mọi route `/dev/*` trả 404.
   - Lưu ý: trên địa chỉ công khai, `/dev/otp-inbox` chỉ OWNER đã đăng nhập xem được mã (nếu không thì ai cũng đăng nhập được bằng số của người khác).
-- [ ] **1.6 Song ngữ**
+- [x] **1.6 Song ngữ và giao diện sáng/tối**
   - Làm: `packages/i18n` (vi/en), next-intl cho web (`/vi`, `/en`), nút đổi ngôn ngữ (app làm ở giai đoạn M); script kiểm tra thiếu key.
   - Kiểm tra: đổi ngôn ngữ thì toàn bộ chữ đổi theo; `pnpm i18n:check` báo 0 key thiếu.
+- [ ] **1.7 Thiết lập hồ sơ sau khi đăng ký**
+  - Làm: tài khoản **mới** (SĐT hoặc Google) được đưa tới trang điền họ tên và ngôn ngữ, có nút "Để sau"; trang tài khoản để sửa bất cứ lúc nào.
+  - Kiểm tra: đăng ký mới thì thấy trang, bấm "Để sau" thì về trang chủ; đăng nhập lại không thấy nữa.
 
 ### Giai đoạn 2: Menu, đặt hàng, thanh toán (Tuần 2–3)
 

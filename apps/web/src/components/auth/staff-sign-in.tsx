@@ -49,7 +49,7 @@ export function StaffSignIn() {
         />
       </label>
       {error && (
-        <p role="alert" className="text-brick">
+        <p role="alert" className="text-destructive">
           {t(error)}
         </p>
       )}

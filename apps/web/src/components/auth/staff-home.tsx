@@ -29,8 +29,8 @@ export function StaffHome() {
     router.push('/admin/login');
   }
 
-  if (me.isPending) return <p className="text-mocha">{auth('loading')}</p>;
-  if (me.isError) return <p className="text-brick">{t('error')}</p>;
+  if (me.isPending) return <p className="text-muted-foreground">{auth('loading')}</p>;
+  if (me.isError) return <p className="text-destructive">{t('error')}</p>;
   if (me.data.state === 'anonymous') {
     return (
       <Link href="/admin/login" className="underline underline-offset-4">
@@ -41,7 +41,7 @@ export function StaffHome() {
   if (me.data.state === 'forbidden') {
     return (
       <div className="flex flex-col items-center gap-4">
-        <p role="alert" className="text-brick">
+        <p role="alert" className="text-destructive">
           {t('noAccess')}
         </p>
         <Button variant="outline" onClick={signOut}>
@@ -55,7 +55,7 @@ export function StaffHome() {
   return (
     <div className="flex flex-col items-center gap-3">
       <p data-testid="signed-in">{auth('signedInAs', { name: user.name })}</p>
-      <p className="text-mocha">{t('yourRole', { role: t(`roles.${user.role}`) })}</p>
+      <p className="text-muted-foreground">{t('yourRole', { role: t(`roles.${user.role}`) })}</p>
       <Button variant="outline" onClick={signOut}>
         {auth('signOut')}
       </Button>

@@ -24,7 +24,9 @@ Mood: old French bakery, kraft paper, letterpress labels, butter yellow, oak bro
 | brick | #9E3B2A | error, sold out, low-margin alert |
 | dusty | #46667A | info, neutral status |
 
-Dark mode (optional): background #211812, text cream, primary button mustard with espresso text.
+Dark mode (required, web and app): the colour of each role per theme is in `packages/ui-tokens/src/semantic.json`
+(background #211812, text cream, primary button mustard with espresso text). Components use role classes
+(`text-muted-foreground`, `text-destructive`, `bg-card`), not raw palette names, so both themes follow.
 
 ## Typography
 - Headings: Playfair Display (with the Vietnamese subset). Body: Be Vietnam Pro. Numbers: `tabular-nums` for prices and countdowns.

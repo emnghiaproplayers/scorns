@@ -2,6 +2,9 @@
 
 The diagrams to read and edit are the draw.io files in [`drawio/`](drawio/) (same file names, one page per diagram; open them with [app.diagrams.net](https://app.diagrams.net) or the draw.io extension). The Markdown files below hold the same content as Mermaid text, so it can also be read on GitHub. Colours follow the Scorns vintage palette (see `docs/plan.md` §11).
 
+To read them all on one page: `node scripts/diagrams-page.mjs <file.html>` draws each diagram and links its
+draw.io version to the diagrams.net viewer.
+
 | # | File | Type | Shows |
 |---|---|---|---|
 | 01 | [system-context](01-system-context.md) | Flowchart (C4 L1) | Users, Scorns, external services |
@@ -27,3 +30,4 @@ The diagrams to read and edit are the draw.io files in [`drawio/`](drawio/) (sam
 | 21 | [sequence-browse-menu](21-sequence-browse-menu.md) | Sequence | Product list: typed client → API → service → database |
 | 22 | [sequence-sign-in](22-sequence-sign-in.md) | Sequence | Staff password and customer Google sign-in, role check |
 | 23 | [sequence-phone-sign-in](23-sequence-phone-sign-in.md) | Sequence + state | Phone one-time code, send limit and lock |
+| 24 | [activity-language-theme](24-activity-language-theme.md) | Activity | Switching language and light/dark theme |

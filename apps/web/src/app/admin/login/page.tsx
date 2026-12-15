@@ -1,9 +1,9 @@
-import { DEFAULT_LOCALE } from '@scorns/shared/locales';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { StaffSignIn } from '@/components/auth/staff-sign-in';
+import { applyAdminLocale } from '@/lib/admin-locale';
 
 export default async function StaffLoginPage() {
-  setRequestLocale(DEFAULT_LOCALE);
+  await applyAdminLocale();
   const t = await getTranslations('auth');
 
   return (

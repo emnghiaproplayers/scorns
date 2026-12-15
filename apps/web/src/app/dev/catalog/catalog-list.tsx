@@ -24,7 +24,7 @@ export function CatalogList() {
   });
 
   if (products.isPending) return <p aria-live="polite">{t.loading}</p>;
-  if (products.isError) return <p className="text-brick">{t.error}</p>;
+  if (products.isError) return <p className="text-destructive">{t.error}</p>;
   if (products.data.items.length === 0) return <p>{t.empty}</p>;
 
   return (
