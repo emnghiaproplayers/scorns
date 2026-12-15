@@ -27,7 +27,11 @@ export function ApiStatus() {
       aria-live="polite"
       className={cn(
         'rounded-md border bg-card px-4 py-2',
-        health.isError ? 'text-brick' : health.isPending ? 'text-mocha' : 'text-sage',
+        health.isError
+          ? 'text-destructive'
+          : health.isPending
+            ? 'text-muted-foreground'
+            : 'text-success',
       )}
     >
       {t(label)}

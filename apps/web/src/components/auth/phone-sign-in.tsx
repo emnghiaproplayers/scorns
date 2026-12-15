@@ -114,11 +114,11 @@ export function PhoneSignIn() {
         </form>
       )}
       {error && (
-        <p role="alert" className="text-brick">
+        <p role="alert" className="text-destructive">
           {t(error)}
         </p>
       )}
-      <p className="text-mocha text-sm">
+      <p className="text-muted-foreground text-sm">
         {t('demoCode')}{' '}
         <Link href="/dev/otp-inbox" target="_blank" className="underline underline-offset-4">
           {t('openInbox')}

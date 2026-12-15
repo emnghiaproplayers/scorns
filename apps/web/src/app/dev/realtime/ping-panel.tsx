@@ -30,7 +30,10 @@ export function PingPanel({ apiOrigin }: { apiOrigin: string }) {
 
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-card p-4" aria-live="polite">
-      <p data-testid="socket-state" className={connected ? 'text-sage' : 'text-mocha'}>
+      <p
+        data-testid="socket-state"
+        className={connected ? 'text-success' : 'text-muted-foreground'}
+      >
         {connected ? t.connected : t.connecting}
       </p>
       <p data-testid="socket-reply" className="tabular-nums">

@@ -3,8 +3,9 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
-import { LanguageSwitch } from '@/components/language-switch';
+import { PageControls } from '@/components/page-controls';
 import { QueryProvider } from '@/components/query-provider';
+import { ThemeScript } from '@/components/theme-script';
 import { routing } from '@/i18n/routing';
 import { fontVariables } from '@/lib/fonts';
 import '../globals.css';
@@ -23,10 +24,13 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className={fontVariables}>
+    <html lang={locale} className={fontVariables} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       <body>
         <NextIntlClientProvider>
-          <LanguageSwitch />
+          <PageControls />
           <QueryProvider>{children}</QueryProvider>
         </NextIntlClientProvider>
       </body>

@@ -17,7 +17,8 @@
   },
   "common": {
     "comingSoon": "Coming soon",
-    "switchLanguage": "Switch to Vietnamese"
+    "switchLanguage": "Switch to Vietnamese",
+    "switchTheme": "Switch light or dark theme"
   },
   "styleguide": {
     "title": "Style guide",

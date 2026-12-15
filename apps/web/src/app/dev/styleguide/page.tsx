@@ -21,7 +21,7 @@ export default function StyleguidePage() {
               <div className="h-16 border-b" style={{ backgroundColor: hex }} />
               <p className="px-3 py-2 text-sm">
                 <span className="block font-semibold">{name}</span>
-                <span className="text-mocha tabular-nums">{hex}</span>
+                <span className="text-muted-foreground tabular-nums">{hex}</span>
               </p>
             </li>
           ))}
@@ -32,7 +32,7 @@ export default function StyleguidePage() {
         <h2 className="text-2xl">{t.typography}</h2>
         <p className="font-heading text-[2.75rem] leading-tight">{t.sample}</p>
         <p className="text-base">{t.sample}</p>
-        <p className="text-mocha text-sm">{t.sample}</p>
+        <p className="text-muted-foreground text-sm">{t.sample}</p>
         <a className="text-crust underline underline-offset-4" href="/dev/styleguide">
           {t.link}
         </a>

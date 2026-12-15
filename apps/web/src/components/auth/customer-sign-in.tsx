@@ -27,12 +27,12 @@ export function CustomerSignIn({ phoneEnabled }: { phoneEnabled: boolean }) {
   return (
     <div className="flex flex-col items-center gap-4">
       {isPending ? (
-        <p className="text-mocha">{t('loading')}</p>
+        <p className="text-muted-foreground">{t('loading')}</p>
       ) : data ? (
         <>
           <p data-testid="signed-in">{t('signedInAs', { name: data.user.name })}</p>
           {/* Phone accounts only have a placeholder address. */}
-          <p className="text-mocha">{data.user.phoneNumber ?? data.user.email}</p>
+          <p className="text-muted-foreground">{data.user.phoneNumber ?? data.user.email}</p>
           <Button variant="outline" onClick={() => authClient.signOut()}>
             {t('signOut')}
           </Button>
@@ -42,14 +42,14 @@ export function CustomerSignIn({ phoneEnabled }: { phoneEnabled: boolean }) {
           <Button onClick={signInWithGoogle}>{t('google')}</Button>
           {phoneEnabled && (
             <>
-              <p className="text-mocha">{t('or')}</p>
+              <p className="text-muted-foreground">{t('or')}</p>
               <PhoneSignIn />
             </>
           )}
         </>
       )}
       {failed && (
-        <p role="alert" className="text-brick">
+        <p role="alert" className="text-destructive">
           {t('googleFailed')}
         </p>
       )}

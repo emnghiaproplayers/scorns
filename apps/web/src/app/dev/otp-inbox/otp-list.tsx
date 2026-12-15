@@ -28,7 +28,7 @@ export function OtpList() {
   });
 
   if (inbox.isPending) return <p aria-live="polite">{t.loading}</p>;
-  if (inbox.isError) return <p className="text-brick">{t.error}</p>;
+  if (inbox.isError) return <p className="text-destructive">{t.error}</p>;
   if (inbox.data === null) return <p role="alert">{t.ownerOnly}</p>;
   if (inbox.data.items.length === 0) return <p>{t.empty}</p>;
 
@@ -41,7 +41,9 @@ export function OtpList() {
         >
           <span className="tabular-nums">{message.phoneNumber}</span>
           <strong className="text-2xl tabular-nums tracking-widest">{message.code}</strong>
-          <span className="text-mocha text-sm">{time.format(new Date(message.sentAt))}</span>
+          <span className="text-muted-foreground text-sm">
+            {time.format(new Date(message.sentAt))}
+          </span>
         </li>
       ))}
     </ul>

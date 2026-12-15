@@ -28,7 +28,7 @@ export function LanguageSwitch() {
     <Button
       variant="outline"
       size="sm"
-      className="fixed top-3 right-3 h-11 min-w-11"
+      className="h-11 min-w-11"
       aria-label={t('switchLanguage')}
       lang={other}
       onClick={change}

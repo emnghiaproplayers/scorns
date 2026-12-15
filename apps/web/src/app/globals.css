@@ -1,30 +1,36 @@
 @import "tailwindcss";
 @import "@scorns/ui-tokens/theme.css";
+@import "@scorns/ui-tokens/semantic.css";
+
+/* dark: utilities follow the theme switch, not only the device setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* shadcn/ui semantic colours, mapped onto the Scorns tokens. */
 @theme inline {
   --font-heading: var(--font-playfair), serif;
   --font-body: var(--font-be-vietnam), sans-serif;
 
-  --color-background: var(--color-cream);
-  --color-foreground: var(--color-espresso);
-  --color-card: var(--color-parchment);
-  --color-card-foreground: var(--color-espresso);
-  --color-popover: var(--color-parchment);
-  --color-popover-foreground: var(--color-espresso);
-  --color-primary: var(--color-cocoa);
-  --color-primary-foreground: var(--color-cream);
-  --color-secondary: var(--color-butter);
-  --color-secondary-foreground: var(--color-espresso);
-  --color-muted: var(--color-latte);
-  --color-muted-foreground: var(--color-mocha);
-  --color-accent: var(--color-butter);
-  --color-accent-foreground: var(--color-espresso);
-  --color-destructive: var(--color-brick);
-  --color-destructive-foreground: var(--color-cream);
-  --color-border: var(--color-latte);
-  --color-input: var(--color-latte);
-  --color-ring: var(--color-crust);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--secondary);
+  --color-accent-foreground: var(--secondary-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-info: var(--info);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--ring);
 
   --radius-sm: 4px;
   --radius-md: 6px;

@@ -17,7 +17,8 @@
   },
   "common": {
     "comingSoon": "Sắp ra mắt",
-    "switchLanguage": "Chuyển sang tiếng Anh"
+    "switchLanguage": "Chuyển sang tiếng Anh",
+    "switchTheme": "Đổi giao diện sáng/tối"
   },
   "styleguide": {
     "title": "Bảng phong cách",
