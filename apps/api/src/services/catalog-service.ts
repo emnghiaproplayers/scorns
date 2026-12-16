@@ -1,5 +1,10 @@
+import { availableQty } from '@scorns/domain/bake-batch';
+import { type Clock, now } from '@scorns/domain/clock';
+import { vnDayRange } from '@scorns/domain/time';
 import type { ApiSources } from '@scorns/shared/api';
+import { productDetailSchema } from '@scorns/shared/bakes';
 import { categorySchema, productSchema } from '@scorns/shared/catalog';
+import type { BakeRepository } from '../repositories/bake-repository';
 import type { CatalogRepository } from '../repositories/catalog-repository';
 
 type ProductRow = Awaited<ReturnType<CatalogRepository['products']>>[number];
@@ -14,7 +19,11 @@ function toProduct({ category, images, reheatGuides, ...row }: ProductRow) {
   });
 }
 
-export function createCatalogService(repository: CatalogRepository): ApiSources['catalog'] {
+export function createCatalogService(
+  repository: CatalogRepository,
+  bakes: Pick<BakeRepository, 'onSaleForProduct'>,
+  clock: Clock = now,
+): ApiSources['catalog'] {
   return {
     async listCategories() {
       const rows = await repository.categories();
@@ -32,7 +41,16 @@ export function createCatalogService(repository: CatalogRepository): ApiSources[
 
     async findProduct(slug) {
       const row = await repository.product(slug);
-      return row ? toProduct(row) : null;
+      if (!row) return null;
+      // Today's batches that are coming or on the shelf, with how many portions are free.
+      const { start, end } = vnDayRange(clock());
+      const batches = (await bakes.onSaleForProduct(row.id, start, end)).map((batch) => ({
+        id: batch.id,
+        scheduledOutAt: batch.scheduledOutAt.toISOString(),
+        status: batch.status,
+        available: availableQty(batch),
+      }));
+      return productDetailSchema.parse({ ...toProduct(row), batches });
     },
   };
 }

@@ -75,6 +75,10 @@ function fakeRepository() {
   return { repository, audits };
 }
 
+const notUsed = async (): Promise<never> => {
+  throw new Error('not used in this test');
+};
+
 const person = (role: Me['role']): Me => ({
   id: `user-${role}`,
   name: role,
@@ -104,6 +108,7 @@ function setup() {
       findProduct: async () => null,
     },
     adminCatalog: createAdminCatalogService(repository, sign),
+    adminBakes: { list: async () => [], create: notUsed, update: notUsed, act: notUsed },
   });
   const send = (path: string, method: string, role?: Me['role'], body?: unknown) =>
     app.request(path, {

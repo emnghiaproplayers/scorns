@@ -34,3 +34,4 @@ draw.io version to the diagrams.net viewer.
 | 25 | [sequence-profile-setup](25-sequence-profile-setup.md) | Sequence, decision | Welcome page after sign-up and editing the profile |
 | 26 | [sequence-product-admin](26-sequence-product-admin.md) | Sequence, ERD | Owner manages products, signed photo upload, audit line on price change |
 | 27 | [sequence-browse-menu-filter](27-sequence-browse-menu-filter.md) | Sequence, decision | Menu filters by category and allergen, product page |
+| 28 | [sequence-bake-batches](28-sequence-bake-batches.md) | Sequence, state, decision | Plan and run a bake batch; free portions on the product page |

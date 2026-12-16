@@ -1,10 +1,9 @@
+import { type ProductDetail, productDetailSchema } from '@scorns/shared/bakes';
 import {
   type Category,
   categoryListSchema,
-  type Product,
   type ProductList,
   productListSchema,
-  productSchema,
 } from '@scorns/shared/catalog';
 
 const apiOrigin = process.env.API_ORIGIN ?? 'http://localhost:4000';
@@ -36,9 +35,9 @@ export async function fetchProducts(filter: {
 }
 
 /** Null when no product on sale has this slug. */
-export async function fetchProduct(slug: string): Promise<Product | null> {
+export async function fetchProduct(slug: string): Promise<ProductDetail | null> {
   const response = await get(`/products/${encodeURIComponent(slug)}`);
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`/products/${slug} answered ${response.status}`);
-  return productSchema.parse(await response.json());
+  return productDetailSchema.parse(await response.json());
 }

@@ -9,6 +9,7 @@
     "./locales": "./src/locales.ts",
     "./api": "./src/api.ts",
     "./auth": "./src/auth.ts",
+    "./bakes": "./src/bakes.ts",
     "./catalog": "./src/catalog.ts",
     "./client": "./src/client.ts",
     "./dev": "./src/dev.ts"

@@ -22,9 +22,10 @@ model Branch {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  staff     User[]
-  settings  StoreSetting[]
-  auditLogs AuditLog[]
+  staff       User[]
+  settings    StoreSetting[]
+  auditLogs   AuditLog[]
+  bakeBatches BakeBatch[]
 
   @@map("branch")
 }
@@ -209,6 +210,7 @@ model Product {
   category     Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   images       ProductImage[]
   reheatGuides ReheatGuide[]
+  bakeBatches  BakeBatch[]
 
   @@index([categoryId])
   @@map("product")
@@ -226,6 +228,43 @@ model ProductImage {
 
   @@index([productId])
   @@map("product_image")
+}
+
+enum BatchStatus {
+  PLANNED
+  BAKING
+  OUT
+  SOLD_OUT
+  CANCELLED
+
+  @@map("batch_status")
+}
+
+/// One round of one product from the oven. The single source of truth for stock: holds and sales only
+/// ever change reservedQty and soldQty through conditional UPDATEs (ADR-0005).
+/// available = quantity - reservedQty - soldQty (computed, never stored).
+model BakeBatch {
+  id                String      @id @default(cuid())
+  branchId          String      @map("branch_id")
+  productId         String      @map("product_id")
+  quantity          Int
+  reservedQty       Int         @default(0) @map("reserved_qty")
+  soldQty           Int         @default(0) @map("sold_qty")
+  status            BatchStatus @default(PLANNED)
+  scheduledOutAt    DateTime    @map("scheduled_out_at")
+  /// Set when the batch really leaves the oven.
+  outAt             DateTime?   @map("out_at")
+  earlyReserveFrom  DateTime    @map("early_reserve_from")
+  publicReserveFrom DateTime    @map("public_reserve_from")
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+
+  branch  Branch  @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([branchId, scheduledOutAt])
+  @@index([productId, scheduledOutAt])
+  @@map("bake_batch")
 }
 
 model ReheatGuide {

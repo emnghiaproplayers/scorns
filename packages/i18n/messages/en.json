@@ -97,7 +97,8 @@
       "OWNER": "Owner",
       "CUSTOMER": "Customer"
     },
-    "products": "Manage products"
+    "products": "Manage products",
+    "bakes": "Bake schedule"
   },
   "profile": {
     "welcomeTitle": "Welcome to Scorns",
@@ -217,7 +218,16 @@
       "device": {
         "AIR_FRYER": "Air fryer",
         "OVEN": "Oven"
-      }
+      },
+      "batchesTitle": "Today's batches",
+      "batchLine": "Batch {time}: {count} left",
+      "batchSoldOut": "Batch {time}: sold out",
+      "batchStatus": {
+        "PLANNED": "planned",
+        "BAKING": "baking",
+        "OUT": "out of the oven"
+      },
+      "noBatches": "No batch is scheduled today."
     },
     "home": {
       "eyebrow": "Artisan bakery · Da Nang",
@@ -268,5 +278,43 @@
       "lead": "The page could not be loaded. Please try again in a few minutes.",
       "retry": "Try again"
     }
+  },
+  "adminBakes": {
+    "title": "Bake schedule",
+    "back": "← Back office",
+    "loading": "Loading…",
+    "noAccess": "Only the owner and bakers can plan batches.",
+    "day": "Day",
+    "add": "Add batch",
+    "empty": "No batches on this day yet.",
+    "edit": "Edit",
+    "stock": "{available} of {quantity} left · {reserved} held · {sold} sold",
+    "status": {
+      "PLANNED": "Planned",
+      "BAKING": "Baking",
+      "OUT": "Out of the oven",
+      "SOLD_OUT": "Sold out",
+      "CANCELLED": "Cancelled"
+    },
+    "action": {
+      "start": "Start baking",
+      "out": "Out of the oven",
+      "cancel": "Cancel batch"
+    },
+    "addTitle": "Add a batch",
+    "editTitle": "Edit batch",
+    "product": "Product",
+    "chooseProduct": "Choose a product",
+    "quantity": "Portions",
+    "outTime": "Out of the oven",
+    "timeHint": "Vietnam time. Reservations open 60 minutes before it comes out.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "checkFields": "Choose a product, enter 1 to 500 portions and pick the day and time.",
+    "belowCommitted": "More portions are already held or sold than that. Enter a larger number.",
+    "locked": "The batch is out of the oven, so it can no longer be edited.",
+    "saveFailed": "Could not save. Try again.",
+    "stepRefused": "That step is no longer valid; the batch changed. The list has been refreshed.",
+    "stepFailed": "Could not change the status. Try again."
   }
 }

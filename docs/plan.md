@@ -571,7 +571,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
   - Kiểm tra: thêm bánh mới có ảnh thì thấy ngay ở trang menu; đổi giá thì có dòng audit.
 - [x] **2.2 Menu và chi tiết bánh** (W01–W03, W16, W17)
   - Kiểm tra: lọc theo "không gluten" ra đúng; Lighthouse SEO ≥ 95; E2E Playwright `menu.spec.ts` xanh.
-- [ ] **2.3 Mẻ nướng** (A05)
+- [x] **2.3 Mẻ nướng** (A05)
   - Làm: model `BakeBatch`, màn hình lên lịch mẻ, `available` tính đúng.
   - Kiểm tra: tạo mẻ 12 croissant 15:30 thì trang chi tiết hiện "Mẻ 15:30: còn 12".
 - [ ] **2.4 Giỏ hàng và tạo đơn có khóa suất**
