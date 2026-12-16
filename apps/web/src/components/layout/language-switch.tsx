@@ -17,7 +17,8 @@ export function LanguageSwitch() {
       variant="outline"
       size="sm"
       className="h-11 min-w-11"
-      aria-label={t('switchLanguage')}
+      // The name starts with the visible text, so voice control ("click EN") works.
+      aria-label={`${other.toUpperCase()}: ${t('switchLanguage')}`}
       lang={other}
       onClick={() => changeLocale(other)}
     >

@@ -1,0 +1,39 @@
+import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
+import { AccountLink } from '@/components/layout/account-link';
+
+/** The navigation every customer page carries. The language and theme switches float on top of it. */
+export async function SiteHeader() {
+  const t = await getTranslations('shop.nav');
+  const links = [
+    ['/menu', t('menu')],
+    ['/about', t('about')],
+    ['/contact', t('contact')],
+  ] as const;
+
+  return (
+    <header className="border-b bg-background">
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+      >
+        {t('skip')}
+      </a>
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 pr-28">
+        <Link href="/" className="font-heading text-2xl">
+          Scorns
+        </Link>
+        <nav aria-label={t('label')} className="flex flex-wrap gap-x-5 gap-y-1">
+          {links.map(([href, label]) => (
+            <Link key={href} href={href} className="underline-offset-4 hover:underline">
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <div className="ml-auto text-sm">
+          <AccountLink />
+        </div>
+      </div>
+    </header>
+  );
+}

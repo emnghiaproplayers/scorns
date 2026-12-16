@@ -569,7 +569,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 - [x] **2.1 Quản trị sản phẩm** (A07)
   - Làm: CRUD danh mục và sản phẩm, upload ảnh Cloudinary (signed upload), nhập song ngữ, dị ứng, hướng dẫn hâm nóng, ghi `AuditLog` khi đổi giá.
   - Kiểm tra: thêm bánh mới có ảnh thì thấy ngay ở trang menu; đổi giá thì có dòng audit.
-- [ ] **2.2 Menu và chi tiết bánh** (W01–W03, W16, W17)
+- [x] **2.2 Menu và chi tiết bánh** (W01–W03, W16, W17)
   - Kiểm tra: lọc theo "không gluten" ra đúng; Lighthouse SEO ≥ 95; E2E Playwright `menu.spec.ts` xanh.
 - [ ] **2.3 Mẻ nướng** (A05)
   - Làm: model `BakeBatch`, màn hình lên lịch mẻ, `available` tính đúng.

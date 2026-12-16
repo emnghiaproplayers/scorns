@@ -45,6 +45,7 @@ check on the commit, so the two would wait for each other. That is why the workf
 | Render | `BETTER_AUTH_URL` | The website address, `https://scorns.vercel.app`, not the API |
 | Render | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in (secret). Without them only staff can sign in |
 | Render | `TELEGRAM_GATEWAY_TOKEN`, `TELEGRAM_OTP_PHONES` | Optional: codes for these numbers arrive on Telegram (secret) |
+| Vercel | `SITE_URL` | Optional: the public address used in the sitemap and share cards. Defaults to `https://scorns.vercel.app` |
 | Render | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Product photos (key and secret are secret). Without them photo upload answers 503 |
 | GitHub | `RENDER_DEPLOY_HOOK_URL` | Repository secret used by the `deploy` job (secret) |
 | Vercel | `API_ORIGIN` | API base URL. Baked into the rewrites at build time: redeploy after changing it |

@@ -3,6 +3,11 @@ import Link from 'next/link';
 // Temporary: lets a reviewer open every screen from the home page until the real storefront has
 // its own navigation. Remove this file and its use in the home page then.
 const links = [
+  ['/menu', 'Menu'],
+  ['/about', 'About'],
+  ['/policies', 'Policies'],
+  ['/contact', 'Contact'],
+  ['/does-not-exist', 'Not found page'],
   ['/login', 'Sign in'],
   ['/welcome', 'Welcome (after sign-up)'],
   ['/account', 'Account'],
