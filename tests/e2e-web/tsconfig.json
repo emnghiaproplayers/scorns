@@ -1,0 +1,5 @@
+{
+  "extends": "@scorns/config/tsconfig/base.json",
+  "compilerOptions": { "noEmit": true, "types": ["node"] },
+  "include": ["**/*.ts"]
+}

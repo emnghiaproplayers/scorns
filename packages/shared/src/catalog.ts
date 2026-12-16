@@ -13,6 +13,16 @@ export const categorySchema = z.object({
   sortOrder: z.number().int(),
 });
 
+export const REHEAT_DEVICES = ['AIR_FRYER', 'OVEN'] as const;
+export const reheatDeviceSchema = z.enum(REHEAT_DEVICES);
+
+export const reheatGuideSchema = z.object({
+  device: reheatDeviceSchema,
+  temperatureC: z.number().int().min(60).max(300),
+  durationSec: z.number().int().min(10).max(3600),
+  steps: z.array(localizedTextSchema),
+});
+
 export const productSchema = z.object({
   id: z.string(),
   slug: z.string(),
@@ -24,23 +34,11 @@ export const productSchema = z.object({
   allergens: z.array(allergenSchema),
   storageNotes: localizedTextSchema,
   imageUrls: z.array(z.string()),
-});
-
-export const REHEAT_DEVICES = ['AIR_FRYER', 'OVEN'] as const;
-export const reheatDeviceSchema = z.enum(REHEAT_DEVICES);
-
-export const reheatGuideSchema = z.object({
-  device: reheatDeviceSchema,
-  temperatureC: z.number().int().min(60).max(300),
-  durationSec: z.number().int().min(10).max(3600),
-  steps: z.array(localizedTextSchema),
+  reheat: z.array(reheatGuideSchema),
 });
 
 /** What the owner sees in the admin: everything in the public shape, plus the hidden ones. */
-export const adminProductSchema = productSchema.extend({
-  isActive: z.boolean(),
-  reheat: z.array(reheatGuideSchema),
-});
+export const adminProductSchema = productSchema.extend({ isActive: z.boolean() });
 
 export const adminProductListSchema = z.object({ items: z.array(adminProductSchema) });
 
@@ -105,6 +103,13 @@ export const productListSchema = z.object({
 
 export const productQuerySchema = z.object({
   category: z.string().min(1).max(64).optional(),
+  /** Comma-separated allergens the product must not contain, for example `GLUTEN,DAIRY`. */
+  exclude: z
+    .string()
+    .max(64)
+    .optional()
+    .transform((value) => (value ? value.split(',') : []))
+    .pipe(z.array(allergenSchema).max(ALLERGENS.length)),
   cursor: z.string().min(1).max(64).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });

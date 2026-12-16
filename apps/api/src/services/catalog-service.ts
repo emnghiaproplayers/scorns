@@ -5,11 +5,12 @@ import type { CatalogRepository } from '../repositories/catalog-repository';
 type ProductRow = Awaited<ReturnType<CatalogRepository['products']>>[number];
 
 /** Database rows become the public shape; JSON columns are checked on the way out. */
-function toProduct({ category, images, ...row }: ProductRow) {
+function toProduct({ category, images, reheatGuides, ...row }: ProductRow) {
   return productSchema.parse({
     ...row,
     categorySlug: category.slug,
     imageUrls: images.map((image) => image.url),
+    reheat: reheatGuides,
   });
 }
 

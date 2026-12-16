@@ -26,6 +26,7 @@ const row = (slug: string) => ({
   updatedAt: new Date(),
   category: { slug: 'croissant' },
   images: [],
+  reheatGuides: [],
 });
 
 const rows = ['a-bake', 'b-bake', 'c-bake'].map(row);
@@ -41,8 +42,11 @@ const repository = {
       updatedAt: new Date(),
     },
   ],
-  products: async ({ cursor, limit }: ProductQuery) =>
-    rows.filter((r) => !cursor || r.slug > cursor).slice(0, limit + 1),
+  products: async ({ cursor, exclude, limit }: ProductQuery) =>
+    rows
+      .filter((r) => !cursor || r.slug > cursor)
+      .filter((r) => !r.allergens.some((allergen) => exclude.includes(allergen)))
+      .slice(0, limit + 1),
   product: async (slug: string) => rows.find((r) => r.slug === slug) ?? null,
 } as unknown as CatalogRepository;
 
@@ -120,6 +124,18 @@ describe('catalog', () => {
     );
     expect(second.items.map((p) => p.slug)).toEqual(['c-bake']);
     expect(second.nextCursor).toBeNull();
+  });
+
+  it('leaves out products that contain an excluded allergen', async () => {
+    const free = async (query: string) =>
+      productListSchema.parse(await (await app.request(`/products?${query}`)).json()).items;
+    expect(await free('exclude=GLUTEN')).toEqual([]);
+    expect(await free('exclude=DAIRY,NUTS')).toHaveLength(3);
+    expect(await free('exclude=')).toHaveLength(3);
+  });
+
+  it('rejects an allergen it does not know', async () => {
+    expect((await app.request('/products?exclude=FISH')).status).toBe(400);
   });
 
   it('returns only public fields', async () => {

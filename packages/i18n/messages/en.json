@@ -168,5 +168,105 @@
       "AIR_FRYER": "Air fryer",
       "OVEN": "Oven"
     }
+  },
+  "shop": {
+    "nav": {
+      "label": "Main navigation",
+      "menu": "Menu",
+      "about": "About",
+      "policies": "Policies",
+      "contact": "Contact",
+      "account": "Account",
+      "signIn": "Sign in",
+      "skip": "Skip to content"
+    },
+    "allergen": {
+      "GLUTEN": "Gluten",
+      "DAIRY": "Milk",
+      "EGG": "Egg",
+      "NUTS": "Nuts"
+    },
+    "menu": {
+      "title": "Menu",
+      "metaDescription": "Fresh bakes every day at Scorns, Da Nang. Filter by category and allergen.",
+      "lead": "Everything we bake, with allergens up front.",
+      "category": "Category",
+      "all": "All",
+      "freeFrom": "Free from",
+      "noResults": "Nothing matches this filter.",
+      "clearFilters": "Clear filters",
+      "details": "Details",
+      "add": "Add",
+      "addSoon": "Ordering opens in a later step",
+      "contains": "Contains",
+      "containsNothing": "No common allergens",
+      "count": "{count} items"
+    },
+    "product": {
+      "back": "← Menu",
+      "price": "Price",
+      "allergens": "Allergens",
+      "storage": "Storage",
+      "reheat": "Reheating",
+      "temperature": "{value}°C",
+      "minutes": "{value} min",
+      "photoMissing": "No photo yet",
+      "reserve": "Reserve",
+      "reserveSoon": "Reserving opens in a later step",
+      "notFound": "We could not find this item",
+      "device": {
+        "AIR_FRYER": "Air fryer",
+        "OVEN": "Oven"
+      }
+    },
+    "home": {
+      "eyebrow": "Artisan bakery · Da Nang",
+      "heroTitle": "Baked in small rounds",
+      "heroLead": "Real butter, slow-proofed dough, out of the oven every day. Collect it still warm at the counter, or let us bring it round.",
+      "browse": "Browse the menu",
+      "featured": "Favourites",
+      "featuredLead": "A few things to try first.",
+      "viewAll": "See everything",
+      "ovenSoon": "Coming out soon",
+      "ovenSoonLead": "The live oven board arrives in a later step.",
+      "chatSoon": "The AI helper arrives in a later step."
+    },
+    "about": {
+      "title": "About",
+      "metaDescription": "Scorns is an artisan bakery in Da Nang.",
+      "lead": "Scorns is a small bakery in Da Nang. We bake in small rounds so you always get something warm.",
+      "p1": "We use real butter, slow-proofed dough and ingredients you can pronounce. Every item lists its allergens so you can choose with confidence.",
+      "p2": "This is sample copy for a learning project; the bakery's real story will replace it."
+    },
+    "policies": {
+      "title": "Policies",
+      "metaDescription": "Ordering, refund and reservation policies at Scorns.",
+      "sample": "Sample copy for a learning project.",
+      "refundTitle": "Refunds",
+      "refund": "Orders cancelled before baking are refunded. Made-to-order bakes are not, but if you miss a pickup the amount becomes a voucher.",
+      "holdTitle": "Reservations",
+      "hold": "A reserved portion is held for a short time so you can pay. When the time is up it goes back to the next person.",
+      "allergenTitle": "Allergens",
+      "allergen": "The kitchen shares tools between bakes. If you have a severe allergy, contact us before ordering."
+    },
+    "contact": {
+      "title": "Contact",
+      "metaDescription": "Address, opening hours and how to reach Scorns.",
+      "address": "Address",
+      "hours": "Opening hours",
+      "hoursValue": "Daily, {open} – {close}",
+      "map": "Open the map",
+      "sample": "The address and hours are sample data."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "lead": "Maybe this bake left the oven a long time ago. Try the menu.",
+      "home": "Back home"
+    },
+    "error": {
+      "title": "Something went wrong",
+      "lead": "The page could not be loaded. Please try again in a few minutes.",
+      "retry": "Try again"
+    }
   }
 }

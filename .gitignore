@@ -44,3 +44,7 @@ expo-env.d.ts
 apps/mobile/nativewind-env.d.ts.bak
 .claude/settings.local.json
 .neon
+
+# playwright
+test-results/
+playwright-report/

@@ -4,6 +4,7 @@ import type { ProductQuery } from '@scorns/shared/catalog';
 const productInclude = {
   category: { select: { slug: true } },
   images: { select: { url: true }, orderBy: { sortOrder: 'asc' } },
+  reheatGuides: true,
 } as const;
 
 /** Database reads for the public catalog. Only products that are on sale are returned. */
@@ -12,11 +13,12 @@ export function createCatalogRepository(prisma: PrismaClient) {
     categories: () => prisma.category.findMany({ orderBy: { sortOrder: 'asc' } }),
 
     /** One row more than asked for, so the caller can tell whether there is a next page. */
-    products: ({ category, cursor, limit }: ProductQuery) =>
+    products: ({ category, exclude, cursor, limit }: ProductQuery) =>
       prisma.product.findMany({
         where: {
           isActive: true,
           ...(category ? { category: { slug: category } } : {}),
+          ...(exclude.length > 0 ? { NOT: { allergens: { hasSome: exclude } } } : {}),
           ...(cursor ? { slug: { gt: cursor } } : {}),
         },
         include: productInclude,

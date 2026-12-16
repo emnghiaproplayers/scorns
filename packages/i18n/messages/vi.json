@@ -168,5 +168,105 @@
       "AIR_FRYER": "Nồi chiên không dầu",
       "OVEN": "Lò nướng"
     }
+  },
+  "shop": {
+    "nav": {
+      "label": "Điều hướng chính",
+      "menu": "Thực đơn",
+      "about": "Giới thiệu",
+      "policies": "Chính sách",
+      "contact": "Liên hệ",
+      "account": "Tài khoản",
+      "signIn": "Đăng nhập",
+      "skip": "Bỏ qua tới nội dung"
+    },
+    "allergen": {
+      "GLUTEN": "Gluten",
+      "DAIRY": "Sữa",
+      "EGG": "Trứng",
+      "NUTS": "Hạt"
+    },
+    "menu": {
+      "title": "Thực đơn",
+      "metaDescription": "Bánh nướng mỗi ngày tại Scorns, Đà Nẵng. Lọc theo danh mục và chất gây dị ứng.",
+      "lead": "Mọi món tiệm làm, ghi rõ dị ứng.",
+      "category": "Danh mục",
+      "all": "Tất cả",
+      "freeFrom": "Không chứa",
+      "noResults": "Không có món nào khớp bộ lọc này.",
+      "clearFilters": "Bỏ lọc",
+      "details": "Chi tiết",
+      "add": "Thêm",
+      "addSoon": "Đặt hàng sẽ mở ở bước sau",
+      "contains": "Chứa",
+      "containsNothing": "Không có chất gây dị ứng thường gặp",
+      "count": "{count} món"
+    },
+    "product": {
+      "back": "← Thực đơn",
+      "price": "Giá",
+      "allergens": "Chất gây dị ứng",
+      "storage": "Bảo quản",
+      "reheat": "Hâm nóng",
+      "temperature": "{value}°C",
+      "minutes": "{value} phút",
+      "photoMissing": "Chưa có ảnh",
+      "reserve": "Giữ suất",
+      "reserveSoon": "Giữ suất sẽ mở ở bước sau",
+      "notFound": "Không tìm thấy món này",
+      "device": {
+        "AIR_FRYER": "Nồi chiên không dầu",
+        "OVEN": "Lò nướng"
+      }
+    },
+    "home": {
+      "eyebrow": "Tiệm bánh thủ công · Đà Nẵng",
+      "heroTitle": "Bánh nướng từng mẻ nhỏ",
+      "heroLead": "Bơ thật, bột ủ lâu, ra lò mỗi ngày. Ghé quầy lấy bánh còn ấm, hoặc để tiệm giao tới.",
+      "browse": "Xem thực đơn",
+      "featured": "Món được yêu thích",
+      "featuredLead": "Một vài món bạn nên thử trước.",
+      "viewAll": "Xem tất cả",
+      "ovenSoon": "Sắp ra lò",
+      "ovenSoonLead": "Tủ bánh trực tiếp sẽ có ở bước sau.",
+      "chatSoon": "Trợ lý AI sẽ có ở bước sau."
+    },
+    "about": {
+      "title": "Giới thiệu",
+      "metaDescription": "Scorns là tiệm bánh thủ công ở Đà Nẵng.",
+      "lead": "Scorns là tiệm bánh nhỏ ở Đà Nẵng. Mỗi ngày bánh được nướng thành từng mẻ nhỏ, để bạn luôn nhận được món còn ấm.",
+      "p1": "Chúng mình làm bánh bằng bơ thật, bột ủ chậm và những nguyên liệu đọc được tên. Mỗi món ghi rõ chất gây dị ứng để bạn yên tâm chọn.",
+      "p2": "Đây là nội dung mẫu cho dự án học tập; câu chuyện thật của tiệm sẽ được thay vào sau."
+    },
+    "policies": {
+      "title": "Chính sách",
+      "metaDescription": "Chính sách đặt hàng, hoàn tiền và giữ suất của Scorns.",
+      "sample": "Nội dung mẫu cho dự án học tập.",
+      "refundTitle": "Hoàn tiền",
+      "refund": "Đơn bị hủy trước khi nướng được hoàn lại. Bánh đã nướng theo yêu cầu không hoàn, nhưng nếu bạn lỡ hẹn lấy bánh thì số tiền được đổi thành voucher.",
+      "holdTitle": "Giữ suất",
+      "hold": "Suất giữ được giữ trong thời gian ngắn để bạn thanh toán. Hết thời gian, suất tự trả lại cho người khác.",
+      "allergenTitle": "Dị ứng",
+      "allergen": "Bếp dùng chung dụng cụ cho nhiều loại bánh. Nếu bạn dị ứng nặng, hãy liên hệ trước khi đặt."
+    },
+    "contact": {
+      "title": "Liên hệ",
+      "metaDescription": "Địa chỉ, giờ mở cửa và cách liên hệ Scorns.",
+      "address": "Địa chỉ",
+      "hours": "Giờ mở cửa",
+      "hoursValue": "Hằng ngày, {open} – {close}",
+      "map": "Mở bản đồ",
+      "sample": "Địa chỉ và giờ mở cửa là dữ liệu mẫu."
+    },
+    "notFound": {
+      "title": "Không tìm thấy trang",
+      "lead": "Có thể chiếc bánh này đã ra khỏi lò từ lâu. Thử quay lại thực đơn nhé.",
+      "home": "Về trang chủ"
+    },
+    "error": {
+      "title": "Có gì đó chưa ổn",
+      "lead": "Không tải được trang. Bạn thử lại sau ít phút.",
+      "retry": "Thử lại"
+    }
   }
 }
