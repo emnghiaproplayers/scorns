@@ -14,6 +14,8 @@ export const bakeBatchSchema = z.object({
   productId: z.string(),
   productSlug: z.string(),
   productName: localizedTextSchema,
+  /** Minutes in the oven for this product, if the owner has set it. */
+  bakeMinutes: z.number().int().nullable(),
   quantity: z.number().int(),
   reservedQty: z.number().int(),
   soldQty: z.number().int(),

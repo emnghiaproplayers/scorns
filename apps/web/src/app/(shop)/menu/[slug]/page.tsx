@@ -87,11 +87,19 @@ export default async function ProductPage({ params }: Props) {
           <h1 className="text-4xl">{product.name[locale]}</h1>
           <p className="text-2xl">{formatVnd(product.priceVnd)}</p>
           <p>{product.description[locale]}</p>
+          {product.shelfLifeHours && (
+            <p className="text-muted-foreground text-sm">
+              {t('product.shelfLife', { hours: product.shelfLifeHours })}
+            </p>
+          )}
 
           <section aria-labelledby="batches" className="flex flex-col gap-2">
             <h2 id="batches" className="text-xl">
               {t('product.batchesTitle')}
             </h2>
+            <p className="text-muted-foreground text-sm">
+              {product.reservable ? t('product.holdable') : t('product.walkIn')}
+            </p>
             {product.batches.length === 0 ? (
               <p className="text-muted-foreground">{t('product.noBatches')}</p>
             ) : (

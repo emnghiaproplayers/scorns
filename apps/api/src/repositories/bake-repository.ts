@@ -1,7 +1,9 @@
 import type { PrismaClient } from '@scorns/db';
 import type { BatchStatus } from '@scorns/domain/bake-batch';
 
-const include = { product: { select: { slug: true, name: true } } } as const;
+const include = {
+  product: { select: { slug: true, name: true, bakeMinutes: true } },
+} as const;
 
 type NewBatch = {
   branchId: string;
@@ -34,8 +36,12 @@ export function createBakeRepository(prisma: PrismaClient) {
       return branch?.id ?? null;
     },
 
-    productExists: async (id: string) =>
-      (await prisma.product.count({ where: { id, isActive: true } })) > 0,
+    /** The product a batch is for: null when it is missing or off sale. */
+    product: (id: string) =>
+      prisma.product.findFirst({
+        where: { id, isActive: true },
+        select: { reservable: true, bakeMinutes: true },
+      }),
 
     between: (branchId: string, from: Date, to: Date) =>
       prisma.bakeBatch.findMany({

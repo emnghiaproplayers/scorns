@@ -24,7 +24,7 @@ type Row = {
   outAt: Date | null;
   earlyReserveFrom: Date;
   publicReserveFrom: Date;
-  product: { slug: string; name: typeof text };
+  product: { slug: string; name: typeof text; bakeMinutes: number | null };
 };
 
 // An in-memory stand-in for the database that applies the same rules as the conditional UPDATEs.
@@ -32,7 +32,12 @@ function fakeRepository(held = { reservedQty: 0, soldQty: 0 }) {
   const rows = new Map<string, Row>();
   const repository = {
     defaultBranchId: async () => 'branch-1',
-    productExists: async (id: string) => id === 'p1',
+    product: async (id: string) =>
+      id === 'p1'
+        ? { reservable: true, bakeMinutes: 20 }
+        : id === 'plain'
+          ? { reservable: false, bakeMinutes: null }
+          : null,
     between: async (_branch: string, from: Date, to: Date) =>
       [...rows.values()].filter((r) => r.scheduledOutAt >= from && r.scheduledOutAt < to),
     batch: async (id: string) => rows.get(id) ?? null,
@@ -45,7 +50,7 @@ function fakeRepository(held = { reservedQty: 0, soldQty: 0 }) {
         ...held,
         status: 'PLANNED',
         outAt: null,
-        product: { slug: 'butter-croissant', name: text },
+        product: { slug: 'butter-croissant', name: text, bakeMinutes: 20 },
       };
       rows.set(row.id, row);
       return row;
@@ -168,6 +173,13 @@ describe('creating and listing batches', () => {
     expect(
       (await send('/admin/bakes', 'POST', 'OWNER', { ...input, productId: 'nope' })).status,
     ).toBe(404);
+  });
+
+  it('refuses a batch for a product customers cannot hold', async () => {
+    const { send } = setup();
+    const response = await send('/admin/bakes', 'POST', 'BAKER', { ...input, productId: 'plain' });
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: { code: 'NOT_RESERVABLE' } });
   });
 
   it('lists the batches of one Vietnam day', async () => {
@@ -297,6 +309,9 @@ describe('batches on the product page', () => {
         allergens: [],
         storageNotes: text,
         isActive: true,
+        reservable: true,
+        bakeMinutes: 20,
+        shelfLifeHours: 24,
         createdAt: new Date(),
         updatedAt: new Date(),
         category: { slug: 'croissant' },

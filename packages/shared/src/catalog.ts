@@ -35,6 +35,12 @@ export const productSchema = z.object({
   storageNotes: localizedTextSchema,
   imageUrls: z.array(z.string()),
   reheat: z.array(reheatGuideSchema),
+  /** Hot item that customers may hold ahead of the oven; plain ones are sold at the counter only. */
+  reservable: z.boolean(),
+  /** Minutes in the oven, when the product is baked. */
+  bakeMinutes: z.number().int().nullable(),
+  /** Hours the product stays at its best. */
+  shelfLifeHours: z.number().int().nullable(),
 });
 
 /** What the owner sees in the admin: everything in the public shape, plus the hidden ones. */
@@ -68,6 +74,14 @@ export const productInputSchema = z.object({
   imageUrls: z.array(imageUrlSchema).max(8),
   isActive: z.boolean(),
   reheat: z.array(reheatGuideSchema).max(REHEAT_DEVICES.length),
+  reservable: z.boolean(),
+  bakeMinutes: z.number().int().min(1).max(600).nullable(),
+  shelfLifeHours: z
+    .number()
+    .int()
+    .min(1)
+    .max(24 * 60)
+    .nullable(),
 });
 
 export const productUpdateSchema = productInputSchema

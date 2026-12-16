@@ -168,7 +168,10 @@
     "device": {
       "AIR_FRYER": "Air fryer",
       "OVEN": "Oven"
-    }
+    },
+    "reservable": "Customers can hold it (hot item)",
+    "bakeMinutes": "Minutes in the oven (if baked)",
+    "shelfLifeHours": "Best within (hours)"
   },
   "shop": {
     "nav": {
@@ -227,7 +230,10 @@
         "BAKING": "baking",
         "OUT": "out of the oven"
       },
-      "noBatches": "No batch is scheduled today."
+      "noBatches": "No batch is scheduled today.",
+      "walkIn": "Sold at the counter, no need to hold one.",
+      "holdable": "A favourite: hold yours by batch so you do not miss out.",
+      "shelfLife": "Best within {hours} hours."
     },
     "home": {
       "eyebrow": "Artisan bakery · Da Nang",
@@ -315,6 +321,9 @@
     "locked": "The batch is out of the oven, so it can no longer be edited.",
     "saveFailed": "Could not save. Try again.",
     "stepRefused": "That step is no longer valid; the batch changed. The list has been refreshed.",
-    "stepFailed": "Could not change the status. Try again."
+    "stepFailed": "Could not change the status. Try again.",
+    "bakeMinutes": "About {minutes} minutes in the oven",
+    "notReservable": "This product cannot be held yet. Turn on \"Customers can hold it\" on the product page.",
+    "noReservable": "No product can be held yet. Turn the option on from the product page."
   }
 }

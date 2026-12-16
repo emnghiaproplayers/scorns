@@ -22,6 +22,9 @@ const input: ProductInput = {
   imageUrls: ['https://res.cloudinary.com/demo/image/upload/a.jpg'],
   isActive: true,
   reheat: [{ device: 'OVEN', temperatureC: 160, durationSec: 240, steps: [text] }],
+  reservable: false,
+  bakeMinutes: null,
+  shelfLifeHours: null,
 };
 
 const rowFrom = (id: string, data: ProductInput) => ({
@@ -34,6 +37,9 @@ const rowFrom = (id: string, data: ProductInput) => ({
   allergens: data.allergens,
   storageNotes: data.storageNotes,
   isActive: data.isActive,
+  reservable: data.reservable,
+  bakeMinutes: data.bakeMinutes,
+  shelfLifeHours: data.shelfLifeHours,
   createdAt: new Date(),
   updatedAt: new Date(),
   category: { slug: data.categorySlug },

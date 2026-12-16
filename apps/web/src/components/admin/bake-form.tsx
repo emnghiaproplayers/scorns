@@ -53,7 +53,9 @@ export function BakeForm({
           ? t('belowCommitted')
           : code === 'BATCH_LOCKED'
             ? t('locked')
-            : t('saveFailed'),
+            : code === 'NOT_RESERVABLE'
+              ? t('notReservable')
+              : t('saveFailed'),
       );
     },
   });
@@ -88,7 +90,10 @@ export function BakeForm({
           >
             <option value="">{t('chooseProduct')}</option>
             {products.data
-              ?.filter((product) => product.isActive || product.id === batch?.productId)
+              ?.filter(
+                (product) =>
+                  (product.isActive && product.reservable) || product.id === batch?.productId,
+              )
               .map((product) => (
                 <option key={product.id} value={product.id}>
                   {product.name[locale]}

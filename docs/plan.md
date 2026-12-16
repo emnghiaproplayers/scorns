@@ -351,10 +351,13 @@ Máy trạng thái của mẻ nướng: `docs/diagrams/12-state-bake-batch.md`. 
 
 1. **Mẻ nướng** (`BakeBatch`): `PLANNED → BAKING → OUT → SOLD_OUT` (hoặc `CANCELLED`).
    - `available = quantity − reservedQty − soldQty`.
+   - **Chỉ giữ trước món hot.** Mỗi vị là một sản phẩm riêng; sản phẩm có `reservable = true` (matcha, bacon, bắp rang phô mai…) mới được tạo mẻ và cho khách giữ. Món thường (croissant bơ…) chỉ bán tại quầy, không cần giữ. Một đợt nướng 100 cái được tách thành nhiều mẻ, mỗi vị một mẻ.
+   - `bakeMinutes` (phút nướng, ~20 với croissant) và `shelfLifeHours` (ngon nhất trong bao lâu) là thông tin của sản phẩm.
 2. **Cửa sổ giữ suất:** từ `publicReserveFrom` (mặc định ra lò − 60 phút). Khách hạng Vàng hoặc có vé giữ sớm được giữ từ `earlyReserveFrom` (sớm hơn 10 phút).
 3. **Khóa suất:** khi tạo đơn, API chạy *một câu* UPDATE có điều kiện:
    `UPDATE bake_batch SET reserved_qty = reserved_qty + :n WHERE id = :id AND quantity - reserved_qty - sold_qty >= :n`.
    Nếu số dòng bị ảnh hưởng = 0 thì trả lỗi `SOLD_OUT`. Đơn ở trạng thái `PENDING_PAYMENT`, `holdExpiresAt = now + 10 phút`.
+   - **Đơn giữ trước chỉ trả online** (không tiền mặt khi nhận): khi bếp xác nhận `PREPARING` thì khách không hủy được, nên bánh đã làm không bị bỏ phí nếu khách bùng. Tiền mặt chỉ dùng cho đơn mua tại quầy.
 4. **Thanh toán:** webhook SePay khớp nội dung chuyển khoản `SCN<orderCode>` và **số tiền ≥ tổng đơn** thì đơn chuyển `PAID`. Đặt `pickupDeadline = giờ ra lò + 30 phút` và phát sự kiện realtime.
 5. **Hết hạn chưa trả:** đơn chuyển `EXPIRED`, `reservedQty` trừ lại, tủ bánh cập nhật cho mọi người.
 6. **Tiền về sau khi đơn đã hết hạn:** nếu còn hàng thì vẫn nhận đơn; nếu hết thì chuyển `NEEDS_REFUND` và tạo ticket cho nhân viên hoàn tiền thủ công. Có test cho trường hợp này.
@@ -572,10 +575,10 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 - [x] **2.2 Menu và chi tiết bánh** (W01–W03, W16, W17)
   - Kiểm tra: lọc theo "không gluten" ra đúng; Lighthouse SEO ≥ 95; E2E Playwright `menu.spec.ts` xanh.
 - [x] **2.3 Mẻ nướng** (A05)
-  - Làm: model `BakeBatch`, màn hình lên lịch mẻ, `available` tính đúng.
-  - Kiểm tra: tạo mẻ 12 croissant 15:30 thì trang chi tiết hiện "Mẻ 15:30: còn 12".
+  - Làm: model `BakeBatch`, màn hình lên lịch mẻ, `available` tính đúng. Sản phẩm có cờ `reservable` (chỉ món hot mới tạo mẻ và cho giữ), `bakeMinutes`, `shelfLifeHours`; seed thêm bắp rang và vị matcha, bacon.
+  - Kiểm tra: tạo mẻ 12 croissant matcha 15:30 thì trang chi tiết hiện "Mẻ 15:30: còn 12"; tạo mẻ cho bánh không `reservable` thì bị từ chối.
 - [ ] **2.4 Giỏ hàng và tạo đơn có khóa suất**
-  - Làm: giỏ hàng phía client; `POST /orders` kiểm tra bằng Zod, khóa suất bằng UPDATE có điều kiện, `holdExpiresAt`; đơn nhận tại tiệm.
+  - Làm: giỏ hàng phía client; `POST /orders` kiểm tra bằng Zod, khóa suất bằng UPDATE có điều kiện, `holdExpiresAt`; đơn nhận tại tiệm. Đơn có suất giữ trước chỉ cho trả online (không tiền mặt); sau khi bếp xác nhận thì khách không hủy được.
   - Kiểm tra: **test API "song song"**: 20 request cùng giữ 1 cái từ mẻ còn 5 thì đúng 5 thành công. Unit test máy trạng thái đơn xanh.
   - 🎓 Race condition và vì sao "đọc rồi mới ghi" thì sai.
 - [ ] **2.5 Thanh toán SePay + VietQR** (W06, W07)

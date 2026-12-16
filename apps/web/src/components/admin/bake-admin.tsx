@@ -99,6 +99,9 @@ export function BakeAdmin() {
                     reserved: batch.reservedQty,
                     sold: batch.soldQty,
                   })}
+                  {batch.bakeMinutes
+                    ? ` · ${t('bakeMinutes', { minutes: batch.bakeMinutes })}`
+                    : ''}
                 </p>
               </div>
               <Badge variant={batch.status === 'CANCELLED' ? 'secondary' : 'default'}>

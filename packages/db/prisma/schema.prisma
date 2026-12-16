@@ -194,18 +194,24 @@ model Category {
 }
 
 model Product {
-  id           String     @id @default(cuid())
-  categoryId   String     @map("category_id")
-  slug         String     @unique
+  id             String     @id @default(cuid())
+  categoryId     String     @map("category_id")
+  slug           String     @unique
   /// { "vi": string, "en": string }
-  name         Json
-  description  Json
-  priceVnd     Int        @map("price_vnd")
-  allergens    Allergen[]
-  storageNotes Json       @map("storage_notes")
-  isActive     Boolean    @default(true) @map("is_active")
-  createdAt    DateTime   @default(now()) @map("created_at")
-  updatedAt    DateTime   @updatedAt @map("updated_at")
+  name           Json
+  description    Json
+  priceVnd       Int        @map("price_vnd")
+  allergens      Allergen[]
+  storageNotes   Json       @map("storage_notes")
+  isActive       Boolean    @default(true) @map("is_active")
+  /// Hot items customers may hold ahead of the oven. Plain ones are only sold at the counter.
+  reservable     Boolean    @default(false)
+  /// Minutes in the oven, so the baker knows when to expect a batch out.
+  bakeMinutes    Int?       @map("bake_minutes")
+  /// How long the item stays at its best once out of the oven or made.
+  shelfLifeHours Int?       @map("shelf_life_hours")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
 
   category     Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   images       ProductImage[]

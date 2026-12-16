@@ -21,6 +21,7 @@ function toBatch({ product, ...row }: Row) {
     productId: row.productId,
     productSlug: product.slug,
     productName: localizedTextSchema.parse(product.name),
+    bakeMinutes: product.bakeMinutes,
     quantity: row.quantity,
     reservedQty: row.reservedQty,
     soldQty: row.soldQty,
@@ -59,8 +60,11 @@ export function createBakeService(
     },
 
     async create(actor, input) {
-      if (!(await repository.productExists(input.productId))) {
-        throw new AppError('NOT_FOUND', 404, 'Product not found');
+      const product = await repository.product(input.productId);
+      if (!product) throw new AppError('NOT_FOUND', 404, 'Product not found');
+      // Only hot items are held ahead of the oven; plain ones are sold from the counter.
+      if (!product.reservable) {
+        throw new AppError('NOT_RESERVABLE', 409, 'This product cannot be held ahead of the oven');
       }
       const scheduledOutAt = new Date(input.scheduledOutAt);
       const row = await repository.create({
