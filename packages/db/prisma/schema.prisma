@@ -22,9 +22,10 @@ model Branch {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  staff     User[]
-  settings  StoreSetting[]
-  auditLogs AuditLog[]
+  staff       User[]
+  settings    StoreSetting[]
+  auditLogs   AuditLog[]
+  bakeBatches BakeBatch[]
 
   @@map("branch")
 }
@@ -193,22 +194,29 @@ model Category {
 }
 
 model Product {
-  id           String     @id @default(cuid())
-  categoryId   String     @map("category_id")
-  slug         String     @unique
+  id             String     @id @default(cuid())
+  categoryId     String     @map("category_id")
+  slug           String     @unique
   /// { "vi": string, "en": string }
-  name         Json
-  description  Json
-  priceVnd     Int        @map("price_vnd")
-  allergens    Allergen[]
-  storageNotes Json       @map("storage_notes")
-  isActive     Boolean    @default(true) @map("is_active")
-  createdAt    DateTime   @default(now()) @map("created_at")
-  updatedAt    DateTime   @updatedAt @map("updated_at")
+  name           Json
+  description    Json
+  priceVnd       Int        @map("price_vnd")
+  allergens      Allergen[]
+  storageNotes   Json       @map("storage_notes")
+  isActive       Boolean    @default(true) @map("is_active")
+  /// Hot items customers may hold ahead of the oven. Plain ones are only sold at the counter.
+  reservable     Boolean    @default(false)
+  /// Minutes in the oven, so the baker knows when to expect a batch out.
+  bakeMinutes    Int?       @map("bake_minutes")
+  /// How long the item stays at its best once out of the oven or made.
+  shelfLifeHours Int?       @map("shelf_life_hours")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
 
   category     Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   images       ProductImage[]
   reheatGuides ReheatGuide[]
+  bakeBatches  BakeBatch[]
 
   @@index([categoryId])
   @@map("product")
@@ -226,6 +234,43 @@ model ProductImage {
 
   @@index([productId])
   @@map("product_image")
+}
+
+enum BatchStatus {
+  PLANNED
+  BAKING
+  OUT
+  SOLD_OUT
+  CANCELLED
+
+  @@map("batch_status")
+}
+
+/// One round of one product from the oven. The single source of truth for stock: holds and sales only
+/// ever change reservedQty and soldQty through conditional UPDATEs (ADR-0005).
+/// available = quantity - reservedQty - soldQty (computed, never stored).
+model BakeBatch {
+  id                String      @id @default(cuid())
+  branchId          String      @map("branch_id")
+  productId         String      @map("product_id")
+  quantity          Int
+  reservedQty       Int         @default(0) @map("reserved_qty")
+  soldQty           Int         @default(0) @map("sold_qty")
+  status            BatchStatus @default(PLANNED)
+  scheduledOutAt    DateTime    @map("scheduled_out_at")
+  /// Set when the batch really leaves the oven.
+  outAt             DateTime?   @map("out_at")
+  earlyReserveFrom  DateTime    @map("early_reserve_from")
+  publicReserveFrom DateTime    @map("public_reserve_from")
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+
+  branch  Branch  @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([branchId, scheduledOutAt])
+  @@index([productId, scheduledOutAt])
+  @@map("bake_batch")
 }
 
 model ReheatGuide {

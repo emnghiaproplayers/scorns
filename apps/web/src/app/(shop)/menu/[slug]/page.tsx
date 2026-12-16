@@ -1,4 +1,5 @@
 import { formatVnd } from '@scorns/domain/money';
+import { formatVnTime } from '@scorns/domain/time';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -86,6 +87,39 @@ export default async function ProductPage({ params }: Props) {
           <h1 className="text-4xl">{product.name[locale]}</h1>
           <p className="text-2xl">{formatVnd(product.priceVnd)}</p>
           <p>{product.description[locale]}</p>
+          {product.shelfLifeHours && (
+            <p className="text-muted-foreground text-sm">
+              {t('product.shelfLife', { hours: product.shelfLifeHours })}
+            </p>
+          )}
+
+          <section aria-labelledby="batches" className="flex flex-col gap-2">
+            <h2 id="batches" className="text-xl">
+              {t('product.batchesTitle')}
+            </h2>
+            <p className="text-muted-foreground text-sm">
+              {product.reservable ? t('product.holdable') : t('product.walkIn')}
+            </p>
+            {product.batches.length === 0 ? (
+              <p className="text-muted-foreground">{t('product.noBatches')}</p>
+            ) : (
+              <ul className="flex flex-col gap-1" data-testid="batch-list">
+                {product.batches.map((batch) => {
+                  const time = formatVnTime(new Date(batch.scheduledOutAt));
+                  return (
+                    <li key={batch.id}>
+                      {batch.available > 0
+                        ? t('product.batchLine', { time, count: batch.available })
+                        : t('product.batchSoldOut', { time })}{' '}
+                      <span className="text-muted-foreground text-sm">
+                        ({t(`product.batchStatus.${batch.status}`)})
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
 
           <section aria-labelledby="allergens" className="flex flex-col gap-2">
             <h2 id="allergens" className="text-xl">

@@ -2,7 +2,7 @@ import type { Server as HttpServer } from 'node:http';
 import { serve } from '@hono/node-server';
 import { createApp } from './app';
 import { authHandler, currentUser, devTools, updateProfile } from './config/auth';
-import { adminCatalog, catalog, checkDatabase } from './config/database';
+import { adminBakes, adminCatalog, catalog, checkDatabase } from './config/database';
 import { env } from './config/env';
 import { createRealtimeServer } from './realtime/server';
 import { logger } from './utils/logger';
@@ -11,6 +11,7 @@ const app = createApp({
   checkDatabase,
   catalog,
   adminCatalog,
+  adminBakes,
   currentUser,
   updateProfile,
   authHandler,

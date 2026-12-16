@@ -22,6 +22,9 @@ const input: ProductInput = {
   imageUrls: ['https://res.cloudinary.com/demo/image/upload/a.jpg'],
   isActive: true,
   reheat: [{ device: 'OVEN', temperatureC: 160, durationSec: 240, steps: [text] }],
+  reservable: false,
+  bakeMinutes: null,
+  shelfLifeHours: null,
 };
 
 const rowFrom = (id: string, data: ProductInput) => ({
@@ -34,6 +37,9 @@ const rowFrom = (id: string, data: ProductInput) => ({
   allergens: data.allergens,
   storageNotes: data.storageNotes,
   isActive: data.isActive,
+  reservable: data.reservable,
+  bakeMinutes: data.bakeMinutes,
+  shelfLifeHours: data.shelfLifeHours,
   createdAt: new Date(),
   updatedAt: new Date(),
   category: { slug: data.categorySlug },
@@ -75,6 +81,10 @@ function fakeRepository() {
   return { repository, audits };
 }
 
+const notUsed = async (): Promise<never> => {
+  throw new Error('not used in this test');
+};
+
 const person = (role: Me['role']): Me => ({
   id: `user-${role}`,
   name: role,
@@ -104,6 +114,7 @@ function setup() {
       findProduct: async () => null,
     },
     adminCatalog: createAdminCatalogService(repository, sign),
+    adminBakes: { list: async () => [], create: notUsed, update: notUsed, act: notUsed },
   });
   const send = (path: string, method: string, role?: Me['role'], body?: unknown) =>
     app.request(path, {

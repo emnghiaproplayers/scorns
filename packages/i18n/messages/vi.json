@@ -97,7 +97,8 @@
       "OWNER": "Chủ tiệm",
       "CUSTOMER": "Khách hàng"
     },
-    "products": "Quản lý sản phẩm"
+    "products": "Quản lý sản phẩm",
+    "bakes": "Lịch mẻ nướng"
   },
   "profile": {
     "welcomeTitle": "Chào mừng đến Scorns",
@@ -167,7 +168,10 @@
     "device": {
       "AIR_FRYER": "Nồi chiên không dầu",
       "OVEN": "Lò nướng"
-    }
+    },
+    "reservable": "Cho khách giữ trước (món hot)",
+    "bakeMinutes": "Phút nướng (nếu có)",
+    "shelfLifeHours": "Ngon nhất trong (giờ)"
   },
   "shop": {
     "nav": {
@@ -217,7 +221,19 @@
       "device": {
         "AIR_FRYER": "Nồi chiên không dầu",
         "OVEN": "Lò nướng"
-      }
+      },
+      "batchesTitle": "Mẻ nướng hôm nay",
+      "batchLine": "Mẻ {time}: còn {count}",
+      "batchSoldOut": "Mẻ {time}: hết suất",
+      "batchStatus": {
+        "PLANNED": "sắp nướng",
+        "BAKING": "đang nướng",
+        "OUT": "đã ra lò"
+      },
+      "noBatches": "Hôm nay chưa có mẻ nào được lên lịch.",
+      "walkIn": "Món này bán tại quầy, không cần giữ trước.",
+      "holdable": "Món được yêu thích: giữ trước theo mẻ để không lỡ.",
+      "shelfLife": "Ngon nhất trong {hours} giờ."
     },
     "home": {
       "eyebrow": "Tiệm bánh thủ công · Đà Nẵng",
@@ -268,5 +284,46 @@
       "lead": "Không tải được trang. Bạn thử lại sau ít phút.",
       "retry": "Thử lại"
     }
+  },
+  "adminBakes": {
+    "title": "Lịch mẻ nướng",
+    "back": "← Khu quản trị",
+    "loading": "Đang tải…",
+    "noAccess": "Chỉ chủ tiệm và thợ bếp mới lên lịch được mẻ nướng.",
+    "day": "Ngày",
+    "add": "Thêm mẻ",
+    "empty": "Chưa có mẻ nào trong ngày này.",
+    "edit": "Sửa",
+    "stock": "Còn {available} / {quantity} suất · đang giữ {reserved} · đã bán {sold}",
+    "status": {
+      "PLANNED": "Dự kiến",
+      "BAKING": "Đang nướng",
+      "OUT": "Đã ra lò",
+      "SOLD_OUT": "Hết suất",
+      "CANCELLED": "Đã hủy"
+    },
+    "action": {
+      "start": "Bắt đầu nướng",
+      "out": "Ra lò",
+      "cancel": "Hủy mẻ"
+    },
+    "addTitle": "Thêm mẻ nướng",
+    "editTitle": "Sửa mẻ nướng",
+    "product": "Bánh",
+    "chooseProduct": "Chọn bánh",
+    "quantity": "Số suất",
+    "outTime": "Giờ ra lò",
+    "timeHint": "Giờ Việt Nam. Giữ suất mở trước giờ ra lò 60 phút.",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "checkFields": "Hãy chọn bánh, nhập số suất từ 1 đến 500 và chọn ngày giờ ra lò.",
+    "belowCommitted": "Đã có nhiều suất được giữ hoặc bán hơn số này. Hãy nhập số lớn hơn.",
+    "locked": "Mẻ đã ra lò nên không sửa được.",
+    "saveFailed": "Không lưu được. Bạn thử lại.",
+    "stepRefused": "Bước này không còn hợp lệ, mẻ đã đổi trạng thái. Danh sách đã được cập nhật.",
+    "stepFailed": "Không đổi được trạng thái. Bạn thử lại.",
+    "bakeMinutes": "Nướng khoảng {minutes} phút",
+    "notReservable": "Bánh này chưa cho giữ trước. Hãy bật \"Cho khách giữ trước\" ở trang sản phẩm.",
+    "noReservable": "Chưa có bánh nào cho giữ trước. Bật tùy chọn này ở trang sản phẩm."
   }
 }

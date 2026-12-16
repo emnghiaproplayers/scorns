@@ -22,6 +22,9 @@ const row = (slug: string) => ({
   allergens: ['GLUTEN' as const],
   storageNotes: text,
   isActive: true,
+  reservable: false,
+  bakeMinutes: null,
+  shelfLifeHours: null,
   createdAt: new Date(),
   updatedAt: new Date(),
   category: { slug: 'croissant' },
@@ -50,6 +53,7 @@ const repository = {
   product: async (slug: string) => rows.find((r) => r.slug === slug) ?? null,
 } as unknown as CatalogRepository;
 
+const noBatches = { onSaleForProduct: async () => [] };
 const notUsedHere = async (): Promise<never> => {
   throw new Error('not used in this test');
 };
@@ -62,6 +66,13 @@ const adminCatalog = {
   signImageUpload: () => {
     throw new Error('not used in this test');
   },
+};
+
+const adminBakes = {
+  list: notUsedHere,
+  create: notUsedHere,
+  update: notUsedHere,
+  act: notUsedHere,
 };
 
 const person = (role: Me['role']): Me => ({
@@ -89,8 +100,9 @@ const app = createApp({
   },
   authHandler: async () => new Response('auth'),
   checkDatabase: async () => 'not_configured',
-  catalog: createCatalogService(repository),
+  catalog: createCatalogService(repository, noBatches),
   adminCatalog,
+  adminBakes,
   webOrigins: ['http://localhost:8081'],
 });
 
@@ -141,7 +153,10 @@ describe('catalog', () => {
   it('returns only public fields', async () => {
     const body = (await (await app.request('/products/a-bake')).json()) as Record<string, unknown>;
     expect(productSchema.parse(body).categorySlug).toBe('croissant');
-    expect(Object.keys(body).sort()).toEqual(Object.keys(productSchema.shape).sort());
+    // The product page adds today's batches to the public fields; nothing else.
+    expect(Object.keys(body).sort()).toEqual(
+      [...Object.keys(productSchema.shape), 'batches'].sort(),
+    );
   });
 
   it('rejects a page that is too large', async () => {
@@ -253,8 +268,9 @@ describe('/dev/otp-inbox', () => {
       updateProfile: async () => {},
       authHandler: async () => new Response('auth'),
       checkDatabase: async () => 'not_configured',
-      catalog: createCatalogService(repository),
+      catalog: createCatalogService(repository, noBatches),
       adminCatalog,
+      adminBakes,
       devTools: { otpInbox: () => [message], openToAll },
     });
 

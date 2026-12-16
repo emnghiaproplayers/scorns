@@ -43,6 +43,9 @@ type State = {
   allergens: Allergen[];
   imageUrls: string[];
   isActive: boolean;
+  reservable: boolean;
+  bakeMinutes: string;
+  shelfLifeHours: string;
   reheat: Record<Device, Reheat>;
 };
 
@@ -63,6 +66,9 @@ const empty = (): State => ({
   allergens: [],
   imageUrls: [],
   isActive: true,
+  reservable: false,
+  bakeMinutes: '',
+  shelfLifeHours: '',
   reheat: { AIR_FRYER: emptyReheat(), OVEN: emptyReheat() },
 });
 
@@ -77,6 +83,9 @@ function fromProduct(product: AdminProduct): State {
   state.allergens = product.allergens;
   state.imageUrls = product.imageUrls;
   state.isActive = product.isActive;
+  state.reservable = product.reservable;
+  state.bakeMinutes = product.bakeMinutes ? String(product.bakeMinutes) : '';
+  state.shelfLifeHours = product.shelfLifeHours ? String(product.shelfLifeHours) : '';
   for (const guide of product.reheat) {
     state.reheat[guide.device] = {
       on: true,
@@ -121,6 +130,9 @@ function toInput(state: State): ProductInput | null {
     storageNotes: state.storageNotes,
     imageUrls: state.imageUrls,
     isActive: state.isActive,
+    reservable: state.reservable,
+    bakeMinutes: state.bakeMinutes ? Number(state.bakeMinutes) : null,
+    shelfLifeHours: state.shelfLifeHours ? Number(state.shelfLifeHours) : null,
     reheat,
   } as ProductInput;
 }
@@ -318,6 +330,32 @@ export function ProductForm({
               onChange={(e) => set('isActive', e.target.checked)}
             />
             {t('onSale')}
+          </label>
+          <label className="flex items-center gap-2 sm:col-span-2">
+            <input
+              type="checkbox"
+              checked={state.reservable}
+              onChange={(e) => set('reservable', e.target.checked)}
+            />
+            {t('reservable')}
+          </label>
+          <label className="flex flex-col gap-1">
+            {t('bakeMinutes')}
+            <input
+              className={field}
+              inputMode="numeric"
+              value={state.bakeMinutes}
+              onChange={(e) => set('bakeMinutes', e.target.value.replace(/\D/g, ''))}
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            {t('shelfLifeHours')}
+            <input
+              className={field}
+              inputMode="numeric"
+              value={state.shelfLifeHours}
+              onChange={(e) => set('shelfLifeHours', e.target.value.replace(/\D/g, ''))}
+            />
           </label>
         </div>
 

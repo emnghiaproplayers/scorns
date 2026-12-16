@@ -3,6 +3,21 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { type Me, meSchema, type ProfileUpdate, profileUpdateSchema } from './auth';
 import {
+  type BakeBatch,
+  type BakeBatchInput,
+  type BakeBatchUpdate,
+  type BakeQuery,
+  type BatchAction,
+  bakeActionBodySchema,
+  bakeBatchInputSchema,
+  bakeBatchListSchema,
+  bakeBatchSchema,
+  bakeBatchUpdateSchema,
+  bakeQuerySchema,
+  type ProductDetail,
+  productDetailSchema,
+} from './bakes';
+import {
   type AdminProduct,
   adminProductListSchema,
   adminProductSchema,
@@ -13,7 +28,6 @@ import {
   categoryListSchema,
   categorySchema,
   categoryUpdateSchema,
-  type Product,
   type ProductInput,
   type ProductList,
   type ProductQuery,
@@ -21,7 +35,6 @@ import {
   productInputSchema,
   productListSchema,
   productQuerySchema,
-  productSchema,
   productUpdateSchema,
   type UploadSignature,
   uploadSignatureSchema,
@@ -43,7 +56,14 @@ export type ApiSources = {
   catalog: {
     listCategories: () => Promise<Category[]>;
     listProducts: (query: ProductQuery) => Promise<ProductList>;
-    findProduct: (slug: string) => Promise<Product | null>;
+    findProduct: (slug: string) => Promise<ProductDetail | null>;
+  };
+  /** Bakers and the owner plan and run the day's batches. `actor` is the signed-in staff member. */
+  adminBakes: {
+    list: (actor: Me, query: BakeQuery) => Promise<BakeBatch[]>;
+    create: (actor: Me, input: BakeBatchInput) => Promise<BakeBatch>;
+    update: (actor: Me, id: string, input: BakeBatchUpdate) => Promise<BakeBatch>;
+    act: (actor: Me, id: string, action: BatchAction) => Promise<BakeBatch>;
   };
   /** Owner-only catalogue management. `actorId` is who to blame in the audit log. */
   adminCatalog: {
@@ -93,7 +113,7 @@ const productRoute = createRoute({
   tags: ['Catalog'],
   request: { params: z.object({ slug: z.string().min(1).max(64) }) },
   responses: {
-    200: json(productSchema, 'One product'),
+    200: json(productDetailSchema, "One product with today's batches"),
     404: json(errorSchema, 'No product with this slug is on sale'),
   },
 });
@@ -216,6 +236,58 @@ const updateCategoryRoute = createRoute({
   },
 });
 
+const bakeErrors = {
+  400: json(errorSchema, 'Invalid input'),
+  401: json(errorSchema, 'Not signed in'),
+  403: json(errorSchema, 'Only bakers and the owner may do this'),
+};
+
+const bakesRoute = createRoute({
+  method: 'get',
+  path: '/admin/bakes',
+  tags: ['Admin bakes'],
+  request: { query: bakeQuerySchema },
+  responses: { 200: json(bakeBatchListSchema, 'Batches of one Vietnam day'), ...bakeErrors },
+});
+
+const createBakeRoute = createRoute({
+  method: 'post',
+  path: '/admin/bakes',
+  tags: ['Admin bakes'],
+  request: { body: body(bakeBatchInputSchema) },
+  responses: {
+    201: json(bakeBatchSchema, 'The new batch'),
+    ...bakeErrors,
+    404: json(errorSchema, 'Unknown product'),
+  },
+});
+
+const updateBakeRoute = createRoute({
+  method: 'patch',
+  path: '/admin/bakes/{id}',
+  tags: ['Admin bakes'],
+  request: { params: idParam, body: body(bakeBatchUpdateSchema) },
+  responses: {
+    200: json(bakeBatchSchema, 'The batch, as saved'),
+    ...bakeErrors,
+    404: json(errorSchema, 'Unknown batch'),
+    409: json(errorSchema, 'The batch is out already, or fewer portions than are held'),
+  },
+});
+
+const bakeActionRoute = createRoute({
+  method: 'post',
+  path: '/admin/bakes/{id}/action',
+  tags: ['Admin bakes'],
+  request: { params: idParam, body: body(bakeActionBodySchema) },
+  responses: {
+    200: json(bakeBatchSchema, 'The batch after the step'),
+    ...bakeErrors,
+    404: json(errorSchema, 'Unknown batch'),
+    409: json(errorSchema, 'That step is not allowed from the current status'),
+  },
+});
+
 const signUploadRoute = createRoute({
   method: 'post',
   path: '/admin/uploads/sign',
@@ -239,6 +311,7 @@ export function createRoutes({
   otpInbox,
   catalog,
   adminCatalog,
+  adminBakes,
 }: ApiSources) {
   const app = new OpenAPIHono({
     // Invalid input never reaches a handler.
@@ -312,6 +385,30 @@ export function createRoutes({
         200,
       ),
     )
+    .openapi(bakesRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      context.header('Cache-Control', 'no-store');
+      return context.json({ items: await adminBakes.list(user, context.req.valid('query')) }, 200);
+    })
+    .openapi(createBakeRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      return context.json(await adminBakes.create(user, context.req.valid('json')), 201);
+    })
+    .openapi(updateBakeRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      const { id } = context.req.valid('param');
+      return context.json(await adminBakes.update(user, id, context.req.valid('json')), 200);
+    })
+    .openapi(bakeActionRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      const { id } = context.req.valid('param');
+      const { action } = context.req.valid('json');
+      return context.json(await adminBakes.act(user, id, action), 200);
+    })
     .openapi(signUploadRoute, async (context) => {
       context.header('Cache-Control', 'no-store');
       return context.json(adminCatalog.signImageUpload(), 200);

@@ -3,8 +3,10 @@ import type { ApiSources } from '@scorns/shared/api';
 import type { Health } from '@scorns/shared/health';
 import { createCloudinarySigner } from '../adapters/cloudinary-signer';
 import { createAdminCatalogRepository } from '../repositories/admin-catalog-repository';
+import { createBakeRepository } from '../repositories/bake-repository';
 import { createCatalogRepository } from '../repositories/catalog-repository';
 import { createAdminCatalogService } from '../services/admin-catalog-service';
+import { createBakeService } from '../services/bake-service';
 import { createCatalogService } from '../services/catalog-service';
 import { AppError } from '../utils/errors';
 import { logger } from '../utils/logger';
@@ -28,7 +30,7 @@ const unavailable = async (): Promise<never> => {
 };
 
 export const catalog: ApiSources['catalog'] = prisma
-  ? createCatalogService(createCatalogRepository(prisma))
+  ? createCatalogService(createCatalogRepository(prisma), createBakeRepository(prisma))
   : { listCategories: unavailable, listProducts: unavailable, findProduct: unavailable };
 
 const signImageUpload = createCloudinarySigner({
@@ -47,3 +49,7 @@ export const adminCatalog: ApiSources['adminCatalog'] = prisma
       updateCategory: unavailable,
       signImageUpload,
     };
+
+export const adminBakes: ApiSources['adminBakes'] = prisma
+  ? createBakeService(createBakeRepository(prisma))
+  : { list: unavailable, create: unavailable, update: unavailable, act: unavailable };

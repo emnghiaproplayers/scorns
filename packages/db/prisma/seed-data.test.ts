@@ -4,9 +4,9 @@ import { categories, products, reheatGuides } from './seed-data';
 const unique = (values: string[]) => new Set(values).size === values.length;
 
 describe('seed data', () => {
-  it('has 6 categories and 15 products with unique slugs', () => {
-    expect(categories).toHaveLength(6);
-    expect(products).toHaveLength(15);
+  it('has 7 categories and 20 products with unique slugs', () => {
+    expect(categories).toHaveLength(7);
+    expect(products).toHaveLength(20);
     expect(unique(categories.map((c) => c.slug))).toBe(true);
     expect(unique(products.map((p) => p.slug))).toBe(true);
   });
@@ -21,6 +21,12 @@ describe('seed data', () => {
       expect(value.vi.trim()).not.toBe('');
       expect(value.en.trim()).not.toBe('');
     }
+  });
+
+  it('lets customers hold only the hot flavours', () => {
+    const held = products.filter((p) => p.reservable).map((p) => p.slug);
+    expect(held).toEqual(['matcha-croissant', 'bacon-croissant', 'cheese-popcorn']);
+    expect(products.filter((p) => p.category === 'popcorn')).toHaveLength(3);
   });
 
   it('prices products in whole VND', () => {

@@ -30,6 +30,7 @@ export const categories = [
   { slug: 'cake', name: text('Bánh kem', 'Cakes') },
   { slug: 'cookie', name: text('Bánh quy', 'Cookies') },
   { slug: 'savory', name: text('Bánh mặn', 'Savoury') },
+  { slug: 'popcorn', name: text('Bắp rang', 'Popcorn') },
 ];
 
 const storage = {
@@ -43,6 +44,10 @@ const storage = {
   ),
   chilled: text('Bảo quản lạnh, dùng trong 2 ngày.', 'Keep refrigerated and eat within 2 days.'),
   dry: text('Đậy kín, nơi khô mát, dùng trong 7 ngày.', 'Keep sealed and dry for up to 7 days.'),
+  popcorn: text(
+    'Đậy kín, nơi khô mát, giòn nhất trong 3 ngày.',
+    'Keep sealed and dry; crispest within 3 days.',
+  ),
 };
 
 function product(
@@ -53,8 +58,9 @@ function product(
   storageNotes: Text,
   name: Text,
   description: Text,
+  extra: { reservable?: boolean; bakeMinutes?: number; shelfLifeHours?: number } = {},
 ) {
-  return { category, slug, priceVnd, allergens, storageNotes, name, description };
+  return { category, slug, priceVnd, allergens, storageNotes, name, description, ...extra };
 }
 
 export const products = [
@@ -192,6 +198,57 @@ export const products = [
     storage.chilled,
     text('Croissant giăm bông phô mai', 'Ham and cheese croissant'),
     text('Giăm bông và phô mai chảy.', 'Ham with melted cheese.'),
+  ),
+  // Hot flavours: these are the ones that sell out early, so customers may hold them.
+  product(
+    'croissant',
+    'matcha-croissant',
+    58_000,
+    ['GLUTEN', 'DAIRY', 'EGG'],
+    storage.flaky,
+    text('Croissant matcha', 'Matcha croissant'),
+    text('Kem matcha Nhật trong lớp bột ngàn lớp.', 'Japanese matcha cream in laminated dough.'),
+    { reservable: true, bakeMinutes: 20, shelfLifeHours: 24 },
+  ),
+  product(
+    'savory',
+    'bacon-croissant',
+    62_000,
+    ['GLUTEN', 'DAIRY', 'EGG'],
+    storage.chilled,
+    text('Croissant bacon', 'Bacon croissant'),
+    text('Bacon giòn và phô mai trong vỏ bơ.', 'Crisp bacon and cheese in a buttery shell.'),
+    { reservable: true, bakeMinutes: 22, shelfLifeHours: 24 },
+  ),
+  product(
+    'popcorn',
+    'caramel-popcorn',
+    45_000,
+    [],
+    storage.popcorn,
+    text('Bắp rang caramel', 'Caramel popcorn'),
+    text('Bắp rang phủ caramel bơ giòn.', 'Popcorn coated in crunchy butter caramel.'),
+    { shelfLifeHours: 72 },
+  ),
+  product(
+    'popcorn',
+    'cheese-popcorn',
+    45_000,
+    ['DAIRY'],
+    storage.popcorn,
+    text('Bắp rang phô mai', 'Cheese popcorn'),
+    text('Bắp rang rắc bột phô mai đậm vị.', 'Popcorn dusted with rich cheese powder.'),
+    { reservable: true, shelfLifeHours: 72 },
+  ),
+  product(
+    'popcorn',
+    'salted-butter-popcorn',
+    40_000,
+    ['DAIRY'],
+    storage.popcorn,
+    text('Bắp rang bơ mặn', 'Salted butter popcorn'),
+    text('Bắp rang bơ và muối biển.', 'Popcorn with butter and sea salt.'),
+    { shelfLifeHours: 72 },
   ),
 ];
 

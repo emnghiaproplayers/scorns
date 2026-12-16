@@ -8,6 +8,8 @@
     "./clock": "./src/clock.ts",
     "./phone": "./src/phone.ts",
     "./audit": "./src/audit.ts",
+    "./bake-batch": "./src/bake-batch.ts",
+    "./time": "./src/time.ts",
     "./profile-setup": "./src/profile-setup.ts",
     "./otp-limits": "./src/otp-limits.ts",
     "./roles": "./src/roles.ts"

@@ -10,7 +10,7 @@ import { logger } from './utils/logger';
 
 export type AppDependencies = Pick<
   ApiSources,
-  'checkDatabase' | 'catalog' | 'adminCatalog' | 'currentUser' | 'updateProfile'
+  'checkDatabase' | 'catalog' | 'adminCatalog' | 'adminBakes' | 'currentUser' | 'updateProfile'
 > & {
   /** Better Auth: sign-in, sign-out and the OAuth callbacks. */
   authHandler: (request: Request) => Promise<Response>;
@@ -24,6 +24,7 @@ export function createApp({
   checkDatabase,
   catalog,
   adminCatalog,
+  adminBakes,
   currentUser,
   updateProfile,
   authHandler,
@@ -78,6 +79,9 @@ export function createApp({
   ]) {
     app.use(path, ownerOnly);
   }
+  // Planning the oven is for the people who bake: the owner and bakers.
+  const bakers = requireRole(currentUser, ['OWNER', 'BAKER']);
+  for (const path of ['/admin/bakes', '/admin/bakes/*']) app.use(path, bakers);
   if (!devTools?.openToAll) {
     app.use('/dev/*', (context, next) => {
       if (!devTools) throw new AppError('NOT_FOUND', 404, 'Route not found');
@@ -91,6 +95,7 @@ export function createApp({
       checkDatabase,
       catalog,
       adminCatalog,
+      adminBakes,
       currentUser,
       updateProfile,
       otpInbox: devTools?.otpInbox,
