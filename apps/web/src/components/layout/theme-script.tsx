@@ -1,6 +1,6 @@
 'use client';
 
-import { themeScript } from '@/lib/theme';
+import { themeScript } from '@/utils/theme';
 
 // The pattern of the Next.js guide "preventing flash before hydration": the browser runs the script
 // from the server's HTML, and React does not warn when it meets the tag again on the client.

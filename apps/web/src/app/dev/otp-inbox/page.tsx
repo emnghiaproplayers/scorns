@@ -1,6 +1,6 @@
 import { messages } from '@scorns/i18n';
 import { DEFAULT_LOCALE } from '@scorns/shared/locales';
-import { QueryProvider } from '@/components/query-provider';
+import { QueryProvider } from '@/providers/query-provider';
 import { OtpList } from './otp-list';
 
 export default function OtpInboxPage() {

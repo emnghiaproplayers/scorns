@@ -1,6 +1,6 @@
 import type { Me, UserRole } from '@scorns/shared/auth';
 import type { MiddlewareHandler } from 'hono';
-import { AppError } from '../../lib/errors';
+import { AppError } from '../utils/errors';
 
 /** Lets a request through only when its session belongs to one of the given roles. */
 export function requireRole(

@@ -8,8 +8,8 @@ import {
 import { healthSchema } from '@scorns/shared/health';
 import { describe, expect, it } from 'vitest';
 import { createApp } from './app';
-import type { CatalogRepository } from './modules/catalog/repository';
-import { createCatalogService } from './modules/catalog/service';
+import type { CatalogRepository } from './repositories/catalog-repository';
+import { createCatalogService } from './services/catalog-service';
 
 const text = { vi: 'Bánh', en: 'Bake' };
 const row = (slug: string) => ({

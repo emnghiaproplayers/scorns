@@ -3,7 +3,7 @@
 import { Moon, Sun } from 'lucide-react';
 import { useLayoutEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { applyTheme, preferredTheme, saveTheme } from '@/lib/theme';
+import { applyTheme, preferredTheme, saveTheme } from '@/utils/theme';
 
 export function ThemeSwitch({ label }: { label: string }) {
   // A language change remounts the layout and may rebuild <html>, so put the theme back.

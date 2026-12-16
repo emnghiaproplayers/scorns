@@ -13,6 +13,6 @@ description: Testing conventions for Vitest, Supertest, Playwright, Maestro and 
 - **E2E web (Playwright):** in `tests/e2e-web/`; use `data-testid`; read OTP codes from the dev inbox API; trigger payments with the webhook simulator.
 - **E2E app (Maestro):** YAML flows in `apps/mobile/.maestro/`, one per user flow, using `testID`s.
 - **Load (k6):** scripts in `tests/load/` named `lt-0X-<slug>.js` with `thresholds` that encode plan §12 targets. Export summaries to `tests/load/results/`.
-- **AI evals:** `apps/api/src/modules/agent/evals/*.json` (question, locale, expected tool, must-include, must-not-include).
+- **AI evals:** `apps/api/src/services/agent/evals/*.json` (question, locale, expected tool, must-include, must-not-include).
 - Every new user-visible flow or rule gets a row in `docs/testing/test-cases.csv` (use the `add-test-case` skill).
 - Test names in English and behaviour-style: `it('rejects hold when batch has fewer items than requested')`.

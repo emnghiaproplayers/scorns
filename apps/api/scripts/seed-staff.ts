@@ -3,7 +3,7 @@ import { createPrismaClient } from '@scorns/db';
 import { STAFF_ROLES } from '@scorns/shared/auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { z } from 'zod';
-import { createAuth } from '../src/modules/auth/auth';
+import { createAuth } from '../src/services/auth-service';
 
 const settings = z
   .object({

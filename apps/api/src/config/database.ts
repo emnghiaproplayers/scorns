@@ -1,11 +1,11 @@
 import { createPrismaClient } from '@scorns/db';
 import type { ApiSources } from '@scorns/shared/api';
 import type { Health } from '@scorns/shared/health';
-import { createCatalogRepository } from '../modules/catalog/repository';
-import { createCatalogService } from '../modules/catalog/service';
+import { createCatalogRepository } from '../repositories/catalog-repository';
+import { createCatalogService } from '../services/catalog-service';
+import { AppError } from '../utils/errors';
+import { logger } from '../utils/logger';
 import { env } from './env';
-import { AppError } from './errors';
-import { logger } from './logger';
 
 export const prisma = env.DATABASE_URL ? createPrismaClient(env.DATABASE_URL) : null;
 

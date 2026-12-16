@@ -4,9 +4,9 @@ import { type ApiSources, createRoutes } from '@scorns/shared/api';
 import { STAFF_ROLES } from '@scorns/shared/auth';
 import type { OtpMessage } from '@scorns/shared/dev';
 import { cors } from 'hono/cors';
-import { AppError } from './lib/errors';
-import { logger } from './lib/logger';
-import { requireRole } from './modules/auth/require-role';
+import { requireRole } from './middleware/require-role';
+import { AppError } from './utils/errors';
+import { logger } from './utils/logger';
 
 export type AppDependencies = Pick<
   ApiSources,

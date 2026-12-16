@@ -2,8 +2,8 @@
 
 import type { Locale } from '@scorns/shared/locales';
 import { useLocale, useTranslations } from 'next-intl';
-import { useChangeLocale } from '@/components/locale-provider';
 import { Button } from '@/components/ui/button';
+import { useChangeLocale } from '@/providers/locale-provider';
 
 /** Shows the other language; pressing it swaps the text in place. */
 export function LanguageSwitch() {

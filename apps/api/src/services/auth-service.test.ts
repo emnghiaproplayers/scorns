@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { memoryAdapter } from 'better-auth/adapters/memory';
 import { describe, expect, it } from 'vitest';
-import { createAuth } from './auth';
-import { createCurrentUser } from './current-user';
+import { createCurrentUser } from '../middleware/current-user';
+import { createAuth } from './auth-service';
 
 const site = 'http://localhost:3000';
 const password = randomBytes(12).toString('hex');

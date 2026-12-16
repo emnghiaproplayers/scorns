@@ -8,7 +8,7 @@ the route definitions. Those live naturally in `apps/api`, but apps must not imp
 
 ## Decision
 Route definitions (`createRoutes`) and Zod schemas live in `@scorns/shared`. The API application passes in
-the data sources (service and repository stay in `apps/api/src/modules/*`). Clients import `createApiClient`
+the data sources (service and repository stay in `apps/api/src/services` and `apps/api/src/repositories`). Clients import `createApiClient`
 from `@scorns/shared/client`, which only pulls in types.
 
 ## Consequences

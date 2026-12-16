@@ -7,10 +7,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useState } from 'react';
-import { useChangeLocale } from '@/components/locale-provider';
 import { Button } from '@/components/ui/button';
-import { authClient } from '@/lib/auth-client';
-import { fetchMe, rememberWelcomeDone, saveProfile } from '@/lib/me';
+import { useChangeLocale } from '@/providers/locale-provider';
+import { authClient } from '@/services/auth-client';
+import { fetchMe, rememberWelcomeDone, saveProfile } from '@/services/me';
 
 const field = 'h-11 w-full rounded-md border bg-card px-3';
 const languageNames: Record<Locale, string> = { vi: 'Tiếng Việt', en: 'English' };

@@ -12,7 +12,7 @@ import {
   useState,
   useTransition,
 } from 'react';
-import { LOCALE_COOKIE } from '@/lib/locale-cookie';
+import { LOCALE_COOKIE } from '@/utils/locale-cookie';
 
 const oneYear = 60 * 60 * 24 * 365;
 const ChangeLocale = createContext<(locale: Locale) => void>(() => {});
