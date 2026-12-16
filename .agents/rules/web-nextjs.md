@@ -14,7 +14,7 @@ description: Rules for the Next.js 16 web app (storefront, admin, shipper, rehea
 - Forms: React Hook Form + `zodResolver(schemaFromShared)`.
 - UI: shadcn/ui components themed with `@scorns/ui-tokens`. No raw hex colours in components. Respect `prefers-reduced-motion`.
 - All visible text comes from i18n messages. Format prices with `formatVnd`.
-- Admin routes check the role on the server (layout-level guard) **and** the API enforces it too.
+- Private pages call `requireStaff()` or `requireOwner()` (`services/server-session.ts`) at the top of the layout and of each page, so a visitor is redirected before anything is drawn. The API enforces the role on every request as well; the page check only keeps the page itself private.
 - The reheat page must hit Lighthouse mobile Performance ≥ 95: no global providers, no heavy libraries, inline critical CSS, Web Audio + Wake Lock with feature detection.
 - `/dev/*` routes render only when `DEMO_MODE=true`; otherwise `notFound()`.
 - Accessibility: every interactive element is keyboard-reachable and has a label; images have alt text from i18n.

@@ -1,7 +1,9 @@
 import { getTranslations } from 'next-intl/server';
 import { StaffHome } from '@/components/auth/staff-home';
+import { requireStaff } from '@/services/server-session';
 
 export default async function AdminPage() {
+  await requireStaff();
   const t = await getTranslations('admin');
 
   return (
