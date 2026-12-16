@@ -28,7 +28,7 @@ pnpm workspaces + Turborepo · TypeScript strict · Biome · **Next.js 16** (App
 ```
 apps/web        Next.js: app/[locale]/(shop|account), app/admin, app/shipper, app/reheat, app/dev
 apps/mobile     Expo Router: app/(tabs)/{oven,orders,rewards,chat,profile}; .maestro/
-apps/api        src/{modules,adapters,realtime,jobs,lib}; modules/agent/evals/
+apps/api        src/{config,middleware,services,repositories,adapters,realtime,jobs,utils}; services/agent/evals/ (see docs/learning/repo-structure.md)
 packages/shared Zod schemas, DTOs, socket event contracts, constants
 packages/domain Pure business logic (no framework imports): costing, scaler, loyalty, order FSM, zones, money
 packages/db     Prisma schema, migrations, seed

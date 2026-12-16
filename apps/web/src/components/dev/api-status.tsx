@@ -3,7 +3,7 @@
 import { healthSchema } from '@scorns/shared/health';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { cn } from '@/lib/utils';
+import { cn } from '@/utils/cn';
 
 /** Calls the API through the /api proxy. Retries long enough to cover a Render cold start. */
 export function ApiStatus() {

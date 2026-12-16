@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { CustomerSignIn } from '@/components/auth/customer-sign-in';
-import { isDemoMode } from '@/lib/demo-mode';
+import { isDemoMode } from '@/utils/demo-mode';
 
 // DEMO_MODE decides whether phone sign-in is offered, so it is read per request.
 export const dynamic = 'force-dynamic';

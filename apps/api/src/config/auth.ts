@@ -3,12 +3,12 @@ import type { ApiSources } from '@scorns/shared/api';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { createDevOtpSender } from '../adapters/otp-sender';
 import { createTelegramOtpSender, preferTelegram } from '../adapters/telegram-otp-sender';
-import { createAuth } from '../modules/auth/auth';
-import { createCurrentUser } from '../modules/auth/current-user';
+import { createCurrentUser } from '../middleware/current-user';
+import { createAuth } from '../services/auth-service';
+import { AppError } from '../utils/errors';
+import { logger } from '../utils/logger';
 import { prisma } from './database';
 import { env } from './env';
-import { AppError } from './errors';
-import { logger } from './logger';
 
 const { BETTER_AUTH_SECRET: secret, BETTER_AUTH_URL: baseURL } = env;
 const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } = env;

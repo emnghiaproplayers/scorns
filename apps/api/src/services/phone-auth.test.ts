@@ -1,9 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import { memoryAdapter } from 'better-auth/adapters/memory';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createDevOtpSender } from '../../adapters/otp-sender';
-import { createAuth } from './auth';
-import { createCurrentUser } from './current-user';
+import { createDevOtpSender } from '../adapters/otp-sender';
+import { createCurrentUser } from '../middleware/current-user';
+import { createAuth } from './auth-service';
 
 const site = 'http://localhost:3000';
 const minutes = (count: number) => count * 60 * 1000;

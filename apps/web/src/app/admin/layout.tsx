@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { LocaleProvider } from '@/components/locale-provider';
-import { PageControls } from '@/components/page-controls';
-import { QueryProvider } from '@/components/query-provider';
-import { ThemeScript } from '@/components/theme-script';
-import { fontVariables } from '@/lib/fonts';
-import { getCurrentLocale } from '@/lib/request-locale';
-import '../globals.css';
+import { PageControls } from '@/components/layout/page-controls';
+import { ThemeScript } from '@/components/layout/theme-script';
+import { LocaleProvider } from '@/providers/locale-provider';
+import { QueryProvider } from '@/providers/query-provider';
+import { fontVariables } from '@/utils/fonts';
+import { getCurrentLocale } from '@/utils/request-locale';
+import '@/styles/globals.css';
 
 export const metadata: Metadata = { title: 'Scorns admin', robots: { index: false } };
 

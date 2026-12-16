@@ -1,5 +1,5 @@
 import { type Me, meSchema } from '@scorns/shared/auth';
-import type { Auth } from './auth';
+import type { Auth } from '../services/auth-service';
 
 /** Reads the session cookie and returns only the fields the API is willing to show. */
 export function createCurrentUser(auth: Auth) {

@@ -4,8 +4,8 @@ import { type BetterAuthOptions, betterAuth } from 'better-auth';
 import { admin, phoneNumber } from 'better-auth/plugins';
 import { createAccessControl } from 'better-auth/plugins/access';
 import { adminAc, defaultStatements } from 'better-auth/plugins/admin/access';
-import type { OtpSender } from '../../adapters/otp-sender';
-import { otpGuard } from './otp-guard';
+import type { OtpSender } from '../adapters/otp-sender';
+import { otpGuard } from '../middleware/otp-guard';
 
 // Only the owner may manage other accounts. What staff may do in the shop is checked by requireRole.
 const accessControl = createAccessControl(defaultStatements);

@@ -1,8 +1,8 @@
 import { getTranslations } from 'next-intl/server';
-import { AccountLink } from '@/components/account-link';
-import { ApiStatus } from '@/components/api-status';
-import { DevLinks } from '@/components/dev-links';
-import { isDemoMode } from '@/lib/demo-mode';
+import { ApiStatus } from '@/components/dev/api-status';
+import { DevLinks } from '@/components/dev/dev-links';
+import { AccountLink } from '@/components/layout/account-link';
+import { isDemoMode } from '@/utils/demo-mode';
 
 // DEMO_MODE decides whether the preview links show, so it is read per request.
 export const dynamic = 'force-dynamic';

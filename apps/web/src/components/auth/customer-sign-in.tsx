@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { PhoneSignIn } from '@/components/auth/phone-sign-in';
 import { StaffSignIn } from '@/components/auth/staff-sign-in';
 import { Button } from '@/components/ui/button';
-import { authClient } from '@/lib/auth-client';
+import { authClient } from '@/services/auth-client';
 
 /** The one sign-in page. Customers use Google or a phone; staff open the email form. */
 export function CustomerSignIn({ phoneEnabled }: { phoneEnabled: boolean }) {

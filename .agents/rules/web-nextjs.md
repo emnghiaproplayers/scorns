@@ -7,6 +7,7 @@ description: Rules for the Next.js 16 web app (storefront, admin, shipper, rehea
 # Web (apps/web)
 
 - App Router. Customer routes live under `app/(shop)/...` with no language in the address: the `scorns-locale` cookie decides (next-intl, `vi` default and `en`), and the switch swaps text in place via `LocaleProvider`. Admin lives under `app/admin`, shipper under `app/shipper`, and the reheat page at `app/reheat/[slug]` (outside locale, minimal JS, reads `?lang=`).
+- Folders under `src/`: `app/` (pages), `components/{ui,auth,layout,dev}`, `providers/` (Context), `services/` (API and auth clients), `utils/`, `i18n/`, `styles/`, `hooks/`. See `docs/learning/repo-structure.md`.
 - Default to Server Components. Add `"use client"` only for interactivity (cart, socket, maps, forms, timers).
 - Call the API through the typed Hono RPC client from `@scorns/shared` and relative `/api/*` URLs (Next.js `rewrites` proxy to Render, so cookies stay first-party). Never hard-code the Render URL in client code except for the Socket.io connection.
 - Fetch with TanStack Query on the client; reuse shared query hooks.

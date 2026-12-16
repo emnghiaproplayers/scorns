@@ -3,11 +3,11 @@ import { DEFAULT_LOCALE } from '@scorns/shared/locales';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { ThemeScript } from '@/components/theme-script';
-import { ThemeSwitch } from '@/components/theme-switch';
-import { isDemoMode } from '@/lib/demo-mode';
-import { fontVariables } from '@/lib/fonts';
-import '../globals.css';
+import { ThemeScript } from '@/components/layout/theme-script';
+import { ThemeSwitch } from '@/components/layout/theme-switch';
+import { isDemoMode } from '@/utils/demo-mode';
+import { fontVariables } from '@/utils/fonts';
+import '@/styles/globals.css';
 
 export const metadata: Metadata = { title: 'Scorns dev', robots: { index: false } };
 // DEMO_MODE is read per request, never frozen at build time.

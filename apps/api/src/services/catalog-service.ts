@@ -1,6 +1,6 @@
 import type { ApiSources } from '@scorns/shared/api';
 import { categorySchema, productSchema } from '@scorns/shared/catalog';
-import type { CatalogRepository } from './repository';
+import type { CatalogRepository } from '../repositories/catalog-repository';
 
 type ProductRow = Awaited<ReturnType<CatalogRepository['products']>>[number];
 

@@ -7,7 +7,7 @@ description: Rules for the Hono + Socket.io API service.
 # API (apps/api)
 
 ## Structure
-- `src/modules/<name>/` contains `routes.ts` (Hono + zod-openapi), `service.ts` (business orchestration), `repository.ts` (Prisma queries) and `*.test.ts`.
+- Layers by folder: `src/services/<name>-service.ts` (business orchestration), `src/repositories/<name>-repository.ts` (Prisma queries), `src/middleware/` (requireRole, currentUser, otpGuard), `src/config/` (env, database, auth wiring), `src/utils/` (logger, errors), each with `*.test.ts` next to it. Route definitions live in `@scorns/shared` (ADR-0008). See `docs/learning/repo-structure.md`.
 - `src/adapters/<kind>/` contains the interface plus implementations (`sepay.ts`, `dev-otp.ts`, `gemini.ts`, `groq.ts`, `expo-push.ts`, `in-house.ts`, `fake-*.ts`). Select them in `src/adapters/index.ts` from env.
 - `src/realtime/` contains the Socket.io server, JWT handshake, room helpers and typed emitters (event types come from `@scorns/shared/realtime`).
 - `src/jobs/` contains idempotent job functions, exposed via `POST /internal/jobs/:name`. Protect them with an `INTERNAL_JOB_SECRET` header.

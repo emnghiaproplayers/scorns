@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { authClient } from '@/lib/auth-client';
+import { authClient } from '@/services/auth-client';
 
 /** "Sign in", or the signed-in person's name. */
 export function AccountLink() {

@@ -153,12 +153,14 @@ scorns/
 │   ├── mobile/              # Expo Router: customer app
 │   └── api/                 # Hono + Socket.io + webhooks + jobs + AI agent
 │       └── src/
-│           ├── modules/     # auth, catalog, bake, orders, payments, delivery,
-│           │                # costing, loyalty, agent, support, notifications, settings
-│           ├── adapters/    # payment/, otp/, llm/, push/, delivery/
-│           ├── realtime/    # socket server, rooms, emitters
-│           ├── jobs/        # sweepExpiredHolds, expirePoints, markNoShows
-│           └── lib/         # db, logger, errors, rate-limit
+│           ├── config/        # env, database, auth wiring
+│           ├── middleware/    # requireRole, currentUser, otpGuard, rate-limit
+│           ├── services/      # business logic: auth, catalog, bake, orders, payments, ...
+│           ├── repositories/  # Prisma queries
+│           ├── adapters/      # payment/, otp/, llm/, push/, delivery/
+│           ├── realtime/      # socket server, rooms, emitters
+│           ├── jobs/          # sweepExpiredHolds, expirePoints, markNoShows
+│           └── utils/         # logger, errors
 ├── packages/
 │   ├── db/                  # Prisma schema, migrations, seed
 │   ├── shared/              # Zod schemas, DTO types, socket event contracts, constants
@@ -414,7 +416,7 @@ Trình tự: `docs/diagrams/09-sequence-ai-agent.md`.
 | `prepareReservation` | Tạo **bản nháp** giữ suất hoặc đơn, trả về thẻ xác nhận | ✅ hoặc OTP | **✅ bắt buộc** (tool approval) |
 
 - **Bảo vệ:** giới hạn 20 tin/10 phút cho mỗi người hoặc IP; giới hạn độ dài tin; chặn lệnh kiểu "bỏ qua hướng dẫn"; không đưa dữ liệu cá nhân của người khác vào prompt; ghi log đầy đủ ở `ChatMessage`. Lưu ý: dữ liệu gửi qua Gemini bản free có thể được Google dùng để cải thiện sản phẩm, nên **không gửi số điện thoại hay địa chỉ** vào prompt (tool trả về đã che bớt).
-- **Bộ đánh giá:** `apps/api/src/modules/agent/evals/` gồm khoảng 30 câu hỏi mẫu Việt + Anh kèm đáp án kỳ vọng. Chạy `pnpm agent:eval` để chấm tự động (đúng tool, không bịa sản phẩm).
+- **Bộ đánh giá:** `apps/api/src/services/agent/evals/` gồm khoảng 30 câu hỏi mẫu Việt + Anh kèm đáp án kỳ vọng. Chạy `pnpm agent:eval` để chấm tự động (đúng tool, không bịa sản phẩm).
 
 ### 9.8. QR Hâm nóng chuẩn tiệm
 - Mỗi sản phẩm có QR cố định trỏ tới `https://<web>/reheat/<slug>?src=box`. Chủ tiệm in QR từ A07.

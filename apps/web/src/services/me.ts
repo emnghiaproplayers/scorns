@@ -1,5 +1,5 @@
 import { type Me, meSchema, type ProfileUpdate } from '@scorns/shared/auth';
-import { WELCOME_COOKIE } from './locale-cookie';
+import { WELCOME_COOKIE } from '@/utils/locale-cookie';
 
 /** Asks the API who is signed in; `null` means nobody. */
 export async function fetchMe(): Promise<Me | null> {
