@@ -32,3 +32,4 @@ draw.io version to the diagrams.net viewer.
 | 23 | [sequence-phone-sign-in](23-sequence-phone-sign-in.md) | Sequence + state | Phone one-time code, send limit and lock |
 | 24 | [activity-language-theme](24-activity-language-theme.md) | Activity | Switching language and light/dark theme |
 | 25 | [sequence-profile-setup](25-sequence-profile-setup.md) | Sequence, decision | Welcome page after sign-up and editing the profile |
+| 26 | [sequence-product-admin](26-sequence-product-admin.md) | Sequence, ERD | Owner manages products, signed photo upload, audit line on price change |

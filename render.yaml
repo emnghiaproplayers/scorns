@@ -42,3 +42,10 @@ services:
         sync: false
       - key: TELEGRAM_OTP_PHONES
         sync: false
+      # Product photos: the API signs uploads, the browser sends the file to Cloudinary.
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

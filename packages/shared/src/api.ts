@@ -308,10 +308,7 @@ export function createRoutes({
     )
     .openapi(updateCategoryRoute, async (context) =>
       context.json(
-        await adminCatalog.updateCategory(
-          context.req.valid('param').id,
-          context.req.valid('json'),
-        ),
+        await adminCatalog.updateCategory(context.req.valid('param').id, context.req.valid('json')),
         200,
       ),
     )

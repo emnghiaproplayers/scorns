@@ -96,7 +96,8 @@
       "SHIPPER": "Shipper",
       "OWNER": "Owner",
       "CUSTOMER": "Customer"
-    }
+    },
+    "products": "Manage products"
   },
   "profile": {
     "welcomeTitle": "Welcome to Scorns",
@@ -118,5 +119,54 @@
     "error": "The inbox could not be loaded.",
     "empty": "No code is still valid.",
     "ownerOnly": "On the public site only the signed-in owner can read the codes."
+  },
+  "adminProducts": {
+    "title": "Products",
+    "back": "← Back office",
+    "loading": "Loading…",
+    "ownerOnly": "Only the owner can manage products.",
+    "empty": "No products yet.",
+    "add": "Add product",
+    "edit": "Edit",
+    "hidden": "Hidden",
+    "addTitle": "Add product",
+    "editTitle": "Edit product",
+    "language": "Language",
+    "name": "Name",
+    "description": "Description",
+    "storage": "Storage notes",
+    "slug": "Address (slug)",
+    "category": "Category",
+    "chooseCategory": "Choose a category",
+    "price": "Price (VND)",
+    "onSale": "On sale",
+    "allergens": "Allergens",
+    "photos": "Photos",
+    "removePhoto": "Remove",
+    "uploading": "Uploading photo…",
+    "reheat": "Reheat guide",
+    "temperature": "Temperature (°C)",
+    "minutes": "Time (minutes)",
+    "steps": "Steps",
+    "stepsHint": "One step per line. Both languages need the same number of lines.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "slugTaken": "Another product already uses this address.",
+    "saveFailed": "Could not save. Try again.",
+    "checkFields": "Fill in the name, description and storage notes in both languages, choose a category and enter a price.",
+    "stepsMismatch": "Both languages need the same number of reheat steps.",
+    "imageRejected": "Only images under 5 MB are accepted.",
+    "uploadOff": "Photo upload is not set up.",
+    "uploadFailed": "The photo could not be uploaded. Try again.",
+    "allergen": {
+      "GLUTEN": "Gluten",
+      "DAIRY": "Dairy",
+      "EGG": "Egg",
+      "NUTS": "Nuts"
+    },
+    "device": {
+      "AIR_FRYER": "Air fryer",
+      "OVEN": "Oven"
+    }
   }
 }

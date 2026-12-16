@@ -96,7 +96,8 @@
       "SHIPPER": "Shipper",
       "OWNER": "Chủ tiệm",
       "CUSTOMER": "Khách hàng"
-    }
+    },
+    "products": "Quản lý sản phẩm"
   },
   "profile": {
     "welcomeTitle": "Chào mừng đến Scorns",
@@ -118,5 +119,54 @@
     "error": "Chưa tải được hộp thư.",
     "empty": "Chưa có mã nào còn hạn.",
     "ownerOnly": "Trên trang công khai, chỉ chủ tiệm đã đăng nhập mới xem được mã."
+  },
+  "adminProducts": {
+    "title": "Sản phẩm",
+    "back": "← Khu quản trị",
+    "loading": "Đang tải…",
+    "ownerOnly": "Chỉ chủ tiệm mới quản lý được sản phẩm.",
+    "empty": "Chưa có sản phẩm nào.",
+    "add": "Thêm sản phẩm",
+    "edit": "Sửa",
+    "hidden": "Đang ẩn",
+    "addTitle": "Thêm sản phẩm",
+    "editTitle": "Sửa sản phẩm",
+    "language": "Ngôn ngữ",
+    "name": "Tên",
+    "description": "Mô tả",
+    "storage": "Cách bảo quản",
+    "slug": "Đường dẫn (slug)",
+    "category": "Danh mục",
+    "chooseCategory": "Chọn danh mục",
+    "price": "Giá (VND)",
+    "onSale": "Đang bán",
+    "allergens": "Chất gây dị ứng",
+    "photos": "Ảnh",
+    "removePhoto": "Bỏ ảnh",
+    "uploading": "Đang tải ảnh lên…",
+    "reheat": "Hướng dẫn hâm nóng",
+    "temperature": "Nhiệt độ (°C)",
+    "minutes": "Thời gian (phút)",
+    "steps": "Các bước",
+    "stepsHint": "Mỗi dòng một bước. Hai ngôn ngữ phải có cùng số dòng.",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "slugTaken": "Đường dẫn này đã có sản phẩm khác dùng.",
+    "saveFailed": "Không lưu được. Bạn thử lại.",
+    "checkFields": "Hãy điền đủ tên, mô tả, cách bảo quản bằng cả hai ngôn ngữ, chọn danh mục và nhập giá.",
+    "stepsMismatch": "Số bước hâm nóng của hai ngôn ngữ phải bằng nhau.",
+    "imageRejected": "Chỉ nhận ảnh nhỏ hơn 5 MB.",
+    "uploadOff": "Chưa cấu hình tải ảnh lên.",
+    "uploadFailed": "Không tải được ảnh. Bạn thử lại.",
+    "allergen": {
+      "GLUTEN": "Gluten",
+      "DAIRY": "Sữa",
+      "EGG": "Trứng",
+      "NUTS": "Hạt"
+    },
+    "device": {
+      "AIR_FRYER": "Nồi chiên không dầu",
+      "OVEN": "Lò nướng"
+    }
   }
 }

@@ -2,6 +2,7 @@
 
 import { meSchema } from '@scorns/shared/auth';
 import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
@@ -47,6 +48,11 @@ export function StaffHome() {
     <div className="flex flex-col items-center gap-3">
       <p data-testid="signed-in">{auth('signedInAs', { name: user.name })}</p>
       <p className="text-muted-foreground">{t('yourRole', { role: t(`roles.${user.role}`) })}</p>
+      {user.role === 'OWNER' && (
+        <Link href="/admin/products" className="underline underline-offset-4">
+          {t('products')}
+        </Link>
+      )}
       <Button variant="outline" onClick={signOut}>
         {auth('signOut')}
       </Button>
