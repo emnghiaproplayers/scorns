@@ -117,6 +117,7 @@ function setup(held?: { reservedQty: number; soldQty: number }) {
       },
     },
     adminBakes: createBakeService(repository, () => NOW),
+    orders: { create: unavailable, get: unavailable, list: unavailable },
   });
   const send = (path: string, method: string, role?: Me['role'], body?: unknown) =>
     app.request(path, {
@@ -328,6 +329,7 @@ describe('batches on the product page', () => {
       {
         id: planned.id,
         scheduledOutAt: '2026-12-16T08:30:00.000Z',
+        publicReserveFrom: '2026-12-16T07:30:00.000Z',
         status: 'PLANNED',
         available: 9,
       },

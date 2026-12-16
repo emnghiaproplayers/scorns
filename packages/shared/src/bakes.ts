@@ -56,6 +56,8 @@ export const bakeActionBodySchema = z.object({ action: batchActionSchema });
 export const productBatchSchema = z.object({
   id: z.string(),
   scheduledOutAt: z.string(),
+  /** When holding opens for everyone (ISO 8601). */
+  publicReserveFrom: z.string(),
   status: batchStatusSchema,
   available: z.number().int(),
 });

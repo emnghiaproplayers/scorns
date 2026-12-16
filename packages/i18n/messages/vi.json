@@ -182,7 +182,9 @@
       "contact": "Liên hệ",
       "account": "Tài khoản",
       "signIn": "Đăng nhập",
-      "skip": "Bỏ qua tới nội dung"
+      "skip": "Bỏ qua tới nội dung",
+      "cart": "Giỏ hàng",
+      "cartCount": "Giỏ hàng ({count})"
     },
     "allergen": {
       "GLUTEN": "Gluten",
@@ -215,8 +217,6 @@
       "temperature": "{value}°C",
       "minutes": "{value} phút",
       "photoMissing": "Chưa có ảnh",
-      "reserve": "Giữ suất",
-      "reserveSoon": "Giữ suất sẽ mở ở bước sau",
       "notFound": "Không tìm thấy món này",
       "device": {
         "AIR_FRYER": "Nồi chiên không dầu",
@@ -233,7 +233,12 @@
       "noBatches": "Hôm nay chưa có mẻ nào được lên lịch.",
       "walkIn": "Món này bán tại quầy, không cần giữ trước.",
       "holdable": "Món được yêu thích: giữ trước theo mẻ để không lỡ.",
-      "shelfLife": "Ngon nhất trong {hours} giờ."
+      "shelfLife": "Ngon nhất trong {hours} giờ.",
+      "hold": "Giữ suất",
+      "holdAdded": "Đã thêm vào giỏ.",
+      "viewCart": "Xem giỏ",
+      "holdOpensAt": "Mở giữ suất lúc {time}",
+      "holdMax": "Tối đa {max} suất cho mẻ này."
     },
     "home": {
       "eyebrow": "Tiệm bánh thủ công · Đà Nẵng",
@@ -325,5 +330,51 @@
     "bakeMinutes": "Nướng khoảng {minutes} phút",
     "notReservable": "Bánh này chưa cho giữ trước. Hãy bật \"Cho khách giữ trước\" ở trang sản phẩm.",
     "noReservable": "Chưa có bánh nào cho giữ trước. Bật tùy chọn này ở trang sản phẩm."
+  },
+  "cart": {
+    "title": "Giỏ hàng",
+    "empty": "Giỏ hàng đang trống. Chọn một mẻ ở trang bánh để giữ suất.",
+    "browse": "Xem thực đơn",
+    "batchAt": "Mẻ {time}",
+    "less": "Bớt một suất",
+    "more": "Thêm một suất",
+    "remove": "Bỏ",
+    "total": "Tạm tính",
+    "note": "Bạn có 10 phút để thanh toán sau khi giữ suất. Đơn giữ trước chỉ thanh toán online. Mỗi mẻ giữ tối đa {max} suất.",
+    "hold": "Giữ suất",
+    "holding": "Đang giữ…",
+    "error": {
+      "soldOut": "Một mẻ không còn đủ suất. Hãy giảm số suất hoặc chọn mẻ khác.",
+      "notOpen": "Một mẻ chưa mở giữ suất.",
+      "closed": "Một mẻ đã đóng hoặc không còn nữa.",
+      "limit": "Mỗi mẻ giữ tối đa {max} suất.",
+      "busy": "Đang có nhiều người cùng giữ suất, hãy thử lại sau ít giây.",
+      "failed": "Không giữ được suất, hãy thử lại."
+    }
+  },
+  "order": {
+    "label": "Đơn hàng",
+    "title": "Đơn {code}",
+    "loading": "Đang tải…",
+    "notFound": "Không tìm thấy đơn này.",
+    "batchAt": "mẻ {time}",
+    "total": "Tổng",
+    "holdLeft": "Còn {time} để thanh toán",
+    "holdOver": "Đã hết thời gian giữ suất.",
+    "payNote": "Thanh toán online sẽ có ở bước tiếp theo.",
+    "status": {
+      "PENDING_PAYMENT": "Chờ thanh toán",
+      "PAID": "Đã thanh toán",
+      "PREPARING": "Đang chuẩn bị",
+      "READY": "Sẵn sàng nhận",
+      "PICKED_UP": "Đã nhận",
+      "OUT_FOR_DELIVERY": "Đang giao",
+      "DELIVERED": "Đã giao",
+      "EXPIRED": "Hết hạn",
+      "CANCELLED": "Đã hủy",
+      "NO_SHOW": "Không đến nhận",
+      "NEEDS_REFUND": "Cần hoàn tiền",
+      "REFUNDED": "Đã hoàn tiền"
+    }
   }
 }

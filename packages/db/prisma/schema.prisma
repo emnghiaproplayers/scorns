@@ -26,6 +26,7 @@ model Branch {
   settings    StoreSetting[]
   auditLogs   AuditLog[]
   bakeBatches BakeBatch[]
+  orders      Order[]
 
   @@map("branch")
 }
@@ -106,6 +107,7 @@ model User {
   sessions  Session[]
   accounts  Account[]
   auditLogs AuditLog[]
+  orders    Order[]
 
   @@index([branchId])
   @@map("user")
@@ -217,6 +219,7 @@ model Product {
   images       ProductImage[]
   reheatGuides ReheatGuide[]
   bakeBatches  BakeBatch[]
+  orderItems   OrderItem[]
 
   @@index([categoryId])
   @@map("product")
@@ -265,8 +268,9 @@ model BakeBatch {
   createdAt         DateTime    @default(now()) @map("created_at")
   updatedAt         DateTime    @updatedAt @map("updated_at")
 
-  branch  Branch  @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  branch     Branch      @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  orderItems OrderItem[]
 
   @@index([branchId, scheduledOutAt])
   @@index([productId, scheduledOutAt])
@@ -288,4 +292,100 @@ model ReheatGuide {
 
   @@unique([productId, device])
   @@map("reheat_guide")
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PREPARING
+  READY
+  PICKED_UP
+  OUT_FOR_DELIVERY
+  DELIVERED
+  EXPIRED
+  CANCELLED
+  NO_SHOW
+  NEEDS_REFUND
+  REFUNDED
+
+  @@map("order_status")
+}
+
+enum OrderChannel {
+  WEB
+  APP
+  AGENT
+  COUNTER
+
+  @@map("order_channel")
+}
+
+enum Fulfillment {
+  PICKUP
+  DELIVERY
+
+  @@map("fulfillment")
+}
+
+model Order {
+  id             String       @id @default(cuid())
+  /// Short code the customer sees and puts in the bank transfer note.
+  code           String       @unique
+  branchId       String       @map("branch_id")
+  userId         String       @map("user_id")
+  channel        OrderChannel @default(WEB)
+  fulfillment    Fulfillment  @default(PICKUP)
+  status         OrderStatus  @default(PENDING_PAYMENT)
+  subtotalVnd    Int          @map("subtotal_vnd")
+  shippingVnd    Int          @default(0) @map("shipping_vnd")
+  discountVnd    Int          @default(0) @map("discount_vnd")
+  totalVnd       Int          @map("total_vnd")
+  /// Portions are held until this moment while the customer pays.
+  holdExpiresAt  DateTime?    @map("hold_expires_at")
+  pickupDeadline DateTime?    @map("pickup_deadline")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  branch  Branch               @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  user    User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items   OrderItem[]
+  history OrderStatusHistory[]
+
+  @@index([userId, createdAt])
+  @@index([branchId, status])
+  @@map("order")
+}
+
+model OrderItem {
+  id           String @id @default(cuid())
+  orderId      String @map("order_id")
+  productId    String @map("product_id")
+  bakeBatchId  String @map("bake_batch_id")
+  quantity     Int
+  /// Price and name as they were when the order was placed.
+  unitPriceVnd Int    @map("unit_price_vnd")
+  productName  Json   @map("product_name")
+
+  order   Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+  batch   BakeBatch @relation(fields: [bakeBatchId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([bakeBatchId])
+  @@map("order_item")
+}
+
+model OrderStatusHistory {
+  id         String       @id @default(cuid())
+  orderId    String       @map("order_id")
+  fromStatus OrderStatus? @map("from_status")
+  toStatus   OrderStatus  @map("to_status")
+  /// Null when the system changed it (a webhook, the expiry sweep).
+  actorId    String?      @map("actor_id")
+  createdAt  DateTime     @default(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+  @@map("order_status_history")
 }

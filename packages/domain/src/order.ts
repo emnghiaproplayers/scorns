@@ -1,0 +1,99 @@
+export const ORDER_STATUSES = [
+  'PENDING_PAYMENT',
+  'PAID',
+  'PREPARING',
+  'READY',
+  'PICKED_UP',
+  'OUT_FOR_DELIVERY',
+  'DELIVERED',
+  'EXPIRED',
+  'CANCELLED',
+  'NO_SHOW',
+  'NEEDS_REFUND',
+  'REFUNDED',
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+/** Minutes a customer has to pay before the held portions go back to the batch. */
+export const HOLD_MINUTES = 10;
+/** One customer cannot hold more than this many portions of the same batch in one order. */
+export const MAX_PER_BATCH = 3;
+/** Distinct batches in one order. */
+export const MAX_ORDER_LINES = 10;
+
+// The only legal moves (docs/diagrams/11-state-order.md). Once the kitchen has confirmed an order
+// (PREPARING and later) there is no way to CANCELLED: the food is already made.
+const moves: Record<OrderStatus, readonly OrderStatus[]> = {
+  PENDING_PAYMENT: ['PAID', 'EXPIRED', 'CANCELLED'],
+  PAID: ['PREPARING', 'NEEDS_REFUND'],
+  PREPARING: ['READY', 'NEEDS_REFUND'],
+  READY: ['PICKED_UP', 'OUT_FOR_DELIVERY', 'NO_SHOW'],
+  PICKED_UP: [],
+  OUT_FOR_DELIVERY: ['DELIVERED', 'NEEDS_REFUND'],
+  DELIVERED: [],
+  // Money can still arrive after the hold ran out: the order is taken if stock remains.
+  EXPIRED: ['PAID', 'NEEDS_REFUND'],
+  CANCELLED: [],
+  NO_SHOW: [],
+  NEEDS_REFUND: ['REFUNDED'],
+  REFUNDED: [],
+};
+
+export class InvalidOrderTransition extends Error {
+  constructor(
+    readonly from: OrderStatus,
+    readonly to: OrderStatus,
+  ) {
+    super(`An order cannot go from ${from} to ${to}`);
+  }
+}
+
+export const canTransition = (from: OrderStatus, to: OrderStatus): boolean =>
+  moves[from].includes(to);
+
+/**
+ * The one place that decides whether an order may change status. Returns the history line to save,
+ * or throws when the step is not allowed.
+ */
+export function transitionOrder(
+  from: OrderStatus,
+  to: OrderStatus,
+): { fromStatus: OrderStatus; toStatus: OrderStatus } {
+  if (!canTransition(from, to)) throw new InvalidOrderTransition(from, to);
+  return { fromStatus: from, toStatus: to };
+}
+
+/** A customer may cancel only before paying; after the kitchen confirms nothing can be cancelled. */
+export const isCustomerCancellable = (status: OrderStatus): boolean =>
+  canTransition(status, 'CANCELLED') && status === 'PENDING_PAYMENT';
+
+export type OrderLine = { unitPriceVnd: number; quantity: number };
+
+/** Whole VND: goods, then shipping, minus discount. The total never goes below zero. */
+export function orderTotals(
+  lines: readonly OrderLine[],
+  shippingVnd = 0,
+  discountVnd = 0,
+): { subtotalVnd: number; shippingVnd: number; discountVnd: number; totalVnd: number } {
+  const subtotalVnd = lines.reduce((sum, line) => sum + line.unitPriceVnd * line.quantity, 0);
+  const discount = Math.min(discountVnd, subtotalVnd + shippingVnd);
+  return {
+    subtotalVnd,
+    shippingVnd,
+    discountVnd: discount,
+    totalVnd: subtotalVnd + shippingVnd - discount,
+  };
+}
+
+// No 0/O/1/I so the code is easy to read out and type from a bank transfer note.
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export const ORDER_CODE_LENGTH = 6;
+
+/** A short code such as `K7Q2MX`. `random` returns [0, 1) and is injectable for tests. */
+export function newOrderCode(random: () => number = Math.random): string {
+  let code = '';
+  for (let i = 0; i < ORDER_CODE_LENGTH; i++) {
+    code += CODE_ALPHABET[Math.floor(random() * CODE_ALPHABET.length)];
+  }
+  return code;
+}

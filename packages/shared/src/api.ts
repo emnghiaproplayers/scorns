@@ -41,6 +41,13 @@ import {
 } from './catalog';
 import { type OtpMessage, otpInboxSchema } from './dev';
 import { type Health, healthSchema } from './health';
+import {
+  type Order,
+  type OrderInput,
+  orderInputSchema,
+  orderListSchema,
+  orderSchema,
+} from './orders';
 
 /** What the API application has to provide for the routes to work. */
 export type ApiSources = {
@@ -57,6 +64,12 @@ export type ApiSources = {
     listCategories: () => Promise<Category[]>;
     listProducts: (query: ProductQuery) => Promise<ProductList>;
     findProduct: (slug: string) => Promise<ProductDetail | null>;
+  };
+  /** A signed-in customer's own orders. `actor` is the person behind the session. */
+  orders: {
+    create: (actor: Me, input: OrderInput) => Promise<Order>;
+    get: (actor: Me, id: string) => Promise<Order | null>;
+    list: (actor: Me) => Promise<Order[]>;
   };
   /** Bakers and the owner plan and run the day's batches. `actor` is the signed-in staff member. */
   adminBakes: {
@@ -288,6 +301,43 @@ const bakeActionRoute = createRoute({
   },
 });
 
+const orderErrors = {
+  400: json(errorSchema, 'Invalid input'),
+  401: json(errorSchema, 'Not signed in'),
+};
+
+const createOrderRoute = createRoute({
+  method: 'post',
+  path: '/orders',
+  tags: ['Orders'],
+  request: { body: body(orderInputSchema) },
+  responses: {
+    201: json(orderSchema, 'The order, with its portions held for payment'),
+    ...orderErrors,
+    404: json(errorSchema, 'A batch does not exist'),
+    409: json(errorSchema, 'Sold out, not open for holds yet, or the batch is closed'),
+  },
+});
+
+const ordersRoute = createRoute({
+  method: 'get',
+  path: '/orders',
+  tags: ['Orders'],
+  responses: { 200: json(orderListSchema, 'My orders, newest first'), 401: orderErrors[401] },
+});
+
+const orderRoute = createRoute({
+  method: 'get',
+  path: '/orders/{id}',
+  tags: ['Orders'],
+  request: { params: idParam },
+  responses: {
+    200: json(orderSchema, 'One of my orders'),
+    401: orderErrors[401],
+    404: json(errorSchema, 'Not found, or not mine'),
+  },
+});
+
 const signUploadRoute = createRoute({
   method: 'post',
   path: '/admin/uploads/sign',
@@ -312,6 +362,7 @@ export function createRoutes({
   catalog,
   adminCatalog,
   adminBakes,
+  orders,
 }: ApiSources) {
   const app = new OpenAPIHono({
     // Invalid input never reaches a handler.
@@ -408,6 +459,27 @@ export function createRoutes({
       const { id } = context.req.valid('param');
       const { action } = context.req.valid('json');
       return context.json(await adminBakes.act(user, id, action), 200);
+    })
+    .openapi(createOrderRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      return context.json(await orders.create(user, context.req.valid('json')), 201);
+    })
+    .openapi(ordersRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      context.header('Cache-Control', 'no-store');
+      return context.json({ items: await orders.list(user) }, 200);
+    })
+    .openapi(orderRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      context.header('Cache-Control', 'no-store');
+      const order = await orders.get(user, context.req.valid('param').id);
+      if (!order) {
+        return context.json({ error: { code: 'NOT_FOUND', message: 'Order not found' } }, 404);
+      }
+      return context.json(order, 200);
     })
     .openapi(signUploadRoute, async (context) => {
       context.header('Cache-Control', 'no-store');

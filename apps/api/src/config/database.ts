@@ -5,9 +5,11 @@ import { createCloudinarySigner } from '../adapters/cloudinary-signer';
 import { createAdminCatalogRepository } from '../repositories/admin-catalog-repository';
 import { createBakeRepository } from '../repositories/bake-repository';
 import { createCatalogRepository } from '../repositories/catalog-repository';
+import { createOrderRepository } from '../repositories/order-repository';
 import { createAdminCatalogService } from '../services/admin-catalog-service';
 import { createBakeService } from '../services/bake-service';
 import { createCatalogService } from '../services/catalog-service';
+import { createOrderService } from '../services/order-service';
 import { AppError } from '../utils/errors';
 import { logger } from '../utils/logger';
 import { env } from './env';
@@ -53,3 +55,7 @@ export const adminCatalog: ApiSources['adminCatalog'] = prisma
 export const adminBakes: ApiSources['adminBakes'] = prisma
   ? createBakeService(createBakeRepository(prisma))
   : { list: unavailable, create: unavailable, update: unavailable, act: unavailable };
+
+export const orders: ApiSources['orders'] = prisma
+  ? createOrderService(createOrderRepository(prisma))
+  : { create: unavailable, get: unavailable, list: unavailable };

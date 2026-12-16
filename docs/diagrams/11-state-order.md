@@ -1,6 +1,8 @@
 # 11 · Order State Machine
 
-All transitions go through `transitionOrder(order, event, actor)` in `packages/domain/orders`. Any transition not drawn here is rejected.
+All transitions go through `transitionOrder(from, to)` in `packages/domain/src/order.ts`, which returns the `OrderStatusHistory` line to save. Any transition not drawn here is rejected (`InvalidOrderTransition`).
+
+**Cancelling:** a customer can cancel only while `PENDING_PAYMENT`. From `PAID` onwards there is no arrow to `CANCELLED`: once the kitchen has confirmed, the food is made, so the order cannot be cancelled (a paid order the shop cannot serve goes to `NEEDS_REFUND`). Held orders are paid online only, so a no-show never leaves unpaid food behind.
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#F6EEDC','primaryTextColor':'#3B2A1E','primaryBorderColor':'#8C5A35','lineColor':'#6B4226','secondaryColor':'#EBCB8B','tertiaryColor':'#FBF7EE'}}}%%

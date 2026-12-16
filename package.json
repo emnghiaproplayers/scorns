@@ -17,6 +17,7 @@
     "db:generate": "pnpm --filter @scorns/db generate",
     "db:migrate": "pnpm --filter @scorns/db migrate",
     "db:seed": "pnpm --filter @scorns/db seed",
+    "test:concurrency": "pnpm --filter api test:concurrency",
     "db:studio": "pnpm --filter @scorns/db studio",
     "test:e2e": "pnpm --filter @scorns/e2e-web e2e",
     "smoke": "node scripts/smoke.mjs"

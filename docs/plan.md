@@ -577,7 +577,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 - [x] **2.3 Mẻ nướng** (A05)
   - Làm: model `BakeBatch`, màn hình lên lịch mẻ, `available` tính đúng. Sản phẩm có cờ `reservable` (chỉ món hot mới tạo mẻ và cho giữ), `bakeMinutes`, `shelfLifeHours`; seed thêm bắp rang và vị matcha, bacon.
   - Kiểm tra: tạo mẻ 12 croissant matcha 15:30 thì trang chi tiết hiện "Mẻ 15:30: còn 12"; tạo mẻ cho bánh không `reservable` thì bị từ chối.
-- [ ] **2.4 Giỏ hàng và tạo đơn có khóa suất**
+- [x] **2.4 Giỏ hàng và tạo đơn có khóa suất**
   - Làm: giỏ hàng phía client; `POST /orders` kiểm tra bằng Zod, khóa suất bằng UPDATE có điều kiện, `holdExpiresAt`; đơn nhận tại tiệm. Đơn có suất giữ trước chỉ cho trả online (không tiền mặt); sau khi bếp xác nhận thì khách không hủy được.
   - Kiểm tra: **test API "song song"**: 20 request cùng giữ 1 cái từ mẻ còn 5 thì đúng 5 thành công. Unit test máy trạng thái đơn xanh.
   - 🎓 Race condition và vì sao "đọc rồi mới ghi" thì sai.
