@@ -1,7 +1,10 @@
 import { createPrismaClient } from '@scorns/db';
 import type { ApiSources } from '@scorns/shared/api';
 import type { Health } from '@scorns/shared/health';
+import { createCloudinarySigner } from '../adapters/cloudinary-signer';
+import { createAdminCatalogRepository } from '../repositories/admin-catalog-repository';
 import { createCatalogRepository } from '../repositories/catalog-repository';
+import { createAdminCatalogService } from '../services/admin-catalog-service';
 import { createCatalogService } from '../services/catalog-service';
 import { AppError } from '../utils/errors';
 import { logger } from '../utils/logger';
@@ -27,3 +30,20 @@ const unavailable = async (): Promise<never> => {
 export const catalog: ApiSources['catalog'] = prisma
   ? createCatalogService(createCatalogRepository(prisma))
   : { listCategories: unavailable, listProducts: unavailable, findProduct: unavailable };
+
+const signImageUpload = createCloudinarySigner({
+  cloudName: env.CLOUDINARY_CLOUD_NAME,
+  apiKey: env.CLOUDINARY_API_KEY,
+  apiSecret: env.CLOUDINARY_API_SECRET,
+});
+
+export const adminCatalog: ApiSources['adminCatalog'] = prisma
+  ? createAdminCatalogService(createAdminCatalogRepository(prisma), signImageUpload)
+  : {
+      listProducts: unavailable,
+      createProduct: unavailable,
+      updateProduct: unavailable,
+      createCategory: unavailable,
+      updateCategory: unavailable,
+      signImageUpload,
+    };

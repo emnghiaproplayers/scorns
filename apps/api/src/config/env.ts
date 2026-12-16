@@ -25,6 +25,10 @@ const envSchema = z.object({
   BETTER_AUTH_URL: optional(z.url()),
   GOOGLE_CLIENT_ID: optional(z.string()),
   GOOGLE_CLIENT_SECRET: optional(z.string()),
+  /** Cloudinary account for product photos. Without all three, image upload answers 503. */
+  CLOUDINARY_CLOUD_NAME: optional(z.string()),
+  CLOUDINARY_API_KEY: optional(z.string()),
+  CLOUDINARY_API_SECRET: optional(z.string()),
   /** Telegram Gateway access token. Without it every code goes to the dev inbox. */
   TELEGRAM_GATEWAY_TOKEN: optional(z.string()),
   /** Comma-separated numbers whose codes go to Telegram: the free one is the account owner's own. */
