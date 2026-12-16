@@ -3,14 +3,28 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { type Me, meSchema, type ProfileUpdate, profileUpdateSchema } from './auth';
 import {
+  type AdminProduct,
+  adminProductListSchema,
+  adminProductSchema,
   type Category,
+  type CategoryInput,
+  type CategoryUpdate,
+  categoryInputSchema,
   categoryListSchema,
+  categorySchema,
+  categoryUpdateSchema,
   type Product,
+  type ProductInput,
   type ProductList,
   type ProductQuery,
+  type ProductUpdate,
+  productInputSchema,
   productListSchema,
   productQuerySchema,
   productSchema,
+  productUpdateSchema,
+  type UploadSignature,
+  uploadSignatureSchema,
 } from './catalog';
 import { type OtpMessage, otpInboxSchema } from './dev';
 import { type Health, healthSchema } from './health';
@@ -30,6 +44,15 @@ export type ApiSources = {
     listCategories: () => Promise<Category[]>;
     listProducts: (query: ProductQuery) => Promise<ProductList>;
     findProduct: (slug: string) => Promise<Product | null>;
+  };
+  /** Owner-only catalogue management. `actorId` is who to blame in the audit log. */
+  adminCatalog: {
+    listProducts: () => Promise<AdminProduct[]>;
+    createProduct: (actorId: string, input: ProductInput) => Promise<AdminProduct>;
+    updateProduct: (actorId: string, id: string, input: ProductUpdate) => Promise<AdminProduct>;
+    createCategory: (input: CategoryInput) => Promise<Category>;
+    updateCategory: (id: string, input: CategoryUpdate) => Promise<Category>;
+    signImageUpload: () => UploadSignature;
   };
 };
 
@@ -124,6 +147,87 @@ const otpInboxRoute = createRoute({
   },
 });
 
+const idParam = z.object({ id: z.string().min(1).max(64) });
+const body = <T extends z.ZodType>(schema: T) => ({
+  content: { 'application/json': { schema } },
+  required: true as const,
+});
+const ownerErrors = {
+  400: json(errorSchema, 'Invalid input'),
+  401: json(errorSchema, 'Not signed in'),
+  403: json(errorSchema, 'Only the owner may do this'),
+};
+
+const adminProductsRoute = createRoute({
+  method: 'get',
+  path: '/admin/products',
+  tags: ['Admin catalog'],
+  responses: { 200: json(adminProductListSchema, 'All products, hidden ones too'), ...ownerErrors },
+});
+
+const createProductRoute = createRoute({
+  method: 'post',
+  path: '/admin/products',
+  tags: ['Admin catalog'],
+  request: { body: body(productInputSchema) },
+  responses: {
+    201: json(adminProductSchema, 'The new product'),
+    ...ownerErrors,
+    404: json(errorSchema, 'Unknown category'),
+    409: json(errorSchema, 'Slug already used'),
+  },
+});
+
+const updateProductRoute = createRoute({
+  method: 'patch',
+  path: '/admin/products/{id}',
+  tags: ['Admin catalog'],
+  request: { params: idParam, body: body(productUpdateSchema) },
+  responses: {
+    200: json(adminProductSchema, 'The product, as saved'),
+    ...ownerErrors,
+    404: json(errorSchema, 'Unknown product or category'),
+    409: json(errorSchema, 'Slug already used'),
+  },
+});
+
+const createCategoryRoute = createRoute({
+  method: 'post',
+  path: '/admin/categories',
+  tags: ['Admin catalog'],
+  request: { body: body(categoryInputSchema) },
+  responses: {
+    201: json(categorySchema, 'The new category'),
+    ...ownerErrors,
+    409: json(errorSchema, 'Slug already used'),
+  },
+});
+
+const updateCategoryRoute = createRoute({
+  method: 'patch',
+  path: '/admin/categories/{id}',
+  tags: ['Admin catalog'],
+  request: { params: idParam, body: body(categoryUpdateSchema) },
+  responses: {
+    200: json(categorySchema, 'The category, as saved'),
+    ...ownerErrors,
+    404: json(errorSchema, 'Unknown category'),
+    409: json(errorSchema, 'Slug already used'),
+  },
+});
+
+const signUploadRoute = createRoute({
+  method: 'post',
+  path: '/admin/uploads/sign',
+  tags: ['Admin catalog'],
+  responses: {
+    200: json(uploadSignatureSchema, 'Signed parameters for one Cloudinary upload'),
+    401: json(errorSchema, 'Not signed in'),
+    403: json(errorSchema, 'Only the owner may do this'),
+    503: json(errorSchema, 'Image upload is not configured'),
+  },
+});
+
 const notSignedIn = { error: { code: 'UNAUTHENTICATED', message: 'Sign in first' } };
 
 export function createRoutes({
@@ -134,6 +238,7 @@ export function createRoutes({
   updateProfile,
   otpInbox,
   catalog,
+  adminCatalog,
 }: ApiSources) {
   const app = new OpenAPIHono({
     // Invalid input never reaches a handler.
@@ -176,6 +281,40 @@ export function createRoutes({
       const user = await currentUser(context.req.raw.headers);
       context.header('Cache-Control', 'no-store');
       return user ? context.json(user, 200) : context.json(notSignedIn, 401);
+    })
+    .openapi(adminProductsRoute, async (context) => {
+      context.header('Cache-Control', 'no-store');
+      return context.json({ items: await adminCatalog.listProducts() }, 200);
+    })
+    .openapi(createProductRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      return context.json(
+        await adminCatalog.createProduct(user.id, context.req.valid('json')),
+        201,
+      );
+    })
+    .openapi(updateProductRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      const { id } = context.req.valid('param');
+      return context.json(
+        await adminCatalog.updateProduct(user.id, id, context.req.valid('json')),
+        200,
+      );
+    })
+    .openapi(createCategoryRoute, async (context) =>
+      context.json(await adminCatalog.createCategory(context.req.valid('json')), 201),
+    )
+    .openapi(updateCategoryRoute, async (context) =>
+      context.json(
+        await adminCatalog.updateCategory(context.req.valid('param').id, context.req.valid('json')),
+        200,
+      ),
+    )
+    .openapi(signUploadRoute, async (context) => {
+      context.header('Cache-Control', 'no-store');
+      return context.json(adminCatalog.signImageUpload(), 200);
     })
     .openapi(otpInboxRoute, async (context) => {
       context.header('Cache-Control', 'no-store');

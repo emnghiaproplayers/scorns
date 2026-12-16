@@ -22,8 +22,9 @@ model Branch {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  staff    User[]
-  settings StoreSetting[]
+  staff     User[]
+  settings  StoreSetting[]
+  auditLogs AuditLog[]
 
   @@map("branch")
 }
@@ -41,6 +42,30 @@ model StoreSetting {
 
   @@unique([branchId, key])
   @@map("store_setting")
+}
+
+/// Append-only history of important changes (price changes first). Rows are never updated or deleted.
+model AuditLog {
+  id        String   @id @default(cuid())
+  /// Null when the change is not tied to one store (the catalogue is shared by all stores).
+  branchId  String?  @map("branch_id")
+  /// Who made the change. Kept as null if that account is later deleted.
+  actorId   String?  @map("actor_id")
+  /// For example PRODUCT_PRICE_CHANGED.
+  action    String
+  /// Table name of the changed record, for example "product".
+  entity    String
+  entityId  String   @map("entity_id")
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  actor  User?   @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId])
+  @@index([actorId])
+  @@map("audit_log")
 }
 
 // ---------------------------------------------------------------- Users (Better Auth)
@@ -76,9 +101,10 @@ model User {
   createdAt           DateTime  @default(now()) @map("created_at")
   updatedAt           DateTime  @updatedAt @map("updated_at")
 
-  branch   Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  sessions Session[]
-  accounts Account[]
+  branch    Branch?    @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  sessions  Session[]
+  accounts  Account[]
+  auditLogs AuditLog[]
 
   @@index([branchId])
   @@map("user")

@@ -46,6 +46,20 @@ const repository = {
   product: async (slug: string) => rows.find((r) => r.slug === slug) ?? null,
 } as unknown as CatalogRepository;
 
+const notUsedHere = async (): Promise<never> => {
+  throw new Error('not used in this test');
+};
+const adminCatalog = {
+  listProducts: notUsedHere,
+  createProduct: notUsedHere,
+  updateProduct: notUsedHere,
+  createCategory: notUsedHere,
+  updateCategory: notUsedHere,
+  signImageUpload: () => {
+    throw new Error('not used in this test');
+  },
+};
+
 const person = (role: Me['role']): Me => ({
   id: `user-${role}`,
   name: role,
@@ -72,6 +86,7 @@ const app = createApp({
   authHandler: async () => new Response('auth'),
   checkDatabase: async () => 'not_configured',
   catalog: createCatalogService(repository),
+  adminCatalog,
   webOrigins: ['http://localhost:8081'],
 });
 
@@ -223,6 +238,7 @@ describe('/dev/otp-inbox', () => {
       authHandler: async () => new Response('auth'),
       checkDatabase: async () => 'not_configured',
       catalog: createCatalogService(repository),
+      adminCatalog,
       devTools: { otpInbox: () => [message], openToAll },
     });
 

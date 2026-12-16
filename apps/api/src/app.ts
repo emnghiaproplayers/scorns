@@ -10,7 +10,7 @@ import { logger } from './utils/logger';
 
 export type AppDependencies = Pick<
   ApiSources,
-  'checkDatabase' | 'catalog' | 'currentUser' | 'updateProfile'
+  'checkDatabase' | 'catalog' | 'adminCatalog' | 'currentUser' | 'updateProfile'
 > & {
   /** Better Auth: sign-in, sign-out and the OAuth callbacks. */
   authHandler: (request: Request) => Promise<Response>;
@@ -23,6 +23,7 @@ export type AppDependencies = Pick<
 export function createApp({
   checkDatabase,
   catalog,
+  adminCatalog,
   currentUser,
   updateProfile,
   authHandler,
@@ -66,8 +67,18 @@ export function createApp({
   app.on(['GET', 'POST'], '/api/auth/*', (context) => authHandler(context.req.raw));
   // Registered before the routes, so nothing under /admin can be added without the check.
   app.use('/admin/*', requireRole(currentUser, STAFF_ROLES));
+  // Managing the catalogue is the owner's job; the staff guard above only checks for any staff role.
+  const ownerOnly = requireRole(currentUser, ['OWNER']);
+  for (const path of [
+    '/admin/products',
+    '/admin/products/*',
+    '/admin/categories',
+    '/admin/categories/*',
+    '/admin/uploads/*',
+  ]) {
+    app.use(path, ownerOnly);
+  }
   if (!devTools?.openToAll) {
-    const ownerOnly = requireRole(currentUser, ['OWNER']);
     app.use('/dev/*', (context, next) => {
       if (!devTools) throw new AppError('NOT_FOUND', 404, 'Route not found');
       return ownerOnly(context, next);
@@ -79,6 +90,7 @@ export function createApp({
     createRoutes({
       checkDatabase,
       catalog,
+      adminCatalog,
       currentUser,
       updateProfile,
       otpInbox: devTools?.otpInbox,
