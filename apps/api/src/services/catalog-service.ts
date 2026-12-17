@@ -47,6 +47,7 @@ export function createCatalogService(
       const batches = (await bakes.onSaleForProduct(row.id, start, end)).map((batch) => ({
         id: batch.id,
         scheduledOutAt: batch.scheduledOutAt.toISOString(),
+        publicReserveFrom: batch.publicReserveFrom.toISOString(),
         status: batch.status,
         available: availableQty(batch),
       }));

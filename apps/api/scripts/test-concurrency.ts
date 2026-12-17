@@ -1,0 +1,68 @@
+// Proves on a real Postgres that portions cannot be over-held: 20 customers ask at once for the one
+// portion each from a batch that has only 5. Exactly 5 must succeed. Run by hand against the dev
+// database: `pnpm test:concurrency`. It cleans up the rows it creates.
+import { createPrismaClient } from '@scorns/db';
+import { createOrderRepository } from '../src/repositories/order-repository';
+import { createOrderService } from '../src/services/order-service';
+
+const url = process.env.DATABASE_URL;
+if (!url) throw new Error('DATABASE_URL is required');
+const prisma = createPrismaClient(url);
+
+const PORTIONS = 5;
+const CUSTOMERS = 20;
+
+const branch = await prisma.branch.findFirstOrThrow();
+const product = await prisma.product.findFirstOrThrow({ where: { reservable: true } });
+const user = await prisma.user.create({
+  data: { name: 'Concurrency test', email: `concurrency-${Date.now()}@test.invalid` },
+});
+const now = new Date();
+const batch = await prisma.bakeBatch.create({
+  data: {
+    branchId: branch.id,
+    productId: product.id,
+    quantity: PORTIONS,
+    status: 'BAKING',
+    scheduledOutAt: new Date(now.getTime() + 30 * 60_000),
+    publicReserveFrom: new Date(now.getTime() - 30 * 60_000),
+    earlyReserveFrom: new Date(now.getTime() - 40 * 60_000),
+  },
+});
+
+const service = createOrderService(createOrderRepository(prisma));
+const actor = { id: user.id } as Parameters<typeof service.create>[0];
+
+try {
+  const results = await Promise.allSettled(
+    Array.from({ length: CUSTOMERS }, () =>
+      service.create(actor, { items: [{ bakeBatchId: batch.id, quantity: 1 }] }),
+    ),
+  );
+  const won = results.filter((result) => result.status === 'fulfilled').length;
+  const soldOut = results.filter(
+    (result) =>
+      result.status === 'rejected' && (result.reason as { code?: string }).code === 'SOLD_OUT',
+  ).length;
+  const other = results
+    .filter((r) => r.status === 'rejected' && (r.reason as { code?: string }).code !== 'SOLD_OUT')
+    .map((r) => String((r as PromiseRejectedResult).reason?.message ?? r).slice(0, 120));
+  if (other.length > 0) console.log('other failures:', [...new Set(other)]);
+  const after = await prisma.bakeBatch.findUniqueOrThrow({ where: { id: batch.id } });
+  console.log({
+    customers: CUSTOMERS,
+    portions: PORTIONS,
+    won,
+    soldOut,
+    reservedQty: after.reservedQty,
+  });
+  if (won !== PORTIONS || soldOut !== CUSTOMERS - PORTIONS || after.reservedQty !== PORTIONS) {
+    throw new Error('OVERSOLD: the stock rule failed');
+  }
+  console.log('OK: exactly', PORTIONS, 'of', CUSTOMERS, 'got a portion, nothing was oversold');
+} finally {
+  await prisma.order.deleteMany({ where: { userId: user.id } });
+  await prisma.bakeBatch.delete({ where: { id: batch.id } });
+  await prisma.user.delete({ where: { id: user.id } });
+  await prisma.$disconnect();
+}

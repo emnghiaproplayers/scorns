@@ -5,6 +5,7 @@ import {
   defaultReserveWindows,
   isBatchEditable,
   isBatchOnSale,
+  isReserveOpen,
 } from './bake-batch';
 
 describe('availableQty', () => {
@@ -52,5 +53,20 @@ describe('status helpers', () => {
     expect(isBatchOnSale('OUT')).toBe(true);
     expect(isBatchOnSale('SOLD_OUT')).toBe(false);
     expect(isBatchOnSale('CANCELLED')).toBe(false);
+  });
+});
+
+describe('isReserveOpen', () => {
+  const batch = {
+    publicReserveFrom: new Date('2026-12-16T07:30:00Z'),
+    earlyReserveFrom: new Date('2026-12-16T07:20:00Z'),
+  };
+  it('opens for everyone at the public time', () => {
+    expect(isReserveOpen(batch, new Date('2026-12-16T07:29:59Z'))).toBe(false);
+    expect(isReserveOpen(batch, new Date('2026-12-16T07:30:00Z'))).toBe(true);
+  });
+  it('opens ten minutes sooner for members with early access', () => {
+    expect(isReserveOpen(batch, new Date('2026-12-16T07:25:00Z'), true)).toBe(true);
+    expect(isReserveOpen(batch, new Date('2026-12-16T07:25:00Z'), false)).toBe(false);
   });
 });

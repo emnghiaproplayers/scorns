@@ -54,3 +54,13 @@ export function defaultReserveWindows(scheduledOutAt: Date): {
 export function isBatchOnSale(status: BatchStatus): boolean {
   return status === 'PLANNED' || status === 'BAKING' || status === 'OUT';
 }
+
+/** Whether a customer may hold portions yet. Members with early access open ten minutes sooner. */
+export function isReserveOpen(
+  batch: { publicReserveFrom: Date; earlyReserveFrom: Date },
+  at: Date,
+  hasEarlyAccess = false,
+): boolean {
+  const opensAt = hasEarlyAccess ? batch.earlyReserveFrom : batch.publicReserveFrom;
+  return at.getTime() >= opensAt.getTime();
+}

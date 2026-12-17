@@ -4,9 +4,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { HoldButton } from '@/components/shop/hold-button';
 import { ProductPhoto } from '@/components/shop/product-photo';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { fetchProduct } from '@/services/catalog';
 import { photoUrl } from '@/utils/image';
 import { getCurrentLocale } from '@/utils/request-locale';
@@ -113,7 +113,16 @@ export default async function ProductPage({ params }: Props) {
                         : t('product.batchSoldOut', { time })}{' '}
                       <span className="text-muted-foreground text-sm">
                         ({t(`product.batchStatus.${batch.status}`)})
-                      </span>
+                      </span>{' '}
+                      <HoldButton
+                        bakeBatchId={batch.id}
+                        productSlug={product.slug}
+                        productName={product.name}
+                        unitPriceVnd={product.priceVnd}
+                        scheduledOutAt={batch.scheduledOutAt}
+                        available={batch.available}
+                        opensAt={batch.publicReserveFrom}
+                      />
                     </li>
                   );
                 })}
@@ -166,10 +175,6 @@ export default async function ProductPage({ params }: Props) {
               ))}
             </section>
           )}
-
-          <Button disabled title={t('product.reserveSoon')} className="self-start">
-            {t('product.reserve')}
-          </Button>
         </div>
       </div>
     </main>

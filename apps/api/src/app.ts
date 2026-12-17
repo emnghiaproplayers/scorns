@@ -10,7 +10,13 @@ import { logger } from './utils/logger';
 
 export type AppDependencies = Pick<
   ApiSources,
-  'checkDatabase' | 'catalog' | 'adminCatalog' | 'adminBakes' | 'currentUser' | 'updateProfile'
+  | 'checkDatabase'
+  | 'catalog'
+  | 'adminCatalog'
+  | 'adminBakes'
+  | 'orders'
+  | 'currentUser'
+  | 'updateProfile'
 > & {
   /** Better Auth: sign-in, sign-out and the OAuth callbacks. */
   authHandler: (request: Request) => Promise<Response>;
@@ -25,6 +31,7 @@ export function createApp({
   catalog,
   adminCatalog,
   adminBakes,
+  orders,
   currentUser,
   updateProfile,
   authHandler,
@@ -96,6 +103,7 @@ export function createApp({
       catalog,
       adminCatalog,
       adminBakes,
+      orders,
       currentUser,
       updateProfile,
       otpInbox: devTools?.otpInbox,

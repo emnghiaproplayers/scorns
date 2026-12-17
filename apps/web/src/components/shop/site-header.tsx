@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { AccountLink } from '@/components/layout/account-link';
+import { CartLink } from '@/components/shop/cart-link';
 
 /** The navigation every customer page carries. The language and theme switches float on top of it. */
 export async function SiteHeader() {
@@ -30,7 +31,8 @@ export async function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <div className="ml-auto text-sm">
+        <div className="ml-auto flex items-center gap-4 text-sm">
+          <CartLink />
           <AccountLink />
         </div>
       </div>

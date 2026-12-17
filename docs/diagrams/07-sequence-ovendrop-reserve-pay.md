@@ -11,19 +11,19 @@ sequenceDiagram
   participant S as SePay (Test)
   actor ST as Counter staff
 
-  K->>API: POST /orders { batchId, qty: 2, fulfillment: PICKUP }
-  API->>API: auth / guest OTP token, Zod validate, check reserve window (public vs early)
+  K->>API: POST /orders { items: [{ bakeBatchId, quantity: 2 }] } (signed in; max 3 per batch)
+  API->>API: Zod validate, merge repeated batches, limit per batch
   API->>DB: BEGIN
-  API->>DB: UPDATE bake_batch SET reserved_qty = reserved_qty + 2<br/>WHERE id = ? AND quantity - reserved_qty - sold_qty >= 2
-  alt 0 rows updated
-    API->>DB: ROLLBACK
-    API-->>K: 409 SOLD_OUT
+  API->>DB: per batch: UPDATE bake_batch SET reserved_qty = reserved_qty + 2<br/>WHERE id = ? AND status IN (PLANNED, BAKING, OUT) AND reserve window open<br/>AND quantity - reserved_qty - sold_qty >= 2
+  alt 0 rows updated (any batch)
+    API->>DB: ROLLBACK (nothing is held)
+    API-->>K: 409 SOLD_OUT, RESERVE_NOT_OPEN or BATCH_CLOSED
   else 1 row updated
     API->>DB: INSERT order (PENDING_PAYMENT, holdExpiresAt = now + 10m) + items
     API->>DB: COMMIT
     API->>RT: emit oven:batch-updated (available −2)
     RT-->>K: board refreshes for everyone
-    API-->>K: 201 { orderCode, vietQrUrl, transferNote: "SCN7K3Q", expiresAt }
+    API-->>K: 201 order { code: "7K3Q2M", total, holdExpiresAt } (step 2.4); VietQR link comes with step 2.5
   end
 
   K->>K: Open bank app, scan VietQR, transfer

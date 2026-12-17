@@ -1,0 +1,97 @@
+import { type Clock, now } from '@scorns/domain/clock';
+import {
+  HOLD_MINUTES,
+  MAX_ORDER_LINES,
+  MAX_PER_BATCH,
+  newOrderCode,
+  orderTotals,
+} from '@scorns/domain/order';
+import type { ApiSources } from '@scorns/shared/api';
+import { localizedTextSchema } from '@scorns/shared/catalog';
+import { orderSchema } from '@scorns/shared/orders';
+import type { OrderRepository } from '../repositories/order-repository';
+import { AppError } from '../utils/errors';
+
+type Row = NonNullable<Awaited<ReturnType<OrderRepository['forUser']>>>;
+
+function toOrder({ items, ...row }: Row) {
+  return orderSchema.parse({
+    id: row.id,
+    code: row.code,
+    status: row.status,
+    items: items.map((item) => ({
+      bakeBatchId: item.bakeBatchId,
+      productSlug: item.product.slug,
+      productName: localizedTextSchema.parse(item.productName),
+      quantity: item.quantity,
+      unitPriceVnd: item.unitPriceVnd,
+      scheduledOutAt: item.batch.scheduledOutAt.toISOString(),
+    })),
+    subtotalVnd: row.subtotalVnd,
+    shippingVnd: row.shippingVnd,
+    discountVnd: row.discountVnd,
+    totalVnd: row.totalVnd,
+    holdExpiresAt: row.holdExpiresAt?.toISOString() ?? null,
+    createdAt: row.createdAt.toISOString(),
+  });
+}
+
+const isCodeClash = (error: unknown) =>
+  typeof error === 'object' && error !== null && (error as { code?: string }).code === 'P2002';
+
+export function createOrderService(
+  repository: OrderRepository,
+  clock: Clock = now,
+  randomCode: () => string = newOrderCode,
+): ApiSources['orders'] {
+  return {
+    async create(actor, input) {
+      // One line per batch: asking for the same batch twice adds up.
+      const merged = new Map<string, number>();
+      for (const item of input.items) {
+        merged.set(item.bakeBatchId, (merged.get(item.bakeBatchId) ?? 0) + item.quantity);
+      }
+      if (merged.size > MAX_ORDER_LINES || [...merged.values()].some((n) => n > MAX_PER_BATCH)) {
+        throw new AppError(
+          'LIMIT_EXCEEDED',
+          400,
+          `At most ${MAX_PER_BATCH} portions of a batch in one order`,
+        );
+      }
+      const lines = [...merged].map(([bakeBatchId, quantity]) => ({ bakeBatchId, quantity }));
+      const at = clock();
+      const holdExpiresAt = new Date(at.getTime() + HOLD_MINUTES * 60 * 1000);
+
+      // A clash on the random code is rare; try another one a few times.
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          const order = await repository.create({
+            code: randomCode(),
+            userId: actor.id,
+            lines,
+            earlyAccess: false, // Gold members and early passes arrive with the loyalty steps.
+            now: at,
+            holdExpiresAt,
+            totals: (priced) => orderTotals(priced),
+          });
+          return toOrder(order);
+        } catch (error) {
+          if ((error as { code?: string }).code === 'P2028') {
+            throw new AppError('BUSY', 503, 'Too many people at once, please try again');
+          }
+          if (!isCodeClash(error)) throw error;
+        }
+      }
+      throw new AppError('INTERNAL', 500, 'Could not create an order code');
+    },
+
+    async get(actor, id) {
+      const row = await repository.forUser(actor.id, id);
+      return row ? toOrder(row) : null;
+    },
+
+    async list(actor) {
+      return (await repository.listForUser(actor.id)).map(toOrder);
+    },
+  };
+}

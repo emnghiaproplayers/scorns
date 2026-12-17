@@ -182,7 +182,9 @@
       "contact": "Contact",
       "account": "Account",
       "signIn": "Sign in",
-      "skip": "Skip to content"
+      "skip": "Skip to content",
+      "cart": "Cart",
+      "cartCount": "Cart ({count})"
     },
     "allergen": {
       "GLUTEN": "Gluten",
@@ -215,8 +217,6 @@
       "temperature": "{value}°C",
       "minutes": "{value} min",
       "photoMissing": "No photo yet",
-      "reserve": "Reserve",
-      "reserveSoon": "Reserving opens in a later step",
       "notFound": "We could not find this item",
       "device": {
         "AIR_FRYER": "Air fryer",
@@ -233,7 +233,12 @@
       "noBatches": "No batch is scheduled today.",
       "walkIn": "Sold at the counter, no need to hold one.",
       "holdable": "A favourite: hold yours by batch so you do not miss out.",
-      "shelfLife": "Best within {hours} hours."
+      "shelfLife": "Best within {hours} hours.",
+      "hold": "Hold a portion",
+      "holdAdded": "Added to your cart.",
+      "viewCart": "View cart",
+      "holdOpensAt": "Holding opens at {time}",
+      "holdMax": "At most {max} portions of this batch."
     },
     "home": {
       "eyebrow": "Artisan bakery · Da Nang",
@@ -325,5 +330,51 @@
     "bakeMinutes": "About {minutes} minutes in the oven",
     "notReservable": "This product cannot be held yet. Turn on \"Customers can hold it\" on the product page.",
     "noReservable": "No product can be held yet. Turn the option on from the product page."
+  },
+  "cart": {
+    "title": "Cart",
+    "empty": "Your cart is empty. Pick a batch on a product page to hold portions.",
+    "browse": "See the menu",
+    "batchAt": "Batch {time}",
+    "less": "One portion less",
+    "more": "One portion more",
+    "remove": "Remove",
+    "total": "Subtotal",
+    "note": "You have 10 minutes to pay once the portions are held. Held orders are paid online only. At most {max} portions per batch.",
+    "hold": "Hold portions",
+    "holding": "Holding…",
+    "error": {
+      "soldOut": "A batch no longer has enough portions. Lower the amount or pick another batch.",
+      "notOpen": "Holding has not opened for one of the batches.",
+      "closed": "A batch is closed or gone.",
+      "limit": "At most {max} portions per batch.",
+      "busy": "Many people are holding at once, please try again in a few seconds.",
+      "failed": "Could not hold the portions, please try again."
+    }
+  },
+  "order": {
+    "label": "Order",
+    "title": "Order {code}",
+    "loading": "Loading…",
+    "notFound": "This order was not found.",
+    "batchAt": "batch {time}",
+    "total": "Total",
+    "holdLeft": "{time} left to pay",
+    "holdOver": "The hold has ended.",
+    "payNote": "Online payment comes in the next step.",
+    "status": {
+      "PENDING_PAYMENT": "Awaiting payment",
+      "PAID": "Paid",
+      "PREPARING": "Preparing",
+      "READY": "Ready",
+      "PICKED_UP": "Picked up",
+      "OUT_FOR_DELIVERY": "Out for delivery",
+      "DELIVERED": "Delivered",
+      "EXPIRED": "Expired",
+      "CANCELLED": "Cancelled",
+      "NO_SHOW": "No show",
+      "NEEDS_REFUND": "Needs refund",
+      "REFUNDED": "Refunded"
+    }
   }
 }

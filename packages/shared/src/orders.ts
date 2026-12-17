@@ -1,0 +1,61 @@
+import { z } from 'zod';
+import { localizedTextSchema } from './catalog';
+
+// Hand-written to match ORDER_STATUSES in @scorns/domain: shared holds only contracts, not rules.
+export const ORDER_STATUS_VALUES = [
+  'PENDING_PAYMENT',
+  'PAID',
+  'PREPARING',
+  'READY',
+  'PICKED_UP',
+  'OUT_FOR_DELIVERY',
+  'DELIVERED',
+  'EXPIRED',
+  'CANCELLED',
+  'NO_SHOW',
+  'NEEDS_REFUND',
+  'REFUNDED',
+] as const;
+export const orderStatusSchema = z.enum(ORDER_STATUS_VALUES);
+
+/** What the customer asks for: portions of specific batches. Prices come from the server. */
+export const orderInputSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        bakeBatchId: z.string().min(1).max(64),
+        quantity: z.number().int().min(1).max(50),
+      }),
+    )
+    .min(1)
+    .max(20),
+});
+
+export const orderItemSchema = z.object({
+  bakeBatchId: z.string(),
+  productSlug: z.string(),
+  productName: localizedTextSchema,
+  quantity: z.number().int(),
+  unitPriceVnd: z.number().int(),
+  /** When the batch is due out of the oven (ISO 8601). */
+  scheduledOutAt: z.string(),
+});
+
+export const orderSchema = z.object({
+  id: z.string(),
+  code: z.string(),
+  status: orderStatusSchema,
+  items: z.array(orderItemSchema),
+  subtotalVnd: z.number().int(),
+  shippingVnd: z.number().int(),
+  discountVnd: z.number().int(),
+  totalVnd: z.number().int(),
+  /** Until when the portions are held for payment (ISO 8601). */
+  holdExpiresAt: z.string().nullable(),
+  createdAt: z.string(),
+});
+
+export const orderListSchema = z.object({ items: z.array(orderSchema) });
+
+export type OrderInput = z.infer<typeof orderInputSchema>;
+export type Order = z.infer<typeof orderSchema>;

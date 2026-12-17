@@ -1,0 +1,273 @@
+import type { Me } from '@scorns/shared/auth';
+import { orderListSchema, orderSchema } from '@scorns/shared/orders';
+import { describe, expect, it } from 'vitest';
+import { createApp } from './app';
+import type { NewOrder, OrderRepository } from './repositories/order-repository';
+import { createOrderService } from './services/order-service';
+import { AppError } from './utils/errors';
+
+const NOW = new Date('2026-12-16T07:40:00Z');
+const text = { vi: 'Croissant matcha', en: 'Matcha croissant' };
+
+type Batch = {
+  id: string;
+  quantity: number;
+  reservedQty: number;
+  soldQty: number;
+  status: 'PLANNED' | 'BAKING' | 'OUT' | 'SOLD_OUT' | 'CANCELLED';
+  publicReserveFrom: Date;
+  earlyReserveFrom: Date;
+};
+
+type StoredOrder = {
+  id: string;
+  code: string;
+  userId: string;
+  status: 'PENDING_PAYMENT';
+  items: unknown[];
+  subtotalVnd: number;
+  shippingVnd: number;
+  discountVnd: number;
+  totalVnd: number;
+  holdExpiresAt: Date;
+  createdAt: Date;
+};
+
+/**
+ * An in-memory stand-in that follows the same rule as the real conditional UPDATE: check and take the
+ * portions in one step with nothing awaited in between. It proves the service logic; the real
+ * database is exercised by `pnpm test:concurrency`.
+ */
+function fakeRepository(batches: Batch[]) {
+  const orders: StoredOrder[] = [];
+  const byId = new Map(batches.map((batch) => [batch.id, batch]));
+  const repository = {
+    create: async (input: NewOrder) => {
+      const taken: { batch: Batch; quantity: number }[] = [];
+      try {
+        const priced: { unitPriceVnd: number; quantity: number; bakeBatchId: string }[] = [];
+        for (const line of input.lines) {
+          const batch = byId.get(line.bakeBatchId);
+          if (!batch) throw new AppError('NOT_FOUND', 404, 'Batch not found');
+          if (batch.status === 'CANCELLED') throw new AppError('BATCH_CLOSED', 409, 'closed');
+          const opensAt = input.earlyAccess ? batch.earlyReserveFrom : batch.publicReserveFrom;
+          const free = batch.quantity - batch.reservedQty - batch.soldQty;
+          if (batch.status === 'SOLD_OUT' || opensAt > input.now || free < line.quantity) {
+            throw new AppError(
+              opensAt > input.now && batch.status !== 'SOLD_OUT' ? 'RESERVE_NOT_OPEN' : 'SOLD_OUT',
+              409,
+              'no',
+            );
+          }
+          batch.reservedQty += line.quantity;
+          taken.push({ batch, quantity: line.quantity });
+          priced.push({ unitPriceVnd: 58_000, quantity: line.quantity, bakeBatchId: batch.id });
+        }
+        const order: StoredOrder = {
+          id: `o${orders.length + 1}`,
+          code: input.code,
+          userId: input.userId,
+          status: 'PENDING_PAYMENT',
+          items: priced.map((item) => ({
+            bakeBatchId: item.bakeBatchId,
+            quantity: item.quantity,
+            unitPriceVnd: item.unitPriceVnd,
+            productName: text,
+            product: { slug: 'matcha-croissant' },
+            batch: { scheduledOutAt: new Date('2026-12-16T08:30:00Z') },
+          })),
+          ...input.totals(priced),
+          holdExpiresAt: input.holdExpiresAt,
+          createdAt: input.now,
+        };
+        orders.push(order);
+        return order;
+      } catch (error) {
+        // The real transaction rolls back; so does the fake.
+        for (const { batch, quantity } of taken) batch.reservedQty -= quantity;
+        throw error;
+      }
+    },
+    forUser: async (userId: string, id: string) =>
+      orders.find((order) => order.id === id && order.userId === userId) ?? null,
+    listForUser: async (userId: string) => orders.filter((order) => order.userId === userId),
+  } as unknown as OrderRepository;
+  return repository;
+}
+
+const open = (id: string, quantity = 5): Batch => ({
+  id,
+  quantity,
+  reservedQty: 0,
+  soldQty: 0,
+  status: 'BAKING',
+  publicReserveFrom: new Date('2026-12-16T07:30:00Z'),
+  earlyReserveFrom: new Date('2026-12-16T07:20:00Z'),
+});
+
+const person = (id: string): Me => ({
+  id,
+  name: id,
+  email: `${id}@scorns.local`,
+  image: null,
+  phoneNumber: null,
+  role: 'CUSTOMER',
+  locale: 'vi',
+  branchId: null,
+  createdAt: '2026-12-01T00:00:00.000Z',
+});
+
+const unavailable = async (): Promise<never> => {
+  throw new Error('not used in this test');
+};
+
+let codeCounter = 0;
+function setup(batches: Batch[]) {
+  const service = createOrderService(
+    fakeRepository(batches),
+    () => NOW,
+    () => `CODE${++codeCounter}`,
+  );
+  const app = createApp({
+    currentUser: async (headers) => {
+      const id = headers.get('x-test-user');
+      return id ? person(id) : null;
+    },
+    updateProfile: async () => {},
+    authHandler: async () => new Response('auth'),
+    checkDatabase: async () => 'not_configured',
+    catalog: {
+      listCategories: async () => [],
+      listProducts: async () => ({ items: [], nextCursor: null }),
+      findProduct: async () => null,
+    },
+    adminCatalog: {
+      listProducts: unavailable,
+      createProduct: unavailable,
+      updateProduct: unavailable,
+      createCategory: unavailable,
+      updateCategory: unavailable,
+      signImageUpload: () => {
+        throw new Error('not used in this test');
+      },
+    },
+    adminBakes: { list: unavailable, create: unavailable, update: unavailable, act: unavailable },
+    orders: service,
+  });
+  const send = (path: string, user: string | null, method = 'GET', payload?: unknown) =>
+    app.request(path, {
+      method,
+      headers: {
+        'content-type': 'application/json',
+        ...(user ? { 'x-test-user': user } : {}),
+      },
+      body: payload === undefined ? undefined : JSON.stringify(payload),
+    });
+  return { send, batches };
+}
+
+const want = (bakeBatchId: string, quantity: number) => ({ items: [{ bakeBatchId, quantity }] });
+
+describe('POST /orders', () => {
+  it('needs a signed-in customer', async () => {
+    const { send } = setup([open('b1')]);
+    expect((await send('/orders', null, 'POST', want('b1', 1))).status).toBe(401);
+  });
+
+  it('holds the portions and prices them from the server', async () => {
+    const { send, batches } = setup([open('b1')]);
+    const response = await send('/orders', 'ann', 'POST', want('b1', 2));
+    expect(response.status).toBe(201);
+    const order = orderSchema.parse(await response.json());
+    expect(order).toMatchObject({
+      status: 'PENDING_PAYMENT',
+      subtotalVnd: 116_000,
+      totalVnd: 116_000,
+    });
+    expect(order.items[0]).toMatchObject({ quantity: 2, unitPriceVnd: 58_000 });
+    // Ten minutes to pay.
+    expect(order.holdExpiresAt).toBe('2026-12-16T07:50:00.000Z');
+    expect(batches[0]?.reservedQty).toBe(2);
+  });
+
+  it('adds up the same batch asked for twice and enforces the per-batch limit', async () => {
+    const { send, batches } = setup([open('b1', 10)]);
+    const twice = {
+      items: [
+        { bakeBatchId: 'b1', quantity: 2 },
+        { bakeBatchId: 'b1', quantity: 2 },
+      ],
+    };
+    const response = await send('/orders', 'ann', 'POST', twice);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: { code: 'LIMIT_EXCEEDED' } });
+    expect(batches[0]?.reservedQty).toBe(0);
+  });
+
+  it('rejects bad input', async () => {
+    const { send } = setup([open('b1')]);
+    expect((await send('/orders', 'ann', 'POST', { items: [] })).status).toBe(400);
+    expect((await send('/orders', 'ann', 'POST', want('b1', 0))).status).toBe(400);
+  });
+
+  it('says 404 for a batch that does not exist', async () => {
+    const { send } = setup([open('b1')]);
+    expect((await send('/orders', 'ann', 'POST', want('nope', 1))).status).toBe(404);
+  });
+
+  it('refuses before holding opens and after the batch is closed', async () => {
+    const early = { ...open('b1'), publicReserveFrom: new Date('2026-12-16T08:00:00Z') };
+    const cancelled: Batch = { ...open('b2'), status: 'CANCELLED' };
+    const { send } = setup([early, cancelled]);
+    const notYet = await send('/orders', 'ann', 'POST', want('b1', 1));
+    expect(notYet.status).toBe(409);
+    expect(await notYet.json()).toMatchObject({ error: { code: 'RESERVE_NOT_OPEN' } });
+    const closed = await send('/orders', 'ann', 'POST', want('b2', 1));
+    expect(await closed.json()).toMatchObject({ error: { code: 'BATCH_CLOSED' } });
+  });
+
+  it('holds nothing at all when one of the batches is sold out', async () => {
+    const { send, batches } = setup([open('b1'), open('b2', 1)]);
+    // Only 1 portion left in b2, and 3 are wanted: the whole order fails and b1 is untouched.
+    const response = await send('/orders', 'ann', 'POST', {
+      items: [
+        { bakeBatchId: 'b1', quantity: 2 },
+        { bakeBatchId: 'b2', quantity: 3 },
+      ],
+    });
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: { code: 'SOLD_OUT' } });
+    expect(batches.map((batch) => batch.reservedQty)).toEqual([0, 0]);
+  });
+
+  it('gives exactly the free portions to 20 customers asking at once', async () => {
+    const { send, batches } = setup([open('b1', 5)]);
+    const results = await Promise.all(
+      Array.from({ length: 20 }, (_, index) =>
+        send('/orders', `user${index}`, 'POST', want('b1', 1)),
+      ),
+    );
+    const statuses = results.map((response) => response.status);
+    expect(statuses.filter((status) => status === 201)).toHaveLength(5);
+    expect(statuses.filter((status) => status === 409)).toHaveLength(15);
+    expect(batches[0]?.reservedQty).toBe(5);
+  });
+});
+
+describe('reading orders', () => {
+  it('shows a customer only their own orders', async () => {
+    const { send } = setup([open('b1', 10)]);
+    const mine = orderSchema.parse(
+      await (await send('/orders', 'ann', 'POST', want('b1', 1))).json(),
+    );
+    await send('/orders', 'bob', 'POST', want('b1', 1));
+
+    expect((await send(`/orders/${mine.id}`, 'ann')).status).toBe(200);
+    // Somebody else's order looks like it does not exist.
+    expect((await send(`/orders/${mine.id}`, 'bob')).status).toBe(404);
+    expect((await send(`/orders/${mine.id}`, null)).status).toBe(401);
+
+    const list = orderListSchema.parse(await (await send('/orders', 'ann')).json());
+    expect(list.items.map((order) => order.id)).toEqual([mine.id]);
+  });
+});

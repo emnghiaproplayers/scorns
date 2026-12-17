@@ -103,6 +103,7 @@ const app = createApp({
   catalog: createCatalogService(repository, noBatches),
   adminCatalog,
   adminBakes,
+  orders: { create: notUsedHere, get: notUsedHere, list: notUsedHere },
   webOrigins: ['http://localhost:8081'],
 });
 
@@ -271,6 +272,7 @@ describe('/dev/otp-inbox', () => {
       catalog: createCatalogService(repository, noBatches),
       adminCatalog,
       adminBakes,
+      orders: { create: notUsedHere, get: notUsedHere, list: notUsedHere },
       devTools: { otpInbox: () => [message], openToAll },
     });
 
