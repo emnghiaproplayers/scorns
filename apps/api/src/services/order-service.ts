@@ -14,7 +14,15 @@ import { AppError } from '../utils/errors';
 
 type Row = NonNullable<Awaited<ReturnType<OrderRepository['forUser']>>>;
 
-function toOrder({ items, ...row }: Row) {
+/** What depends on the deployment: how to pay, and who may listen to an order. */
+export type OrderExtras = {
+  payment: (order: { code: string; totalVnd: number }) => unknown;
+  watchToken: (orderId: string) => string | null;
+};
+
+const noExtras: OrderExtras = { payment: () => null, watchToken: () => null };
+
+function toOrder({ items, ...row }: Row, extras: OrderExtras) {
   return orderSchema.parse({
     id: row.id,
     code: row.code,
@@ -33,6 +41,8 @@ function toOrder({ items, ...row }: Row) {
     totalVnd: row.totalVnd,
     holdExpiresAt: row.holdExpiresAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
+    payment: row.status === 'PENDING_PAYMENT' ? extras.payment(row) : null,
+    watchToken: extras.watchToken(row.id),
   });
 }
 
@@ -43,6 +53,7 @@ export function createOrderService(
   repository: OrderRepository,
   clock: Clock = now,
   randomCode: () => string = newOrderCode,
+  extras: OrderExtras = noExtras,
 ): ApiSources['orders'] {
   return {
     async create(actor, input) {
@@ -74,7 +85,7 @@ export function createOrderService(
             holdExpiresAt,
             totals: (priced) => orderTotals(priced),
           });
-          return toOrder(order);
+          return toOrder(order, extras);
         } catch (error) {
           if ((error as { code?: string }).code === 'P2028') {
             throw new AppError('BUSY', 503, 'Too many people at once, please try again');
@@ -87,11 +98,11 @@ export function createOrderService(
 
     async get(actor, id) {
       const row = await repository.forUser(actor.id, id);
-      return row ? toOrder(row) : null;
+      return row ? toOrder(row, extras) : null;
     },
 
     async list(actor) {
-      return (await repository.listForUser(actor.id)).map(toOrder);
+      return (await repository.listForUser(actor.id)).map((row) => toOrder(row, extras));
     },
   };
 }

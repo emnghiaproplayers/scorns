@@ -1,24 +1,28 @@
 # 08 · Payment webhook: idempotency & edge cases
 
+The answer is always `200 {"success": true}` for a genuine delivery, even when nothing changes, so
+SePay stops retrying. Staff tickets and points come with later steps.
+
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#F6EEDC','primaryTextColor':'#3B2A1E','primaryBorderColor':'#8C5A35','lineColor':'#6B4226','secondaryColor':'#EBCB8B','tertiaryColor':'#FBF7EE'}}}%%
 flowchart TD
-  A["SePay POST /webhooks/sepay"] --> B{"Signature / API key valid?"}
-  B -- no --> B1["401 · log warning"]
-  B -- yes --> C["INSERT webhook_event<br/>UNIQUE(provider, external_id)"]
-  C -- "unique violation" --> C1["200 OK · already processed"]
-  C -- inserted --> D{"Money in AND content matches SCN&lt;code&gt;?"}
-  D -- no --> D1["200 OK · mark UNMATCHED<br/>ticket for staff review"]
-  D -- yes --> E{"Order status?"}
-  E -- PENDING_PAYMENT --> F{"amount ≥ totalVnd?"}
-  F -- no --> F1["Keep pending · record partial payment<br/>ticket: underpaid"]
-  F -- yes --> G["TX: insert Payment · order → PAID<br/>set pickupDeadline · EARN points"]
-  E -- EXPIRED --> H{"Batch still has stock?<br/>(atomic re-reserve)"}
-  H -- yes --> G
-  H -- no --> H1["order → NEEDS_REFUND · ticket HIGH"]
-  E -- "PAID / later" --> I["Duplicate transfer → record Payment<br/>ticket: refund extra"]
-  G --> J["After commit: emit order:status-changed,<br/>oven:batch-updated, loyalty:points-changed"]
-  J --> K["200 OK"]
+  A["SePay POST /webhooks/sepay"] --> B{"HMAC-SHA256 valid and<br/>timestamp within 5 minutes?"}
+  B -- no --> B1["401"]
+  B -- yes --> C["TX: INSERT webhook_event<br/>UNIQUE(provider, external_id)"]
+  C -- "unique violation" --> C1["200 success · nothing changes"]
+  C -- inserted --> D{"Money in AND memo contains SCN&lt;code&gt;<br/>of a known order?"}
+  D -- no --> D1["200 success · event kept for review"]
+  D -- yes --> P["INSERT payment"]
+  P --> E{"Order status?"}
+  E -- PENDING_PAYMENT --> F{"amount >= totalVnd?"}
+  F -- no --> F1["Stays pending · money on record"]
+  F -- yes --> G["order → PAID · history<br/>pickupDeadline = out time + 30 min"]
+  E -- EXPIRED --> H{"Portions still free?<br/>(conditional UPDATE)"}
+  H -- yes --> F
+  H -- no --> H1["order → NEEDS_REFUND"]
+  E -- "PAID or later" --> I["Status unchanged · extra money on record"]
+  G --> J["After commit: socket event payment:received<br/>to the order's room"]
+  J --> K["200 success"]
 ```
 
 ## Adapter contract
@@ -28,26 +32,17 @@ classDiagram
   class PaymentProvider {
     <<interface>>
     +name: string
-    +createPaymentIntent(order) PaymentIntent
-    +verifyWebhook(headers, rawBody) boolean
-    +parseWebhook(body) NormalizedTransaction
+    +intent(order) PaymentIntent
+    +verify(headers, rawBody, now) boolean
+    +parse(rawBody) IncomingPayment
   }
   class SepayProvider
-  class PayosProvider {
-    <<future>>
-  }
-  class FakeProvider {
-    <<tests only>>
-  }
   PaymentProvider <|.. SepayProvider
-  PaymentProvider <|.. PayosProvider
-  PaymentProvider <|.. FakeProvider
-  class NormalizedTransaction {
+  class IncomingPayment {
     +externalId: string
+    +incoming: boolean
     +amountVnd: int
     +content: string
-    +direction: IN|OUT
-    +occurredAt: Date
   }
-  PaymentProvider ..> NormalizedTransaction
+  PaymentProvider ..> IncomingPayment
 ```

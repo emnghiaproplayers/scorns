@@ -9,6 +9,7 @@
     "start": "node dist/server.js",
     "typecheck": "tsc",
     "test": "vitest run",
+    "webhook:simulate": "tsx --env-file-if-exists=../../.env scripts/webhook-simulate.ts",
     "test:concurrency": "tsx --env-file-if-exists=../../.env scripts/test-concurrency.ts",
     "seed:staff": "tsx --env-file-if-exists=../../.env scripts/seed-staff.ts"
   },

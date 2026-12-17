@@ -49,3 +49,10 @@ services:
         sync: false
       - key: CLOUDINARY_API_SECRET
         sync: false
+      # Bank-transfer payments (SePay Test mode). The webhook URL is <this service>/webhooks/sepay.
+      - key: SEPAY_WEBHOOK_SECRET
+        sync: false
+      - key: SEPAY_BANK_ACCOUNT
+        sync: false
+      - key: SEPAY_BANK_CODE
+        sync: false

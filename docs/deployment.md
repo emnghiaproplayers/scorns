@@ -54,6 +54,17 @@ check on the commit, so the two would wait for each other. That is why the workf
 
 Secrets live only in the host dashboards and the local `.env` (ignored by git).
 
+## Payment setup (SePay Test mode)
+
+1. Register at my.sepay.vn and switch on **Test mode**.
+2. Test mode → Bank accounts → add one manually (for example MBBank).
+3. Test mode → Webhooks → add: URL `https://scorns-api-zqc3.onrender.com/webhooks/sepay`, incoming
+   transfers, JSON, authentication **HMAC-SHA256**. Copy the secret when it is shown: it is shown once.
+4. Set `SEPAY_WEBHOOK_SECRET`, `SEPAY_BANK_ACCOUNT` and `SEPAY_BANK_CODE` on Render (and in `.env`
+   for local work). Without all three the order page shows no QR and the webhook answers 503.
+5. Try it: Test mode → Simulate transaction, amount = the order total, memo = `SCN<order code>`.
+   Locally, `pnpm webhook:simulate <order code> <amount>` does the same without SePay.
+
 ## Sign-in setup
 **Google** (once): in [Google Cloud Console](https://console.cloud.google.com/), create a project, set up the
 OAuth consent screen (External), then create an *OAuth client ID* of type *Web application* with these

@@ -5,6 +5,7 @@ import { STAFF_ROLES } from '@scorns/shared/auth';
 import type { OtpMessage } from '@scorns/shared/dev';
 import { cors } from 'hono/cors';
 import { requireRole } from './middleware/require-role';
+import type { PaymentWebhook } from './services/payment-service';
 import { AppError } from './utils/errors';
 import { logger } from './utils/logger';
 
@@ -24,6 +25,8 @@ export type AppDependencies = Pick<
   webOrigins?: string[];
   /** Set on demo deployments only. Without it every /dev route answers 404. */
   devTools?: { otpInbox: () => OtpMessage[]; openToAll: boolean };
+  /** Payment notifications from SePay. Missing until payments are configured. */
+  paymentWebhook?: PaymentWebhook;
 };
 
 export function createApp({
@@ -37,6 +40,7 @@ export function createApp({
   authHandler,
   webOrigins = [],
   devTools,
+  paymentWebhook,
 }: AppDependencies) {
   const app = new OpenAPIHono();
 
@@ -73,6 +77,16 @@ export function createApp({
   );
 
   app.on(['GET', 'POST'], '/api/auth/*', (context) => authHandler(context.req.raw));
+  // Outside the typed routes: the signature covers the exact bytes SePay sent.
+  app.post('/webhooks/sepay', async (context) => {
+    if (!paymentWebhook) {
+      throw new AppError('PAYMENTS_OFF', 503, 'Payments are not configured');
+    }
+    const outcome = await paymentWebhook(context.req.raw.headers, await context.req.text());
+    logger.info({ outcome }, 'payment webhook');
+    // SePay treats exactly this answer as delivered and stops retrying.
+    return context.json({ success: true }, 200);
+  });
   // Registered before the routes, so nothing under /admin can be added without the check.
   app.use('/admin/*', requireRole(currentUser, STAFF_ROLES));
   // Managing the catalogue is the owner's job; the staff guard above only checks for any staff role.

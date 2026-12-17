@@ -29,6 +29,11 @@ const envSchema = z.object({
   CLOUDINARY_CLOUD_NAME: optional(z.string()),
   CLOUDINARY_API_KEY: optional(z.string()),
   CLOUDINARY_API_SECRET: optional(z.string()),
+  PAYMENT_PROVIDER: z.enum(['sepay']).default('sepay'),
+  /** SePay webhook secret and the account customers transfer to. Without all three, no payments. */
+  SEPAY_WEBHOOK_SECRET: optional(z.string().min(16)),
+  SEPAY_BANK_ACCOUNT: optional(z.string().regex(/^[A-Za-z0-9]{1,19}$/)),
+  SEPAY_BANK_CODE: optional(z.string()),
   /** Telegram Gateway access token. Without it every code goes to the dev inbox. */
   TELEGRAM_GATEWAY_TOKEN: optional(z.string()),
   /** Comma-separated numbers whose codes go to Telegram: the free one is the account owner's own. */

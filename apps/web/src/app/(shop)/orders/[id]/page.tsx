@@ -19,7 +19,7 @@ export default async function OrderPage({ params }: Props) {
       className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8"
       aria-label={t('label')}
     >
-      <OrderView id={id} />
+      <OrderView id={id} apiOrigin={process.env.API_ORIGIN ?? 'http://localhost:4000'} />
     </main>
   );
 }

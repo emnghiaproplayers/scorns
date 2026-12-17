@@ -346,10 +346,11 @@ model Order {
   createdAt      DateTime     @default(now()) @map("created_at")
   updatedAt      DateTime     @updatedAt @map("updated_at")
 
-  branch  Branch               @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  user    User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
-  items   OrderItem[]
-  history OrderStatusHistory[]
+  branch   Branch               @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  user     User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items    OrderItem[]
+  history  OrderStatusHistory[]
+  payments Payment[]
 
   @@index([userId, createdAt])
   @@index([branchId, status])
@@ -388,4 +389,33 @@ model OrderStatusHistory {
 
   @@index([orderId, createdAt])
   @@map("order_status_history")
+}
+
+/// Money received for an order, as reported by the payment provider.
+model Payment {
+  id         String   @id @default(cuid())
+  orderId    String   @map("order_id")
+  provider   String
+  /// The provider's transaction id; unique so one transfer is counted once.
+  externalId String   @map("external_id")
+  amountVnd  Int      @map("amount_vnd")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@unique([provider, externalId])
+  @@index([orderId])
+  @@map("payment")
+}
+
+/// Every webhook received once. The unique key makes a repeated delivery do nothing (ADR-0005).
+model WebhookEvent {
+  id         String   @id @default(cuid())
+  provider   String
+  externalId String   @map("external_id")
+  payload    Json
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([provider, externalId])
+  @@map("webhook_event")
 }
