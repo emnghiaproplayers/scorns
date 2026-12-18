@@ -1,15 +1,20 @@
+import { randomBytes } from 'node:crypto';
 import { createPrismaClient } from '@scorns/db';
 import type { ApiSources } from '@scorns/shared/api';
 import type { Health } from '@scorns/shared/health';
 import { createCloudinarySigner } from '../adapters/cloudinary-signer';
+import { createSepayProvider } from '../adapters/sepay-provider';
+import { createOrderWatch } from '../realtime/order-watch';
 import { createAdminCatalogRepository } from '../repositories/admin-catalog-repository';
 import { createBakeRepository } from '../repositories/bake-repository';
 import { createCatalogRepository } from '../repositories/catalog-repository';
 import { createOrderRepository } from '../repositories/order-repository';
+import { createPaymentRepository } from '../repositories/payment-repository';
 import { createAdminCatalogService } from '../services/admin-catalog-service';
 import { createBakeService } from '../services/bake-service';
 import { createCatalogService } from '../services/catalog-service';
 import { createOrderService } from '../services/order-service';
+import { createPaymentWebhook } from '../services/payment-service';
 import { AppError } from '../utils/errors';
 import { logger } from '../utils/logger';
 import { env } from './env';
@@ -56,6 +61,28 @@ export const adminBakes: ApiSources['adminBakes'] = prisma
   ? createBakeService(createBakeRepository(prisma))
   : { list: unavailable, create: unavailable, update: unavailable, act: unavailable };
 
+export const paymentProvider =
+  env.SEPAY_WEBHOOK_SECRET && env.SEPAY_BANK_ACCOUNT && env.SEPAY_BANK_CODE
+    ? createSepayProvider({
+        webhookSecret: env.SEPAY_WEBHOOK_SECRET,
+        accountNumber: env.SEPAY_BANK_ACCOUNT,
+        bankCode: env.SEPAY_BANK_CODE,
+      })
+    : null;
+
+export const orderWatch = createOrderWatch(
+  env.BETTER_AUTH_SECRET ?? randomBytes(32).toString('hex'),
+);
+
 export const orders: ApiSources['orders'] = prisma
-  ? createOrderService(createOrderRepository(prisma))
+  ? createOrderService(createOrderRepository(prisma), undefined, undefined, {
+      payment: (order) => paymentProvider?.intent(order) ?? null,
+      watchToken: orderWatch.sign,
+    })
   : { create: unavailable, get: unavailable, list: unavailable };
+
+/** Undefined until the database and SePay are both configured: the route then answers 503. */
+export const createWebhook = (onPaid: (orderId: string) => void) =>
+  prisma && paymentProvider
+    ? createPaymentWebhook(paymentProvider, createPaymentRepository(prisma), onPaid)
+    : undefined;

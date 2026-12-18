@@ -361,7 +361,6 @@
     "total": "Tổng",
     "holdLeft": "Còn {time} để thanh toán",
     "holdOver": "Đã hết thời gian giữ suất.",
-    "payNote": "Thanh toán online sẽ có ở bước tiếp theo.",
     "status": {
       "PENDING_PAYMENT": "Chờ thanh toán",
       "PAID": "Đã thanh toán",
@@ -375,6 +374,17 @@
       "NO_SHOW": "Không đến nhận",
       "NEEDS_REFUND": "Cần hoàn tiền",
       "REFUNDED": "Đã hoàn tiền"
-    }
+    },
+    "payTitle": "Chuyển khoản để giữ suất",
+    "payHint": "Quét mã bằng ứng dụng ngân hàng. Giữ nguyên nội dung chuyển khoản để đơn được xác nhận tự động.",
+    "qrAlt": "Mã QR chuyển khoản, nội dung {code}",
+    "bank": "Ngân hàng",
+    "account": "Số tài khoản",
+    "amount": "Số tiền",
+    "note": "Nội dung",
+    "testMode": "Đây là bản demo dùng chế độ thử: đừng chuyển tiền thật.",
+    "payOff": "Thanh toán online chưa được bật.",
+    "paidMessage": "Đã nhận thanh toán. Hẹn gặp bạn khi bánh ra lò!",
+    "refundMessage": "Tiền đến sau khi hết suất. Tiệm sẽ hoàn tiền cho bạn."
   }
 }

@@ -361,7 +361,6 @@
     "total": "Total",
     "holdLeft": "{time} left to pay",
     "holdOver": "The hold has ended.",
-    "payNote": "Online payment comes in the next step.",
     "status": {
       "PENDING_PAYMENT": "Awaiting payment",
       "PAID": "Paid",
@@ -375,6 +374,17 @@
       "NO_SHOW": "No show",
       "NEEDS_REFUND": "Needs refund",
       "REFUNDED": "Refunded"
-    }
+    },
+    "payTitle": "Pay by bank transfer",
+    "payHint": "Scan with your banking app. Keep the transfer note as it is so the order is confirmed automatically.",
+    "qrAlt": "Transfer QR code, note {code}",
+    "bank": "Bank",
+    "account": "Account number",
+    "amount": "Amount",
+    "note": "Transfer note",
+    "testMode": "This is a demo in test mode: do not send real money.",
+    "payOff": "Online payment is not switched on.",
+    "paidMessage": "Payment received. See you when it comes out of the oven!",
+    "refundMessage": "Your money arrived after the portions were gone. The shop will refund you."
   }
 }

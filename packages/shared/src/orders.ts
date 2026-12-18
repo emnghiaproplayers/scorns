@@ -41,6 +41,15 @@ export const orderItemSchema = z.object({
   scheduledOutAt: z.string(),
 });
 
+/** How to pay this order by bank transfer. */
+export const paymentIntentSchema = z.object({
+  qrUrl: z.string(),
+  transferNote: z.string(),
+  accountNumber: z.string(),
+  bankCode: z.string(),
+  amountVnd: z.number().int(),
+});
+
 export const orderSchema = z.object({
   id: z.string(),
   code: z.string(),
@@ -53,6 +62,10 @@ export const orderSchema = z.object({
   /** Until when the portions are held for payment (ISO 8601). */
   holdExpiresAt: z.string().nullable(),
   createdAt: z.string(),
+  /** Only while the order waits for money and payments are switched on. */
+  payment: paymentIntentSchema.nullable(),
+  /** Lets the page listen for the payment over the socket. */
+  watchToken: z.string().nullable(),
 });
 
 export const orderListSchema = z.object({ items: z.array(orderSchema) });

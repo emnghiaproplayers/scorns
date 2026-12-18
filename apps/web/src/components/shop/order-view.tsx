@@ -2,9 +2,11 @@
 
 import { formatVnd } from '@scorns/domain/money';
 import { formatVnTime } from '@scorns/domain/time';
-import { useQuery } from '@tanstack/react-query';
+import type { ClientToServerEvents, ServerToClientEvents } from '@scorns/shared/realtime';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { io, type Socket } from 'socket.io-client';
 import { Badge } from '@/components/ui/badge';
 import { fetchOrder } from '@/services/orders';
 
@@ -18,10 +20,28 @@ function useCountdown(iso: string | null): number | null {
   return iso ? Math.max(0, Math.ceil((new Date(iso).getTime() - now) / 1000)) : null;
 }
 
+/** Asks for the order again the moment the API says it was paid. Polling stays as the fallback. */
+function usePaymentSignal(apiOrigin: string, orderId: string, token: string | null) {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (!token) return;
+    // Socket.io connects to the API directly; rewrites cannot proxy WebSockets.
+    const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(apiOrigin);
+    // Again after every reconnect: the server forgets rooms when the connection drops.
+    socket.on('connect', () => socket.emit('order:watch', { orderId, token }));
+    socket.on('payment:received', () => {
+      queryClient.invalidateQueries({ queryKey: ['order', orderId] });
+    });
+    return () => {
+      socket.close();
+    };
+  }, [apiOrigin, orderId, token, queryClient]);
+}
+
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
-export function OrderView({ id }: { id: string }) {
+export function OrderView({ id, apiOrigin }: { id: string; apiOrigin: string }) {
   const t = useTranslations('order');
   const locale = useLocale() as 'vi' | 'en';
   const order = useQuery({
@@ -32,6 +52,7 @@ export function OrderView({ id }: { id: string }) {
     retry: false,
   });
   const left = useCountdown(order.data?.holdExpiresAt ?? null);
+  usePaymentSignal(apiOrigin, id, order.data?.watchToken ?? null);
 
   if (order.isPending) return <p>{t('loading')}</p>;
   if (order.isError || !order.data) return <p role="alert">{t('notFound')}</p>;
@@ -67,7 +88,43 @@ export function OrderView({ id }: { id: string }) {
       <p className="text-xl">
         {t('total')}: <strong>{formatVnd(data.totalVnd)}</strong>
       </p>
-      {waiting && <p className="text-muted-foreground text-sm">{t('payNote')}</p>}
+      {data.status === 'PAID' && (
+        <p role="status" className="text-success text-xl">
+          {t('paidMessage')}
+        </p>
+      )}
+      {data.status === 'NEEDS_REFUND' && <p role="status">{t('refundMessage')}</p>}
+      {waiting && !data.payment && <p className="text-muted-foreground text-sm">{t('payOff')}</p>}
+      {data.payment && left !== 0 && (
+        <section
+          aria-labelledby="pay"
+          className="flex flex-col gap-3 rounded-md border bg-card p-4"
+        >
+          <h2 id="pay" className="text-2xl">
+            {t('payTitle')}
+          </h2>
+          <p className="text-muted-foreground text-sm">{t('payHint')}</p>
+          {/* biome-ignore lint/performance/noImgElement: a generated QR, not a photo to optimise */}
+          <img
+            src={data.payment.qrUrl}
+            alt={t('qrAlt', { code: data.payment.transferNote })}
+            width={240}
+            height={240}
+            className="self-center rounded-md bg-white object-contain p-2"
+          />
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+            <dt className="text-muted-foreground">{t('bank')}</dt>
+            <dd>{data.payment.bankCode}</dd>
+            <dt className="text-muted-foreground">{t('account')}</dt>
+            <dd className="tabular-nums">{data.payment.accountNumber}</dd>
+            <dt className="text-muted-foreground">{t('amount')}</dt>
+            <dd>{formatVnd(data.payment.amountVnd)}</dd>
+            <dt className="text-muted-foreground">{t('note')}</dt>
+            <dd className="font-mono font-semibold">{data.payment.transferNote}</dd>
+          </dl>
+          <p className="text-muted-foreground text-sm">{t('testMode')}</p>
+        </section>
+      )}
     </div>
   );
 }
