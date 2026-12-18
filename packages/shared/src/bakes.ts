@@ -8,13 +8,13 @@ export const batchStatusSchema = z.enum(BATCH_STATUS_VALUES);
 export const BATCH_ACTION_VALUES = ['START', 'OUT', 'CANCEL'] as const;
 export const batchActionSchema = z.enum(BATCH_ACTION_VALUES);
 
-/** What the owner and bakers see: every number, for the Vietnam day they asked for. */
+/** What the admin and bakers see: every number, for the Vietnam day they asked for. */
 export const bakeBatchSchema = z.object({
   id: z.string(),
   productId: z.string(),
   productSlug: z.string(),
   productName: localizedTextSchema,
-  /** Minutes in the oven for this product, if the owner has set it. */
+  /** Minutes in the oven for this product, if the admin has set it. */
   bakeMinutes: z.number().int().nullable(),
   quantity: z.number().int(),
   reservedQty: z.number().int(),

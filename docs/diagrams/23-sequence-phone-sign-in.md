@@ -2,7 +2,7 @@
 
 Use cases "Sign in with Gmail / phone" and "Verify phone by OTP" (`06-use-cases.md`). No free SMS
 exists. The developer's own number can get its codes on Telegram (ADR-0009); every other code goes to `/dev/otp-inbox` on demo deployments (`DEMO_MODE=true`). On a developer
-machine anyone may read the inbox; on a public address only the signed-in owner may.
+machine anyone may read the inbox; on a public address only the signed-in admin may.
 
 ## Send and check a code
 

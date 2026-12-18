@@ -94,7 +94,7 @@
       "COUNTER_STAFF": "Nhân viên quầy",
       "BAKER": "Thợ bếp",
       "SHIPPER": "Shipper",
-      "OWNER": "Chủ tiệm",
+      "ADMIN": "Quản trị viên",
       "CUSTOMER": "Khách hàng"
     },
     "products": "Quản lý sản phẩm",
@@ -119,13 +119,13 @@
     "loading": "Đang tải…",
     "error": "Chưa tải được hộp thư.",
     "empty": "Chưa có mã nào còn hạn.",
-    "ownerOnly": "Trên trang công khai, chỉ chủ tiệm đã đăng nhập mới xem được mã."
+    "adminOnly": "Trên trang công khai, chỉ quản trị viên đã đăng nhập mới xem được mã."
   },
   "adminProducts": {
     "title": "Sản phẩm",
     "back": "← Khu quản trị",
     "loading": "Đang tải…",
-    "ownerOnly": "Chỉ chủ tiệm mới quản lý được sản phẩm.",
+    "adminOnly": "Chỉ quản trị viên mới quản lý được sản phẩm.",
     "empty": "Chưa có sản phẩm nào.",
     "add": "Thêm sản phẩm",
     "edit": "Sửa",
@@ -294,7 +294,7 @@
     "title": "Lịch mẻ nướng",
     "back": "← Khu quản trị",
     "loading": "Đang tải…",
-    "noAccess": "Chỉ chủ tiệm và thợ bếp mới lên lịch được mẻ nướng.",
+    "noAccess": "Chỉ quản trị viên và thợ bếp mới lên lịch được mẻ nướng.",
     "day": "Ngày",
     "add": "Thêm mẻ",
     "empty": "Chưa có mẻ nào trong ngày này.",

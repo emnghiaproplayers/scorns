@@ -36,7 +36,7 @@ flowchart LR
 ```mermaid
 flowchart TB
   A01["A01 Staff login"] --> R{"role"}
-  R -- OWNER --> A02["A02 Dashboard"]
+  R -- ADMIN --> A02["A02 Dashboard"]
   R -- COUNTER_STAFF --> A03["A03 Order board"]
   R -- BAKER --> A06["A06 Kitchen display"]
   R -- SHIPPER --> S01["S01 My deliveries"]

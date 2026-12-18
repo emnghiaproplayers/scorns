@@ -79,7 +79,7 @@ enum UserRole {
   COUNTER_STAFF
   BAKER
   SHIPPER
-  OWNER
+  ADMIN
 
   @@map("user_role")
 }

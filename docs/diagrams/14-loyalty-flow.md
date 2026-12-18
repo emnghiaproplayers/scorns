@@ -22,7 +22,7 @@ flowchart TB
     v1["INSERT REVERSAL (−earned, capped at balance)"]
   end
   subgraph RECON["Reconcile (daily job)"]
-    k1["Σ ledger.delta == balance ?"] -- no --> k2["alert owner · AuditLog"]
+    k1["Σ ledger.delta == balance ?"] -- no --> k2["alert admin · AuditLog"]
   end
 ```
 

@@ -5,7 +5,7 @@
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#F6EEDC','primaryTextColor':'#3B2A1E','primaryBorderColor':'#8C5A35','lineColor':'#6B4226','secondaryColor':'#EBCB8B','tertiaryColor':'#FBF7EE'}}}%%
 flowchart TD
-  A["Owner enters new pack price<br/>(e.g. butter 1 kg = 265,000đ)"] --> B{"What-if mode?"}
+  A["Admin enters new pack price<br/>(e.g. butter 1 kg = 265,000đ)"] --> B{"What-if mode?"}
   B -- yes --> C["Compute in memory only<br/>(no DB write)"]
   B -- no --> D["TX: insert IngredientPrice<br/>update Ingredient.currentUnitCostVnd<br/>insert AuditLog"]
   C --> E

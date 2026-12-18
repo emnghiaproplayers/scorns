@@ -234,7 +234,7 @@
         <mxCell id="77" parent="74" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="" vertex="1">
           <mxGeometry height="43" width="45" x="274" as="geometry" />
         </mxCell>
-        <mxCell id="78" parent="74" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="CUSTOMER|COUNTER_STAFF|BAKER|SHIPPER|OWNER" vertex="1">
+        <mxCell id="78" parent="74" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="CUSTOMER|COUNTER_STAFF|BAKER|SHIPPER|ADMIN" vertex="1">
           <mxGeometry height="43" width="468" x="319" as="geometry" />
         </mxCell>
         <mxCell id="79" parent="38" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=1;fillColor=#ffffff;strokeColor=inherit;strokeWidth=1;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" vertex="1">

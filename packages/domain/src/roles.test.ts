@@ -5,7 +5,7 @@ describe('homePathForRole', () => {
   it('sends customers to the shop', () => {
     expect(homePathForRole('CUSTOMER')).toBe('/');
   });
-  it.each(['OWNER', 'COUNTER_STAFF', 'BAKER', 'SHIPPER'])('sends %s to the back office', (role) => {
+  it.each(['ADMIN', 'COUNTER_STAFF', 'BAKER', 'SHIPPER'])('sends %s to the back office', (role) => {
     expect(homePathForRole(role)).toBe('/admin');
     expect(canEnterBackOffice(role)).toBe(true);
   });
@@ -16,7 +16,7 @@ describe('homePathForRole', () => {
 });
 
 describe('redirectForAccess', () => {
-  const staff = ['OWNER', 'COUNTER_STAFF', 'BAKER', 'SHIPPER'];
+  const staff = ['ADMIN', 'COUNTER_STAFF', 'BAKER', 'SHIPPER'];
   it('sends a visitor without a session to the sign-in page', () => {
     expect(redirectForAccess(null, staff)).toBe('/login');
   });
@@ -24,10 +24,10 @@ describe('redirectForAccess', () => {
     expect(redirectForAccess('CUSTOMER', staff)).toBe('/');
   });
   it('sends staff without the right role to the back office home', () => {
-    expect(redirectForAccess('BAKER', ['OWNER'])).toBe('/admin');
+    expect(redirectForAccess('BAKER', ['ADMIN'])).toBe('/admin');
   });
   it('lets an allowed role in', () => {
-    expect(redirectForAccess('OWNER', ['OWNER'])).toBeNull();
+    expect(redirectForAccess('ADMIN', ['ADMIN'])).toBeNull();
     expect(redirectForAccess('BAKER', staff)).toBeNull();
   });
 });

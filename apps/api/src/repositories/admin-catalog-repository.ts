@@ -9,7 +9,7 @@ const productInclude = {
   reheatGuides: true,
 } as const;
 
-/** A unique-slug clash is the only database error the owner can fix by typing something else. */
+/** A unique-slug clash is the only database error the admin can fix by typing something else. */
 function rethrowConflict(error: unknown): never {
   if (
     typeof error === 'object' &&
@@ -21,7 +21,7 @@ function rethrowConflict(error: unknown): never {
   throw error;
 }
 
-/** Database access for the owner's catalogue screens. Hidden products are included. */
+/** Database access for the admin's catalogue screens. Hidden products are included. */
 export function createAdminCatalogRepository(prisma: PrismaClient) {
   const categoryIdBySlug = async (slug: string) => {
     const category = await prisma.category.findUnique({ where: { slug }, select: { id: true } });

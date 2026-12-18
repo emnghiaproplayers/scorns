@@ -32,10 +32,10 @@ describe('accounts', () => {
 
   it('signs a staff member in and reads the role from the session cookie', async () => {
     await auth.api.createUser({
-      body: { email: 'owner@scorns.local', password, name: 'Owner', role: 'OWNER' },
+      body: { email: 'admin@scorns.local', password, name: 'Admin', role: 'ADMIN' },
     });
 
-    const response = await post('/sign-in/email', { email: 'owner@scorns.local', password });
+    const response = await post('/sign-in/email', { email: 'admin@scorns.local', password });
     expect(response.status).toBe(200);
     const cookie = response.headers
       .getSetCookie()
@@ -44,7 +44,7 @@ describe('accounts', () => {
     expect(response.headers.getSetCookie().join()).toMatch(/HttpOnly.*SameSite=Lax/i);
 
     const me = await currentUser(new Headers({ cookie }));
-    expect(me).toMatchObject({ email: 'owner@scorns.local', role: 'OWNER', branchId: null });
+    expect(me).toMatchObject({ email: 'admin@scorns.local', role: 'ADMIN', branchId: null });
   });
 
   it('gives new accounts the customer role', async () => {

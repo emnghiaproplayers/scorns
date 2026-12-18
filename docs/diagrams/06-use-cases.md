@@ -59,7 +59,7 @@ flowchart LR
   UC8 --- AI
 ```
 
-## 6.2 Staff-side (Counter, Baker, Shipper, Owner)
+## 6.2 Staff-side (Counter, Baker, Shipper, Admin)
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#F6EEDC','primaryTextColor':'#3B2A1E','primaryBorderColor':'#8C5A35','lineColor':'#6B4226','secondaryColor':'#EBCB8B','tertiaryColor':'#FBF7EE'}}}%%
@@ -67,7 +67,7 @@ flowchart LR
   CS(["🧾 Counter staff"])
   BK(["👩‍🍳 Baker"])
   SH(["🛵 Shipper"])
-  OW(["👑 Owner"])
+  OW(["👑 Admin"])
   OW -. "can do everything staff can" .-> CS
   OW -.-> BK
 

@@ -76,11 +76,11 @@ redirect URIs:
 Put the client ID and secret in the local `.env` and in Render. While the consent screen is in testing,
 only the listed test users can sign in.
 
-**Staff accounts:** `pnpm --filter api seed:staff` creates the owner, counter, baker and shipper accounts
+**Staff accounts:** `pnpm --filter api seed:staff` creates the admin, counter, baker and shipper accounts
 in whatever database `DATABASE_URL` points at, with `SEED_STAFF_PASSWORD`. Running it again keeps them.
 
 **Phone sign-in:** no SMS is sent. With `DEMO_MODE=true` on the API the codes appear on
-`/dev/otp-inbox`; on a public address sign in as the owner first. With `DEMO_MODE` off, phone
+`/dev/otp-inbox`; on a public address sign in as the admin first. With `DEMO_MODE` off, phone
 sign-in is closed. The per-number limits assume a single API instance.
 
 **Codes on Telegram (optional):** sign in at [gateway.telegram.org](https://gateway.telegram.org/)

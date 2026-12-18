@@ -60,7 +60,7 @@ Mọi diagram nằm trong `docs/diagrams/` dưới dạng Mermaid. GitHub và An
 | Web + App | Next.js làm đủ; Expo chỉ làm màn hình khách; dùng chung code qua monorepo | Vừa sức 4–6 tuần, đẹp cho CV |
 | Backend | Node API riêng (Hono + Socket.io) trên Render | Web và App gọi chung; Vercel không giữ được WebSocket |
 | Database | **PostgreSQL (Neon) + Prisma** | Postgres là DB được dùng nhiều nhất hiện nay (Stack Overflow 2025) |
-| Đăng nhập | Better Auth: Gmail (Google) + SĐT/OTP; nhân viên dùng email + mật khẩu do Chủ tiệm tạo | Miễn phí, dữ liệu nằm trong DB của mình |
+| Đăng nhập | Better Auth: Gmail (Google) + SĐT/OTP; nhân viên dùng email + mật khẩu do Quản trị viên tạo | Miễn phí, dữ liệu nằm trong DB của mình |
 | Khách vãng lai | Tên + SĐT + OTP là đặt được, không tích điểm | Giảm ma sát |
 | OTP | Giả lập (`/dev/otp-inbox` + log) qua adapter | SMS thật luôn tốn tiền |
 | Thanh toán | SePay **Test mode** + VietQR, viết theo adapter | Free, có webhook thật để demo |
@@ -82,7 +82,7 @@ Lý do chi tiết của các quyết định lớn được ghi thành ADR (Arch
 
 Hình dung hệ thống như **một tiệm bánh có 3 cửa và 1 bếp trung tâm**:
 
-- **Cửa 1: Web** (Next.js trên Vercel). Khách đặt bánh, nhân viên và chủ tiệm quản lý.
+- **Cửa 1: Web** (Next.js trên Vercel). Khách đặt bánh, nhân viên và quản trị viên quản lý.
 - **Cửa 2: Mobile App** (Expo). Khách xem tủ bánh, giữ suất, nhận thông báo.
 - **Cửa 3: Trang QR hâm nóng** (một route siêu nhẹ trong Web). Khách quét mã trên hộp là dùng được, không cần cài gì.
 - **Bếp trung tâm: API** (Node + Hono + Socket.io trên Render). Mọi quy tắc nghiệp vụ nằm ở đây: tính tiền, giữ suất, tích điểm, AI agent, nhận webhook thanh toán, đẩy realtime.
@@ -184,9 +184,9 @@ Sơ đồ phụ thuộc giữa các package: `docs/diagrams/03-monorepo-structur
 
 ## 6. Vai trò và quyền hạn (ai làm được gì)
 
-**Vai trò:** `GUEST` (khách vãng lai) · `CUSTOMER` (khách có tài khoản) · `COUNTER_STAFF` (nhân viên quầy) · `BAKER` (thợ bếp) · `SHIPPER` · `OWNER` (chủ tiệm). Xem use case: `docs/diagrams/06-use-cases.md`.
+**Vai trò:** `GUEST` (khách vãng lai) · `CUSTOMER` (khách có tài khoản) · `COUNTER_STAFF` (nhân viên quầy) · `BAKER` (thợ bếp) · `SHIPPER` · `ADMIN` (quản trị viên). Xem use case: `docs/diagrams/06-use-cases.md`.
 
-| Việc | GUEST | CUSTOMER | COUNTER | BAKER | SHIPPER | OWNER |
+| Việc | GUEST | CUSTOMER | COUNTER | BAKER | SHIPPER | ADMIN |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|
 | Xem menu, tủ bánh OvenDrop, trang hâm nóng | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Chat với AI Agent (hỏi đáp, xem tủ bánh) | ✅ | ✅ | – | – | – | ✅ |
@@ -248,24 +248,24 @@ Khu quản trị là **web co giãn**: mở trên điện thoại thì tự đ�
 | ID | Màn hình | Route | Vai trò | Nội dung | GĐ |
 |---|---|---|---|---|---|
 | A01 | Đăng nhập nhân viên | `/login` (mục "Tôi là nhân viên") | Staff | Email + mật khẩu | MVP |
-| A02 | Tổng quan | `/admin` | OWNER | Doanh thu hôm nay, số đơn, mẻ đang nướng, cảnh báo biên lãi thấp, ticket mở | MVP |
-| A03 | Bảng đơn hàng | `/admin/orders` | COUNTER, OWNER | Kanban theo trạng thái, realtime, có âm báo đơn mới | MVP |
-| A04 | Chi tiết đơn | `/admin/orders/[code]` | COUNTER, OWNER | Đổi trạng thái, in phiếu (CSS print), lịch sử trạng thái | MVP |
-| A05 | Lịch mẻ nướng | `/admin/bakes` | BAKER, OWNER | Tạo mẻ (bánh, số lượng, giờ ra lò, giờ mở giữ sớm/giữ chung) | MVP |
+| A02 | Tổng quan | `/admin` | ADMIN | Doanh thu hôm nay, số đơn, mẻ đang nướng, cảnh báo biên lãi thấp, ticket mở | MVP |
+| A03 | Bảng đơn hàng | `/admin/orders` | COUNTER, ADMIN | Kanban theo trạng thái, realtime, có âm báo đơn mới | MVP |
+| A04 | Chi tiết đơn | `/admin/orders/[code]` | COUNTER, ADMIN | Đổi trạng thái, in phiếu (CSS print), lịch sử trạng thái | MVP |
+| A05 | Lịch mẻ nướng | `/admin/bakes` | BAKER, ADMIN | Tạo mẻ (bánh, số lượng, giờ ra lò, giờ mở giữ sớm/giữ chung) | MVP |
 | A06 | **Màn hình bếp** | `/admin/kitchen` | BAKER | Thẻ to dễ bấm: "Bắt đầu nướng" → "Ra lò"; số đã giữ/còn; nút mở Batch Scaler | MVP |
-| A07 | Sản phẩm & danh mục | `/admin/products` | OWNER | CRUD, ảnh, tên/mô tả song ngữ, dị ứng, giá, hướng dẫn hâm nóng, sinh QR | MVP |
-| A08 | Nguyên liệu & giá | `/admin/ingredients` | OWNER | Đơn vị (g/ml/cái), giá theo gói, lịch sử giá, nhập giá mới | MVP |
-| A09 | Công thức (BOM) | `/admin/recipes/[productId]` | OWNER (BAKER chỉ xem) | Danh sách nguyên liệu/mẻ, sản lượng/mẻ, % hao hụt | MVP |
-| A10 | **Batch Scaler** | `/admin/recipes/[productId]/scale` | BAKER, OWNER | Nhập số bánh muốn nướng → bảng gram đã làm tròn, in ra | MVP |
-| A11 | **Giá vốn & biên lãi** | `/admin/costing` | OWNER | Bảng toàn menu: giá vốn, giá bán, % lãi; chế độ "Nếu bơ tăng 15% thì sao?" | MVP |
-| A12 | Khách hàng & điểm | `/admin/customers` | OWNER | Tra khách, xem ledger, cộng/trừ điểm có lý do | MVP |
-| A13 | Phần thưởng & voucher | `/admin/rewards` | OWNER | Cấu hình quà, luật điểm, hạng | MVP |
-| A14 | Hộp thư hỗ trợ | `/admin/support` | COUNTER, OWNER | Ticket do AI chuyển, xem hội thoại, trả lời khách | MVP |
-| A15 | Giao hàng | `/admin/delivery` | COUNTER, OWNER | Vùng ship (OWNER), phân shipper (COUNTER) | MVP |
-| A16 | Nhân viên | `/admin/staff` | OWNER | Tạo, khóa, đổi vai trò | MVP |
-| A17 | Cài đặt cửa hàng | `/admin/settings` | OWNER | Giờ mở cửa, phút giữ suất, phút ân hạn, tỷ lệ điểm, ngưỡng cảnh báo lãi | MVP |
-| A18 | Nhật ký AI | `/admin/ai-logs` | OWNER | Hội thoại, tool đã gọi, nhà cung cấp, số token, lỗi | MVP |
-| A19 | Tạo túi mù | `/admin/mystery-bags` | OWNER | P2 | P2 |
+| A07 | Sản phẩm & danh mục | `/admin/products` | ADMIN | CRUD, ảnh, tên/mô tả song ngữ, dị ứng, giá, hướng dẫn hâm nóng, sinh QR | MVP |
+| A08 | Nguyên liệu & giá | `/admin/ingredients` | ADMIN | Đơn vị (g/ml/cái), giá theo gói, lịch sử giá, nhập giá mới | MVP |
+| A09 | Công thức (BOM) | `/admin/recipes/[productId]` | ADMIN (BAKER chỉ xem) | Danh sách nguyên liệu/mẻ, sản lượng/mẻ, % hao hụt | MVP |
+| A10 | **Batch Scaler** | `/admin/recipes/[productId]/scale` | BAKER, ADMIN | Nhập số bánh muốn nướng → bảng gram đã làm tròn, in ra | MVP |
+| A11 | **Giá vốn & biên lãi** | `/admin/costing` | ADMIN | Bảng toàn menu: giá vốn, giá bán, % lãi; chế độ "Nếu bơ tăng 15% thì sao?" | MVP |
+| A12 | Khách hàng & điểm | `/admin/customers` | ADMIN | Tra khách, xem ledger, cộng/trừ điểm có lý do | MVP |
+| A13 | Phần thưởng & voucher | `/admin/rewards` | ADMIN | Cấu hình quà, luật điểm, hạng | MVP |
+| A14 | Hộp thư hỗ trợ | `/admin/support` | COUNTER, ADMIN | Ticket do AI chuyển, xem hội thoại, trả lời khách | MVP |
+| A15 | Giao hàng | `/admin/delivery` | COUNTER, ADMIN | Vùng ship (ADMIN), phân shipper (COUNTER) | MVP |
+| A16 | Nhân viên | `/admin/staff` | ADMIN | Tạo, khóa, đổi vai trò | MVP |
+| A17 | Cài đặt cửa hàng | `/admin/settings` | ADMIN | Giờ mở cửa, phút giữ suất, phút ân hạn, tỷ lệ điểm, ngưỡng cảnh báo lãi | MVP |
+| A18 | Nhật ký AI | `/admin/ai-logs` | ADMIN | Hội thoại, tool đã gọi, nhà cung cấp, số token, lỗi | MVP |
+| A19 | Tạo túi mù | `/admin/mystery-bags` | ADMIN | P2 | P2 |
 | A20 | Phiếu đóng hộp quà (PDF) | `/admin/gift-boxes` | COUNTER | P2 | P2 |
 
 ### 7.3. Web cho Shipper (`/shipper`, thiết kế cho màn hình điện thoại)
@@ -378,7 +378,7 @@ Mọi chuyển trạng thái đi qua **một hàm duy nhất** `transitionOrder(
 
 ### 9.4. Giao hàng
 - Khách chọn điểm trên bản đồ (Leaflet + OSM). API tính **khoảng cách đường chim bay (Haversine)** tới tiệm rồi chọn vùng: 0–3 km, 3–7 km, 7–12 km. Ngoài 12 km thì không giao.
-- Phí theo vùng do OWNER cấu hình. Đơn giao không áp dụng cho suất OvenDrop có hạn lấy ngắn. Có thể mở lại khi tiệm muốn.
+- Phí theo vùng do ADMIN cấu hình. Đơn giao không áp dụng cho suất OvenDrop có hạn lấy ngắn. Có thể mở lại khi tiệm muốn.
 - Adapter `DeliveryProvider` có `InHouseDelivery` (MVP); `AhamoveSandbox` để P2.
 
 ### 9.5. Giá vốn và nhân mẻ (Cost & Batch Scaler)
@@ -422,7 +422,7 @@ Trình tự: `docs/diagrams/09-sequence-ai-agent.md`.
 - **Bộ đánh giá:** `apps/api/src/services/agent/evals/` gồm khoảng 30 câu hỏi mẫu Việt + Anh kèm đáp án kỳ vọng. Chạy `pnpm agent:eval` để chấm tự động (đúng tool, không bịa sản phẩm).
 
 ### 9.8. QR Hâm nóng chuẩn tiệm
-- Mỗi sản phẩm có QR cố định trỏ tới `https://<web>/reheat/<slug>?src=box`. Chủ tiệm in QR từ A07.
+- Mỗi sản phẩm có QR cố định trỏ tới `https://<web>/reheat/<slug>?src=box`. Quản trị viên in QR từ A07.
 - Trang chỉ gồm HTML/CSS và chút JS, **không kéo bundle của cửa hàng**. Mục tiêu Lighthouse Performance ≥ 95 trên 4G.
 - Chọn thiết bị → hiện nhiệt độ và các bước → bấm Bắt đầu → đồng hồ đếm ngược (Web Audio phát chuông khi hết giờ, Screen Wake Lock giữ màn hình sáng; trình duyệt không hỗ trợ thì bỏ qua).
 - Cuối trang có voucher mua lại (mã dùng 1 lần, giới hạn 1 mã/SĐT/tuần) kèm nút "Đặt lại".
@@ -555,11 +555,11 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
   - Kiểm tra: đổi tên một trường trong schema thì `pnpm typecheck` báo lỗi ở cả web và mobile; `/docs` hiển thị API.
 - [x] **1.3 Better Auth: Google + nhân viên**
   - Làm: đăng nhập Google cho khách, email + mật khẩu cho nhân viên, plugin admin/roles, middleware `requireRole`, endpoint `/me`.
-  - Kiểm tra: đăng nhập Google trên web thấy tên mình; CUSTOMER gọi `/admin/*` nhận 403 (có test API); OWNER vào được.
+  - Kiểm tra: đăng nhập Google trên web thấy tên mình; CUSTOMER gọi `/admin/*` nhận 403 (có test API); ADMIN vào được.
 - [x] **1.4 OTP số điện thoại (giả lập)**
   - Làm: plugin `phoneNumber` + adapter `OtpSender` (`DevOtpSender` ghi log + lưu cho `/dev/otp-inbox`); giới hạn gửi (3 lần/10 phút/SĐT), sai 5 lần thì khóa 15 phút; chuẩn hóa SĐT Việt Nam về dạng `+84…`.
   - Kiểm tra: đăng nhập bằng SĐT trên web, mã hiện ở `/dev/otp-inbox`; test API cho trường hợp khóa sau 5 lần sai; khi `DEMO_MODE=false` thì mọi route `/dev/*` trả 404.
-  - Lưu ý: trên địa chỉ công khai, `/dev/otp-inbox` chỉ OWNER đã đăng nhập xem được mã (nếu không thì ai cũng đăng nhập được bằng số của người khác).
+  - Lưu ý: trên địa chỉ công khai, `/dev/otp-inbox` chỉ ADMIN đã đăng nhập xem được mã (nếu không thì ai cũng đăng nhập được bằng số của người khác).
 - [x] **1.6 Song ngữ và giao diện sáng/tối**
   - Làm: `packages/i18n` (vi/en), next-intl cho web (ngôn ngữ nhớ bằng cookie, URL không đổi), nút đổi ngôn ngữ (app làm ở giai đoạn M); script kiểm tra thiếu key.
   - Kiểm tra: đổi ngôn ngữ thì toàn bộ chữ đổi theo; `pnpm i18n:check` báo 0 key thiếu.

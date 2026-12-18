@@ -20,7 +20,7 @@ services:
         value: "24"
       - key: NODE_ENV
         value: production
-      # Phone sign-in codes go to /dev/otp-inbox instead of SMS; on this address only the owner reads it.
+      # Phone sign-in codes go to /dev/otp-inbox instead of SMS; on this address only the admin reads it.
       - key: DEMO_MODE
         value: "true"
       - key: DATABASE_URL

@@ -30,4 +30,4 @@ export async function requireRole(allowed: readonly UserRole[]): Promise<Me> {
 }
 
 export const requireStaff = () => requireRole(STAFF_ROLES);
-export const requireOwner = () => requireRole(['OWNER']);
+export const requireAdmin = () => requireRole(['ADMIN']);

@@ -354,7 +354,7 @@
           </mxCell>
         </UserObject>
       </root>
-    </mxGraphModel></diagram><diagram id="06-use-cases-2" name="6.2 Staff-side (Counter, Baker, Shipper, Owner)"><mxGraphModel dx="1626" dy="1371" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    </mxGraphModel></diagram><diagram id="06-use-cases-2" name="6.2 Staff-side (Counter, Baker, Shipper, Admin)"><mxGraphModel dx="1626" dy="1371" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -484,7 +484,7 @@
             <mxGeometry height="68" width="40" x="581.5" y="1286.5" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="Owner" mermaidId="n:OW" mermaidBaseValue="👑 Owner" id="24">
+        <UserObject label="Admin" mermaidId="n:OW" mermaidBaseValue="👑 Admin" id="24">
           <mxCell parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#F6EEDC;strokeColor=#3B2A1E;fontColor=#3B2A1E;fontSize=16;" vertex="1">
             <mxGeometry height="68" width="40" x="36.5" y="883.5" as="geometry" />
           </mxCell>

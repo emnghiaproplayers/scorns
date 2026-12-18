@@ -10,7 +10,7 @@ TC-AUTH-008,App keeps session after restart,E2E-App,P0,Not run,1.5,MOB,Maestro,S
 TC-I18N-001,Language switch changes all UI text,E2E-Web,P1,Not run,1.6,MENU,Playwright,All visible strings change; URL prefix /en,Switch vi -> en on home and menu,None,No,,
 TC-I18N-002,No missing translation keys,Unit,P1,Not run,1.6,MENU,Script,0 missing keys between vi.json and en.json,Run pnpm i18n:check,None,No,,
 TC-MENU-001,Filter menu by allergen,E2E-Web,P1,Passed,2.2,MENU,Playwright,Only products without gluten allergen are listed,Open /menu; select gluten-free,Seeded products,Yes,2026-12-16,tests/e2e-web/tests/menu.spec.ts
-TC-MENU-002,Price change writes audit log,API,P1,Passed,2.1,ADMIN,Vitest+Supertest,Product updated; AuditLog PRICE_CHANGED with before/after,PATCH product price,Signed in as OWNER,Yes,2026-12-16,apps/api/src/admin-catalog.test.ts
+TC-MENU-002,Price change writes audit log,API,P1,Passed,2.1,ADMIN,Vitest+Supertest,Product updated; AuditLog PRICE_CHANGED with before/after,PATCH product price,Signed in as ADMIN,Yes,2026-12-16,apps/api/src/admin-catalog.test.ts
 TC-OVEN-001,Hold succeeds when stock available,API,P0,Not run,2.4,OVEN,Vitest+Supertest,201; batch reservedQty = 2; order PENDING_PAYMENT; holdExpiresAt = now+10m,POST /orders qty 2,Batch qty 12 reserved 0,No,,
 TC-OVEN-002,Hold rejected when not enough stock,API,P0,Not run,2.4,OVEN,Vitest+Supertest,409 SOLD_OUT; reservedQty unchanged,POST /orders qty 2,Batch available 1,No,,
 TC-OVEN-003,Concurrent holds never oversell,API,P0,Not run,2.4,OVEN,Vitest+Supertest,Exactly 5 succeed and 15 get SOLD_OUT; reservedQty = 5,Fire 20 parallel POST /orders qty 1,Batch available 5,No,,
@@ -37,7 +37,7 @@ TC-DEL-002,Deliver an order end to end,E2E-Web,P1,Not run,3.6,DEL,Playwright,Ord
 TC-COST-001,Unit cost from pack price,Unit,P0,Not run,4.1,COST,Vitest,250 VND per g,unitCost(pack 250000 VND / 1000 g),None,No,,
 TC-COST-002,Batch cost includes waste,Unit,P0,Not run,4.3,COST,Vitest,Matches hand-calculated value,batchCost(recipe),Recipe with 5% waste on butter,No,,
 TC-COST-003,Piece cost includes packaging,Unit,P0,Not run,4.3,COST,Vitest,batchCost/24 + 2000 rounded to dong,pieceCost(recipe),Yield 24; packaging 2000,No,,
-TC-COST-004,Butter price increase flags low margin,E2E-Web,P0,Not run,4.4,COST,Playwright,Croissant row turns red on A11; dashboard alert shown,Owner raises butter price 20% in A08,Croissant margin 62%,No,,
+TC-COST-004,Butter price increase flags low margin,E2E-Web,P0,Not run,4.4,COST,Playwright,Croissant row turns red on A11; dashboard alert shown,Admin raises butter price 20% in A08,Croissant margin 62%,No,,
 TC-COST-005,SQL report matches domain function,API,P1,Not run,4.4,COST,Vitest+Supertest,All products equal to the dong,Compare /costing/report with domain calculation,Seeded recipes,No,,
 TC-COST-006,Batch scaler rounding rules,Unit,P0,Not run,4.5,COST,Vitest,Factor 2.5; g >= 10 rounded to 1; g < 10 to 0.5; PCS ceil,scale(recipe 60 pcs),Recipe yield 24,No,,
 TC-COST-007,Baker cannot see ingredient prices,API,P0,Not run,4.2,COST,Vitest+Supertest,Recipe lines returned without cost fields,GET /recipes/{id},Signed in as BAKER,No,,
@@ -73,8 +73,8 @@ TC-MENU-004,Product page shows allergens storage reheat guide and structured dat
 TC-MENU-005,Unknown product gets a 404 page,E2E-Web,P1,Passed,2.2,CATALOG,Playwright,Status 404 and the not-found heading,Open /menu/no-such-cake,,Yes,2026-12-16,
 TC-MENU-006,Exclude filter rejects unknown allergens,API,P1,Passed,2.2,CATALOG,Vitest,400 INVALID_INPUT,GET /products?exclude=FISH,,Yes,2026-12-16,apps/api/src/app.test.ts
 TC-MENU-007,Lighthouse SEO is at least 95 on menu and product pages,Manual,P1,Passed,2.2,CATALOG,Lighthouse,SEO 100 and accessibility 100 on /menu; SEO 100 on a product page,Run Lighthouse on /menu and a product,Local dev server,No,2026-12-16,Run with npx lighthouse
-TC-BAKE-001,Baker plans a batch and the product page shows free portions,E2E-Web,P0,Passed,2.3,BAKE,Playwright,"Batch 15:30 with 12 portions; product page shows ""Mẻ 15:30: còn 12""",Add a batch in /admin/bakes; open the product page,Signed in as BAKER or OWNER,No,2026-12-16,Checked by hand on localhost; apps/api/src/bake.test.ts covers the API
-TC-BAKE-002,Only bakers and the owner can plan batches,API,P0,Passed,2.3,BAKE,Vitest,"401 without session; 403 for customer, counter staff, shipper",Call /admin/bakes with each role,,Yes,2026-12-16,apps/api/src/bake.test.ts
+TC-BAKE-001,Baker plans a batch and the product page shows free portions,E2E-Web,P0,Passed,2.3,BAKE,Playwright,"Batch 15:30 with 12 portions; product page shows ""Mẻ 15:30: còn 12""",Add a batch in /admin/bakes; open the product page,Signed in as BAKER or ADMIN,No,2026-12-16,Checked by hand on localhost; apps/api/src/bake.test.ts covers the API
+TC-BAKE-002,Only bakers and the admin can plan batches,API,P0,Passed,2.3,BAKE,Vitest,"401 without session; 403 for customer, counter staff, shipper",Call /admin/bakes with each role,,Yes,2026-12-16,apps/api/src/bake.test.ts
 TC-BAKE-003,Batch steps follow the state machine,API,P0,Passed,2.3,BAKE,Vitest,PLANNED to BAKING to OUT; OUT before BAKING or CANCEL after OUT gives 409,POST /admin/bakes/:id/action in and out of order,Signed in as BAKER,Yes,2026-12-16,"apps/api/src/bake.test.ts, packages/domain/src/bake-batch.test.ts"
 TC-BAKE-004,Quantity cannot drop below held plus sold portions,API,P0,Passed,2.3,BAKE,Vitest,409 BELOW_COMMITTED; equal to held plus sold is accepted,PATCH quantity below then at held + sold,Batch with held portions,Yes,2026-12-16,Also checked on the dev database with the conditional UPDATE and the CHECK constraint
 TC-BAKE-005,Out-of-the-oven batch is locked,API,P1,Passed,2.3,BAKE,Vitest,409 BATCH_LOCKED on edit,PATCH quantity after OUT,Batch is OUT,Yes,2026-12-16,

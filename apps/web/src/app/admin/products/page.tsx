@@ -1,10 +1,10 @@
 import { getTranslations } from 'next-intl/server';
 import { ProductAdmin } from '@/components/admin/product-admin';
-import { requireOwner } from '@/services/server-session';
+import { requireAdmin } from '@/services/server-session';
 
 export default async function AdminProductsPage() {
   // Layouts are not re-run on in-app navigation, so each private page checks for itself too.
-  await requireOwner();
+  await requireAdmin();
   const t = await getTranslations('adminProducts');
 
   return (

@@ -89,8 +89,8 @@ export function createApp({
   });
   // Registered before the routes, so nothing under /admin can be added without the check.
   app.use('/admin/*', requireRole(currentUser, STAFF_ROLES));
-  // Managing the catalogue is the owner's job; the staff guard above only checks for any staff role.
-  const ownerOnly = requireRole(currentUser, ['OWNER']);
+  // Managing the catalogue is the admin's job; the staff guard above only checks for any staff role.
+  const adminOnly = requireRole(currentUser, ['ADMIN']);
   for (const path of [
     '/admin/products',
     '/admin/products/*',
@@ -98,15 +98,15 @@ export function createApp({
     '/admin/categories/*',
     '/admin/uploads/*',
   ]) {
-    app.use(path, ownerOnly);
+    app.use(path, adminOnly);
   }
-  // Planning the oven is for the people who bake: the owner and bakers.
-  const bakers = requireRole(currentUser, ['OWNER', 'BAKER']);
+  // Planning the oven is for the people who bake: the admin and bakers.
+  const bakers = requireRole(currentUser, ['ADMIN', 'BAKER']);
   for (const path of ['/admin/bakes', '/admin/bakes/*']) app.use(path, bakers);
   if (!devTools?.openToAll) {
     app.use('/dev/*', (context, next) => {
       if (!devTools) throw new AppError('NOT_FOUND', 404, 'Route not found');
-      return ownerOnly(context, next);
+      return adminOnly(context, next);
     });
   }
 

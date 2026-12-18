@@ -131,7 +131,7 @@ function setup(held?: { reservedQty: number; soldQty: number }) {
 const input = { productId: 'p1', quantity: 12, scheduledOutAt: '2026-12-16T08:30:00.000Z' };
 
 describe('admin bakes access', () => {
-  it('is for bakers and the owner only', async () => {
+  it('is for bakers and the admin only', async () => {
     const { send } = setup();
     expect((await send('/admin/bakes', 'GET')).status).toBe(401);
     for (const role of ['CUSTOMER', 'COUNTER_STAFF', 'SHIPPER'] as const) {
@@ -142,7 +142,7 @@ describe('admin bakes access', () => {
       );
     }
     expect((await send('/admin/bakes', 'GET', 'BAKER')).status).toBe(200);
-    expect((await send('/admin/bakes', 'GET', 'OWNER')).status).toBe(200);
+    expect((await send('/admin/bakes', 'GET', 'ADMIN')).status).toBe(200);
   });
 });
 
@@ -164,15 +164,15 @@ describe('creating and listing batches', () => {
 
   it('rejects bad input and unknown products', async () => {
     const { send } = setup();
-    expect((await send('/admin/bakes', 'POST', 'OWNER', { ...input, quantity: 0 })).status).toBe(
+    expect((await send('/admin/bakes', 'POST', 'ADMIN', { ...input, quantity: 0 })).status).toBe(
       400,
     );
     expect(
-      (await send('/admin/bakes', 'POST', 'OWNER', { ...input, scheduledOutAt: 'tomorrow' }))
+      (await send('/admin/bakes', 'POST', 'ADMIN', { ...input, scheduledOutAt: 'tomorrow' }))
         .status,
     ).toBe(400);
     expect(
-      (await send('/admin/bakes', 'POST', 'OWNER', { ...input, productId: 'nope' })).status,
+      (await send('/admin/bakes', 'POST', 'ADMIN', { ...input, productId: 'nope' })).status,
     ).toBe(404);
   });
 
@@ -185,20 +185,20 @@ describe('creating and listing batches', () => {
 
   it('lists the batches of one Vietnam day', async () => {
     const { send } = setup();
-    await send('/admin/bakes', 'POST', 'OWNER', input);
-    await send('/admin/bakes', 'POST', 'OWNER', {
+    await send('/admin/bakes', 'POST', 'ADMIN', input);
+    await send('/admin/bakes', 'POST', 'ADMIN', {
       ...input,
       scheduledOutAt: '2026-12-17T08:30:00.000Z',
     });
     const today = bakeBatchListSchema.parse(
-      await (await send('/admin/bakes', 'GET', 'OWNER')).json(),
+      await (await send('/admin/bakes', 'GET', 'ADMIN')).json(),
     );
     expect(today.items).toHaveLength(1);
     const other = bakeBatchListSchema.parse(
-      await (await send('/admin/bakes?date=2026-12-17', 'GET', 'OWNER')).json(),
+      await (await send('/admin/bakes?date=2026-12-17', 'GET', 'ADMIN')).json(),
     );
     expect(other.items).toHaveLength(1);
-    expect((await send('/admin/bakes?date=2026-99-99', 'GET', 'OWNER')).status).toBe(400);
+    expect((await send('/admin/bakes?date=2026-99-99', 'GET', 'ADMIN')).status).toBe(400);
   });
 });
 

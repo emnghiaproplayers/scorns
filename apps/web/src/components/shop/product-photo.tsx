@@ -1,6 +1,6 @@
 import { photoUrl } from '@/utils/image';
 
-/** One product photo, or a quiet placeholder while the owner has not added one. */
+/** One product photo, or a quiet placeholder while the admin has not added one. */
 export function ProductPhoto({
   url,
   alt,

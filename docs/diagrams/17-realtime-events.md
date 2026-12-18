@@ -15,7 +15,7 @@ flowchart LR
   subgraph ROOMS["Socket.io rooms"]
     r1["branch:{id}:oven<br/>(public)"]
     r2["order:{code}<br/>(owner of order)"]
-    r3["branch:{id}:staff<br/>(COUNTER, OWNER)"]
+    r3["branch:{id}:staff<br/>(COUNTER, ADMIN)"]
     r4["branch:{id}:kitchen<br/>(BAKER)"]
     r5["user:{id}<br/>(signed-in customer)"]
   end

@@ -1,7 +1,7 @@
 /** Where a person lands after signing in, by role. Pure: the API still guards every area. */
 export function homePathForRole(role: string): string {
   switch (role) {
-    case 'OWNER':
+    case 'ADMIN':
     case 'COUNTER_STAFF':
     case 'BAKER':
       return '/admin';
