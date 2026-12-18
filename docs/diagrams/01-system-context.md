@@ -8,7 +8,7 @@ flowchart LR
   guest(["👤 Guest"])
   customer(["👤 Customer"])
   staff(["👥 Counter staff / Baker / Shipper"])
-  owner(["👑 Owner"])
+  admin(["👑 Admin"])
 
   subgraph SCORNS["🥐 Scorns Platform"]
     direction TB
@@ -35,7 +35,7 @@ flowchart LR
   customer --> web
   customer --> mobile
   staff --> web
-  owner --> web
+  admin --> web
 
   api -- "create payment intent" --> vietqr
   sepay -- "webhook: money in" --> api

@@ -48,12 +48,12 @@ export function StaffHome() {
     <div className="flex flex-col items-center gap-3">
       <p data-testid="signed-in">{auth('signedInAs', { name: user.name })}</p>
       <p className="text-muted-foreground">{t('yourRole', { role: t(`roles.${user.role}`) })}</p>
-      {(user.role === 'OWNER' || user.role === 'BAKER') && (
+      {(user.role === 'ADMIN' || user.role === 'BAKER') && (
         <Link href="/admin/bakes" className="underline underline-offset-4">
           {t('bakes')}
         </Link>
       )}
-      {user.role === 'OWNER' && (
+      {user.role === 'ADMIN' && (
         <Link href="/admin/products" className="underline underline-offset-4">
           {t('products')}
         </Link>

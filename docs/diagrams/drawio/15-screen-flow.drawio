@@ -422,7 +422,7 @@
             </mxGeometry>
           </mxCell>
         </UserObject>
-        <UserObject label="OWNER" mermaidId="e:R-&gt;A02#0" mermaidBaseStyle="curved=1;startArrow=none;endArrow=block;endSize=7;strokeColor=#3B2A1E;html=1;fontSize=16;labelBackgroundColor=#E8E8E88D;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontColor=#3B2A1E;exitX=0;exitY=0.52;entryX=0.5;entryY=0;" mermaidBaseValue="OWNER" id="24">
+        <UserObject label="ADMIN" mermaidId="e:R-&gt;A02#0" mermaidBaseStyle="curved=1;startArrow=none;endArrow=block;endSize=7;strokeColor=#3B2A1E;html=1;fontSize=16;labelBackgroundColor=#E8E8E88D;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontColor=#3B2A1E;exitX=0;exitY=0.52;entryX=0.5;entryY=0;" mermaidBaseValue="ADMIN" id="24">
           <mxCell edge="1" parent="1" source="3" style="curved=1;startArrow=none;endArrow=block;endSize=7;strokeColor=#3B2A1E;html=1;fontSize=16;labelBackgroundColor=#E8E8E88D;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontColor=#3B2A1E;exitX=0;exitY=0.52;entryX=0.5;entryY=0;" target="4">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">

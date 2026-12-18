@@ -210,7 +210,7 @@ describe('who may call what', () => {
     expect((await app.request('/admin/anything', signedInAs('CUSTOMER'))).status).toBe(403);
   });
 
-  it.each(['OWNER', 'COUNTER_STAFF', 'BAKER', 'SHIPPER'] as const)('lets %s in', async (role) => {
+  it.each(['ADMIN', 'COUNTER_STAFF', 'BAKER', 'SHIPPER'] as const)('lets %s in', async (role) => {
     const response = await app.request('/admin/me', signedInAs(role));
     expect(response.status).toBe(200);
     expect(meSchema.parse(await response.json()).role).toBe(role);
@@ -248,7 +248,7 @@ describe('PATCH /me', () => {
 
   it('never lets a role or a phone number through', async () => {
     saved.length = 0;
-    await patch({ name: 'An', role: 'OWNER', phoneNumber: '+84900000000' }, 'CUSTOMER');
+    await patch({ name: 'An', role: 'ADMIN', phoneNumber: '+84900000000' }, 'CUSTOMER');
     expect(saved).toEqual([{ id: 'user-CUSTOMER', input: { name: 'An' } }]);
   });
 });
@@ -278,7 +278,7 @@ describe('/dev/otp-inbox', () => {
 
   it('does not exist outside demo mode, whoever asks', async () => {
     expect((await app.request('/dev/otp-inbox')).status).toBe(404);
-    expect((await app.request('/dev/otp-inbox', signedInAs('OWNER'))).status).toBe(404);
+    expect((await app.request('/dev/otp-inbox', signedInAs('ADMIN'))).status).toBe(404);
   });
 
   it('shows the codes to anyone on a developer machine', async () => {
@@ -286,12 +286,12 @@ describe('/dev/otp-inbox', () => {
     expect(await response.json()).toEqual({ items: [message] });
   });
 
-  it('shows the codes on a public demo to the owner only', async () => {
+  it('shows the codes on a public demo to the admin only', async () => {
     const shared = demo(false);
     expect((await shared.request('/dev/otp-inbox')).status).toBe(401);
     expect((await shared.request('/dev/otp-inbox', signedInAs('BAKER'))).status).toBe(403);
     expect((await shared.request('/dev/otp-inbox', signedInAs('CUSTOMER'))).status).toBe(403);
-    const response = await shared.request('/dev/otp-inbox', signedInAs('OWNER'));
+    const response = await shared.request('/dev/otp-inbox', signedInAs('ADMIN'));
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
   });

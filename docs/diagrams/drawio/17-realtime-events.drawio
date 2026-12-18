@@ -47,7 +47,7 @@
             <mxGeometry height="73" width="179" x="50" y="168" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="branch:{id}:staff&#xa;(COUNTER, OWNER)" mermaidId="n:r3" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#F6EEDC;strokeColor=#8C5A35;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" mermaidBaseValue="branch:{id}:staff&#xa;(COUNTER, OWNER)" id="11">
+        <UserObject label="branch:{id}:staff&#xa;(COUNTER, ADMIN)" mermaidId="n:r3" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#F6EEDC;strokeColor=#8C5A35;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" mermaidBaseValue="branch:{id}:staff&#xa;(COUNTER, ADMIN)" id="11">
           <mxCell parent="8" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#F6EEDC;strokeColor=#8C5A35;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" vertex="1">
             <mxGeometry height="73" width="203" x="38" y="298" as="geometry" />
           </mxCell>

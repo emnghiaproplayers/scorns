@@ -94,7 +94,7 @@
       "COUNTER_STAFF": "Counter staff",
       "BAKER": "Baker",
       "SHIPPER": "Shipper",
-      "OWNER": "Owner",
+      "ADMIN": "Admin",
       "CUSTOMER": "Customer"
     },
     "products": "Manage products",
@@ -119,13 +119,13 @@
     "loading": "Loading…",
     "error": "The inbox could not be loaded.",
     "empty": "No code is still valid.",
-    "ownerOnly": "On the public site only the signed-in owner can read the codes."
+    "adminOnly": "On the public site only the signed-in admin can read the codes."
   },
   "adminProducts": {
     "title": "Products",
     "back": "← Back office",
     "loading": "Loading…",
-    "ownerOnly": "Only the owner can manage products.",
+    "adminOnly": "Only the admin can manage products.",
     "empty": "No products yet.",
     "add": "Add product",
     "edit": "Edit",
@@ -294,7 +294,7 @@
     "title": "Bake schedule",
     "back": "← Back office",
     "loading": "Loading…",
-    "noAccess": "Only the owner and bakers can plan batches.",
+    "noAccess": "Only the admin and bakers can plan batches.",
     "day": "Day",
     "add": "Add batch",
     "empty": "No batches on this day yet.",

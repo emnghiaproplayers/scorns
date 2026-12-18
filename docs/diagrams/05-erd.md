@@ -58,7 +58,7 @@ erDiagram
     String image "nullable"
     String phoneNumber UK "nullable, E.164 +84..."
     Boolean phoneNumberVerified
-    String role "CUSTOMER|COUNTER_STAFF|BAKER|SHIPPER|OWNER"
+    String role "CUSTOMER|COUNTER_STAFF|BAKER|SHIPPER|ADMIN"
     String locale "vi|en"
     String branchId FK "staff only"
     Boolean banned

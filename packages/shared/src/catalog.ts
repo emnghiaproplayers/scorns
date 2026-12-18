@@ -43,7 +43,7 @@ export const productSchema = z.object({
   shelfLifeHours: z.number().int().nullable(),
 });
 
-/** What the owner sees in the admin: everything in the public shape, plus the hidden ones. */
+/** What the admin sees in the admin: everything in the public shape, plus the hidden ones. */
 export const adminProductSchema = productSchema.extend({ isActive: z.boolean() });
 
 export const adminProductListSchema = z.object({ items: z.array(adminProductSchema) });

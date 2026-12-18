@@ -3,8 +3,8 @@ import { BakeAdmin } from '@/components/admin/bake-admin';
 import { requireRole } from '@/services/server-session';
 
 export default async function AdminBakesPage() {
-  // Bakers and the owner plan the oven; everyone else is sent away before anything is drawn.
-  await requireRole(['OWNER', 'BAKER']);
+  // Bakers and the admin plan the oven; everyone else is sent away before anything is drawn.
+  await requireRole(['ADMIN', 'BAKER']);
   const t = await getTranslations('adminBakes');
 
   return (

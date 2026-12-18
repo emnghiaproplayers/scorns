@@ -1,6 +1,6 @@
 # 28 · Sequence and state: plan and run a bake batch (step 2.3)
 
-Use case "Plan the oven" (screen A05, `/admin/bakes`). Bakers and the owner create a batch (product,
+Use case "Plan the oven" (screen A05, `/admin/bakes`). Bakers and the admin create a batch (product,
 portions, time out of the oven), start baking, mark it out, or cancel it. Only products flagged
 `reservable` (the hot flavours such as matcha, bacon or cheese popcorn) can have a batch; plain ones
 are sold at the counter. One bake of 100 is split into one batch per flavour. The product page shows
@@ -10,7 +10,7 @@ the database refuses any row where `reservedQty + soldQty > quantity` (ADR-0005)
 ```mermaid
 sequenceDiagram
   autonumber
-  actor B as Baker or owner
+  actor B as Baker or admin
   participant W as Web (Next.js)
   participant A as API (Hono)
   participant D as PostgreSQL
@@ -18,7 +18,7 @@ sequenceDiagram
 
   B->>W: Open /admin/bakes
   W->>A: GET /api/admin/bakes?date=today
-  A->>A: requireRole OWNER or BAKER
+  A->>A: requireRole ADMIN or BAKER
   A->>D: Batches of the Vietnam day
   A-->>W: List with available = quantity - held - sold
   B->>W: Add a batch (12 matcha croissants, 15:30)

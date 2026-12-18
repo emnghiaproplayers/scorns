@@ -1,6 +1,6 @@
 # 26 · Sequence: manage products with a photo and an audit line (step 2.1)
 
-Use case "Manage products" (screen A07, `/admin/products`). Only the owner may use it; the API checks the
+Use case "Manage products" (screen A07, `/admin/products`). Only the admin may use it; the API checks the
 role on every `/admin/products`, `/admin/categories` and `/admin/uploads` route. A photo goes from the
 browser straight to Cloudinary with parameters the API signed, so the secret never reaches the browser.
 A price change writes one `AuditLog` row in the same transaction as the update.
@@ -8,7 +8,7 @@ A price change writes one `AuditLog` row in the same transaction as the update.
 ```mermaid
 sequenceDiagram
   autonumber
-  actor O as Owner
+  actor O as Admin
   participant W as Web (Next.js)
   participant A as API (Hono)
   participant C as Cloudinary
@@ -16,7 +16,7 @@ sequenceDiagram
 
   O->>W: Open /admin/products
   W->>A: GET /api/admin/products
-  A->>A: requireRole OWNER
+  A->>A: requireRole ADMIN
   A->>D: Read all products, hidden ones too
   A-->>W: 200 list
   O->>W: Add or edit, choose a photo

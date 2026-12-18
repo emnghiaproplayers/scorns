@@ -10,7 +10,7 @@ const settings = z
     DATABASE_URL: z.string().min(1),
     BETTER_AUTH_SECRET: z.string().min(32),
     BETTER_AUTH_URL: z.url(),
-    SEED_OWNER_EMAIL: z.email(),
+    SEED_ADMIN_EMAIL: z.email(),
     SEED_STAFF_PASSWORD: z.string().min(10),
   })
   .parse(process.env);
@@ -23,13 +23,13 @@ const auth = createAuth({
 });
 
 const names = {
-  OWNER: 'Chủ tiệm',
+  ADMIN: 'Quản trị viên',
   COUNTER_STAFF: 'Nhân viên quầy',
   BAKER: 'Thợ bếp',
   SHIPPER: 'Shipper',
 };
 const emails = {
-  OWNER: settings.SEED_OWNER_EMAIL.toLowerCase(),
+  ADMIN: settings.SEED_ADMIN_EMAIL.toLowerCase(),
   COUNTER_STAFF: 'counter@scorns.local',
   BAKER: 'baker@scorns.local',
   SHIPPER: 'shipper@scorns.local',

@@ -12,7 +12,7 @@
             <mxGeometry height="54" width="253" x="35" y="45" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="alert owner · AuditLog" mermaidId="n:k2" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#F6EEDC;strokeColor=#8C5A35;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" mermaidBaseValue="alert owner · AuditLog" id="4">
+        <UserObject label="alert admin · AuditLog" mermaidId="n:k2" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#F6EEDC;strokeColor=#8C5A35;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" mermaidBaseValue="alert admin · AuditLog" id="4">
           <mxCell parent="2" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#F6EEDC;strokeColor=#8C5A35;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" vertex="1">
             <mxGeometry height="54" width="221" x="435" y="45" as="geometry" />
           </mxCell>

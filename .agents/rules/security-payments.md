@@ -5,7 +5,7 @@ description: Security, auth, payments, OTP and privacy rules. Use when touching 
 
 # Security, payments & privacy
 
-- Authorization is checked in the API with `requireRole`. UI hiding is cosmetic only. Owner-only data (ingredient prices, costs, margins, audit logs) must never appear in responses for other roles: BAKER sees recipes without prices.
+- Authorization is checked in the API with `requireRole`. UI hiding is cosmetic only. Admin-only data (ingredient prices, costs, margins, audit logs) must never appear in responses for other roles: BAKER sees recipes without prices.
 - Better Auth session cookies are httpOnly, Secure, SameSite=Lax, and served first-party via Next.js rewrites. Mobile uses SecureStore.
 - OTP: 6 digits, 5 min expiry, max 3 sends per 10 min per phone, lock 15 min after 5 wrong attempts. Normalise VN numbers to E.164 (`+84`). Show codes only via `DevOtpSender` when `DEMO_MODE=true`.
 - SePay webhook: verify the configured auth (API key / HMAC) using a constant-time comparison. Store the raw payload. Be idempotent. Match the order by `SCN<code>` in the transfer content **and** require amount ≥ total.

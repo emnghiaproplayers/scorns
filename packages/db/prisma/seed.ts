@@ -12,7 +12,7 @@ if (!connectionString) throw new Error('DATABASE_URL is required to seed the dat
 const prisma = createPrismaClient(connectionString);
 
 // Idempotent and non-destructive: rows are created when missing and never overwritten, because this
-// runs on every deploy and must not undo what the owner edits in the admin screens.
+// runs on every deploy and must not undo what the admin edits in the admin screens.
 const { openingHours } = branch;
 let shop = await prisma.branch.upsert({
   where: { slug: branch.slug },

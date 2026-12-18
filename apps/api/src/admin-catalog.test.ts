@@ -127,7 +127,7 @@ function setup() {
 }
 
 describe('admin catalogue access', () => {
-  it('is for the owner only', async () => {
+  it('is for the admin only', async () => {
     const { send } = setup();
     expect((await send('/admin/products', 'GET')).status).toBe(401);
     for (const role of ['CUSTOMER', 'COUNTER_STAFF', 'BAKER', 'SHIPPER'] as const) {
@@ -135,20 +135,20 @@ describe('admin catalogue access', () => {
       expect((await send('/admin/products', 'POST', role, input)).status).toBe(403);
       expect((await send('/admin/uploads/sign', 'POST', role)).status).toBe(403);
     }
-    expect((await send('/admin/products', 'GET', 'OWNER')).status).toBe(200);
+    expect((await send('/admin/products', 'GET', 'ADMIN')).status).toBe(200);
   });
 });
 
 describe('admin products', () => {
   it('creates a product and lists it', async () => {
     const { send } = setup();
-    const created = await send('/admin/products', 'POST', 'OWNER', input);
+    const created = await send('/admin/products', 'POST', 'ADMIN', input);
     expect(created.status).toBe(201);
     const product = adminProductSchema.parse(await created.json());
     expect(product.slug).toBe('butter-croissant');
     expect(product.reheat).toHaveLength(1);
     const list = adminProductListSchema.parse(
-      await (await send('/admin/products', 'GET', 'OWNER')).json(),
+      await (await send('/admin/products', 'GET', 'ADMIN')).json(),
     );
     expect(list.items).toHaveLength(1);
   });
@@ -156,16 +156,16 @@ describe('admin products', () => {
   it('rejects input missing a language or with a bad slug', async () => {
     const { send } = setup();
     const noEnglish = { ...input, name: { vi: 'Bánh', en: ' ' } };
-    expect((await send('/admin/products', 'POST', 'OWNER', noEnglish)).status).toBe(400);
+    expect((await send('/admin/products', 'POST', 'ADMIN', noEnglish)).status).toBe(400);
     expect(
-      (await send('/admin/products', 'POST', 'OWNER', { ...input, slug: 'Bad Slug' })).status,
+      (await send('/admin/products', 'POST', 'ADMIN', { ...input, slug: 'Bad Slug' })).status,
     ).toBe(400);
     expect(
-      (await send('/admin/products', 'POST', 'OWNER', { ...input, priceVnd: -1 })).status,
+      (await send('/admin/products', 'POST', 'ADMIN', { ...input, priceVnd: -1 })).status,
     ).toBe(400);
     expect(
       (
-        await send('/admin/products', 'POST', 'OWNER', {
+        await send('/admin/products', 'POST', 'ADMIN', {
           ...input,
           imageUrls: ['http://x.test/a.jpg'],
         })
@@ -173,18 +173,18 @@ describe('admin products', () => {
     ).toBe(400);
   });
 
-  it('writes one audit line when the price changes, naming the owner', async () => {
+  it('writes one audit line when the price changes, naming the admin', async () => {
     const { send, audits } = setup();
     const created = adminProductSchema.parse(
-      await (await send('/admin/products', 'POST', 'OWNER', input)).json(),
+      await (await send('/admin/products', 'POST', 'ADMIN', input)).json(),
     );
-    const response = await send(`/admin/products/${created.id}`, 'PATCH', 'OWNER', {
+    const response = await send(`/admin/products/${created.id}`, 'PATCH', 'ADMIN', {
       priceVnd: 35_000,
     });
     expect(response.status).toBe(200);
     expect(audits).toEqual([
       {
-        actorId: 'user-OWNER',
+        actorId: 'user-ADMIN',
         action: 'PRODUCT_PRICE_CHANGED',
         before: { priceVnd: 30_000 },
         after: { priceVnd: 35_000 },
@@ -195,28 +195,28 @@ describe('admin products', () => {
   it('writes no audit line for other edits or an unchanged price', async () => {
     const { send, audits } = setup();
     const created = adminProductSchema.parse(
-      await (await send('/admin/products', 'POST', 'OWNER', input)).json(),
+      await (await send('/admin/products', 'POST', 'ADMIN', input)).json(),
     );
-    await send(`/admin/products/${created.id}`, 'PATCH', 'OWNER', {
+    await send(`/admin/products/${created.id}`, 'PATCH', 'ADMIN', {
       name: { vi: 'Mới', en: 'New' },
     });
-    await send(`/admin/products/${created.id}`, 'PATCH', 'OWNER', { priceVnd: 30_000 });
+    await send(`/admin/products/${created.id}`, 'PATCH', 'ADMIN', { priceVnd: 30_000 });
     expect(audits).toEqual([]);
   });
 
   it('answers 404 for an unknown product and 400 for an empty update', async () => {
     const { send } = setup();
-    expect((await send('/admin/products/nope', 'PATCH', 'OWNER', { priceVnd: 1 })).status).toBe(
+    expect((await send('/admin/products/nope', 'PATCH', 'ADMIN', { priceVnd: 1 })).status).toBe(
       404,
     );
-    expect((await send('/admin/products/nope', 'PATCH', 'OWNER', {})).status).toBe(400);
+    expect((await send('/admin/products/nope', 'PATCH', 'ADMIN', {})).status).toBe(400);
   });
 });
 
 describe('POST /admin/uploads/sign', () => {
-  it('gives the owner signed parameters and no secret', async () => {
+  it('gives the admin signed parameters and no secret', async () => {
     const { send } = setup();
-    const response = await send('/admin/uploads/sign', 'POST', 'OWNER');
+    const response = await send('/admin/uploads/sign', 'POST', 'ADMIN');
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body).toMatchObject({ cloudName: 'demo', apiKey: 'k', folder: 'scorns/products' });

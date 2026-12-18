@@ -71,14 +71,14 @@ export type ApiSources = {
     get: (actor: Me, id: string) => Promise<Order | null>;
     list: (actor: Me) => Promise<Order[]>;
   };
-  /** Bakers and the owner plan and run the day's batches. `actor` is the signed-in staff member. */
+  /** Bakers and the admin plan and run the day's batches. `actor` is the signed-in staff member. */
   adminBakes: {
     list: (actor: Me, query: BakeQuery) => Promise<BakeBatch[]>;
     create: (actor: Me, input: BakeBatchInput) => Promise<BakeBatch>;
     update: (actor: Me, id: string, input: BakeBatchUpdate) => Promise<BakeBatch>;
     act: (actor: Me, id: string, action: BatchAction) => Promise<BakeBatch>;
   };
-  /** Owner-only catalogue management. `actorId` is who to blame in the audit log. */
+  /** Admin-only catalogue management. `actorId` is who to blame in the audit log. */
   adminCatalog: {
     listProducts: () => Promise<AdminProduct[]>;
     createProduct: (actorId: string, input: ProductInput) => Promise<AdminProduct>;
@@ -175,7 +175,7 @@ const otpInboxRoute = createRoute({
   responses: {
     200: json(otpInboxSchema, 'Codes that would have been sent by SMS'),
     401: json(errorSchema, 'Not signed in'),
-    403: json(errorSchema, 'Only the owner may read the codes here'),
+    403: json(errorSchema, 'Only the admin may read the codes here'),
     404: json(errorSchema, 'Not a demo deployment'),
   },
 });
@@ -185,17 +185,17 @@ const body = <T extends z.ZodType>(schema: T) => ({
   content: { 'application/json': { schema } },
   required: true as const,
 });
-const ownerErrors = {
+const adminErrors = {
   400: json(errorSchema, 'Invalid input'),
   401: json(errorSchema, 'Not signed in'),
-  403: json(errorSchema, 'Only the owner may do this'),
+  403: json(errorSchema, 'Only the admin may do this'),
 };
 
 const adminProductsRoute = createRoute({
   method: 'get',
   path: '/admin/products',
   tags: ['Admin catalog'],
-  responses: { 200: json(adminProductListSchema, 'All products, hidden ones too'), ...ownerErrors },
+  responses: { 200: json(adminProductListSchema, 'All products, hidden ones too'), ...adminErrors },
 });
 
 const createProductRoute = createRoute({
@@ -205,7 +205,7 @@ const createProductRoute = createRoute({
   request: { body: body(productInputSchema) },
   responses: {
     201: json(adminProductSchema, 'The new product'),
-    ...ownerErrors,
+    ...adminErrors,
     404: json(errorSchema, 'Unknown category'),
     409: json(errorSchema, 'Slug already used'),
   },
@@ -218,7 +218,7 @@ const updateProductRoute = createRoute({
   request: { params: idParam, body: body(productUpdateSchema) },
   responses: {
     200: json(adminProductSchema, 'The product, as saved'),
-    ...ownerErrors,
+    ...adminErrors,
     404: json(errorSchema, 'Unknown product or category'),
     409: json(errorSchema, 'Slug already used'),
   },
@@ -231,7 +231,7 @@ const createCategoryRoute = createRoute({
   request: { body: body(categoryInputSchema) },
   responses: {
     201: json(categorySchema, 'The new category'),
-    ...ownerErrors,
+    ...adminErrors,
     409: json(errorSchema, 'Slug already used'),
   },
 });
@@ -243,7 +243,7 @@ const updateCategoryRoute = createRoute({
   request: { params: idParam, body: body(categoryUpdateSchema) },
   responses: {
     200: json(categorySchema, 'The category, as saved'),
-    ...ownerErrors,
+    ...adminErrors,
     404: json(errorSchema, 'Unknown category'),
     409: json(errorSchema, 'Slug already used'),
   },
@@ -252,7 +252,7 @@ const updateCategoryRoute = createRoute({
 const bakeErrors = {
   400: json(errorSchema, 'Invalid input'),
   401: json(errorSchema, 'Not signed in'),
-  403: json(errorSchema, 'Only bakers and the owner may do this'),
+  403: json(errorSchema, 'Only bakers and the admin may do this'),
 };
 
 const bakesRoute = createRoute({
@@ -345,7 +345,7 @@ const signUploadRoute = createRoute({
   responses: {
     200: json(uploadSignatureSchema, 'Signed parameters for one Cloudinary upload'),
     401: json(errorSchema, 'Not signed in'),
-    403: json(errorSchema, 'Only the owner may do this'),
+    403: json(errorSchema, 'Only the admin may do this'),
     503: json(errorSchema, 'Image upload is not configured'),
   },
 });

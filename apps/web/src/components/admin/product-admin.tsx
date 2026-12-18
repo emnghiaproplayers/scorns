@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ApiError, fetchAdminProducts } from '@/services/admin-catalog';
 
-/** The owner's list of products. The form opens over it as a dialog, so the page never reloads. */
+/** The admin's list of products. The form opens over it as a dialog, so the page never reloads. */
 export function ProductAdmin() {
   const t = useTranslations('adminProducts');
   const common = useTranslations('admin');
@@ -30,7 +30,7 @@ export function ProductAdmin() {
   if (products.isPending || status === 401) {
     return <p className="text-muted-foreground">{t('loading')}</p>;
   }
-  if (status === 403) return <p className="text-destructive">{t('ownerOnly')}</p>;
+  if (status === 403) return <p className="text-destructive">{t('adminOnly')}</p>;
   if (products.isError) return <p className="text-destructive">{common('error')}</p>;
 
   return (

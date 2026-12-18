@@ -80,7 +80,7 @@ sequenceDiagram
   else CUSTOMER
     A-->>W: 200 role CUSTOMER
     W-->>U: Shop (/)
-  else OWNER, COUNTER_STAFF, BAKER or SHIPPER
+  else ADMIN, COUNTER_STAFF, BAKER or SHIPPER
     A-->>W: 200 with the role
     W-->>U: Back office (/admin)
   end

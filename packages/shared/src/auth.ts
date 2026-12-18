@@ -2,8 +2,8 @@
 import { z } from 'zod';
 import { LOCALES } from './locales';
 
-export const USER_ROLES = ['CUSTOMER', 'COUNTER_STAFF', 'BAKER', 'SHIPPER', 'OWNER'] as const;
-export const STAFF_ROLES = ['COUNTER_STAFF', 'BAKER', 'SHIPPER', 'OWNER'] as const;
+export const USER_ROLES = ['CUSTOMER', 'COUNTER_STAFF', 'BAKER', 'SHIPPER', 'ADMIN'] as const;
+export const STAFF_ROLES = ['COUNTER_STAFF', 'BAKER', 'SHIPPER', 'ADMIN'] as const;
 
 export const userRoleSchema = z.enum(USER_ROLES);
 export type UserRole = z.infer<typeof userRoleSchema>;

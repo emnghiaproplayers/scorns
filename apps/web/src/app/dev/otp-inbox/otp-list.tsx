@@ -18,7 +18,7 @@ export function OtpList() {
     queryKey: ['otp-inbox'],
     queryFn: async () => {
       const response = await api.dev['otp-inbox'].$get();
-      // 401 and 403 are answers, not failures: this demo shows the codes to the owner only.
+      // 401 and 403 are answers, not failures: this demo shows the codes to the admin only.
       const status: number = response.status;
       if (status === 401 || status === 403) return null;
       if (!response.ok) throw new Error(`OTP inbox failed with ${status}`);
@@ -29,7 +29,7 @@ export function OtpList() {
 
   if (inbox.isPending) return <p aria-live="polite">{t.loading}</p>;
   if (inbox.isError) return <p className="text-destructive">{t.error}</p>;
-  if (inbox.data === null) return <p role="alert">{t.ownerOnly}</p>;
+  if (inbox.data === null) return <p role="alert">{t.adminOnly}</p>;
   if (inbox.data.items.length === 0) return <p>{t.empty}</p>;
 
   return (
