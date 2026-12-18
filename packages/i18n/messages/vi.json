@@ -364,6 +364,7 @@
     "find": "Tìm",
     "soundOn": "Chuông đang bật",
     "soundOff": "Bật chuông",
+    "pickupDone": "Đã giao đơn {code} cho khách.",
     "pickupNotFound": "Hôm nay không có đơn {code}.",
     "pickupNotReady": "Đơn {code} đang ở trạng thái {status}: chưa giao được.",
     "column": {

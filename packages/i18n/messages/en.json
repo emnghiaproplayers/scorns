@@ -364,6 +364,7 @@
     "find": "Find",
     "soundOn": "Bell on",
     "soundOff": "Turn bell on",
+    "pickupDone": "Order {code} handed over.",
     "pickupNotFound": "No order {code} today.",
     "pickupNotReady": "Order {code} is {status}: it cannot be handed over yet.",
     "column": {

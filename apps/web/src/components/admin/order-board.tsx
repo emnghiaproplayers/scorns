@@ -163,7 +163,10 @@ export function OrderBoard({ apiOrigin }: { apiOrigin: string }) {
       {pickupSeen && (
         <div role="status" className="rounded-md border bg-card p-3" data-testid="pickup-result">
           {!match && <p>{t('pickupNotFound', { code: pickupSeen })}</p>}
-          {match && match.status !== 'READY' && (
+          {match?.status === 'PICKED_UP' && (
+            <p className="text-success">{t('pickupDone', { code: match.code })}</p>
+          )}
+          {match && match.status !== 'READY' && match.status !== 'PICKED_UP' && (
             <p>
               {t('pickupNotReady', {
                 code: match.code,

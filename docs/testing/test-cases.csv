@@ -105,5 +105,5 @@ TC-COUNTER-004,A step that skips ahead is refused,API,P0,Passed,2.7,COUNTER,Vite
 TC-COUNTER-005,Two people pressing the same button on a real database,Integration,P0,Passed,2.7,COUNTER,pnpm test:concurrency,Exactly one press wins; reserved 0 and sold 2 after hand-over,Two PREPARE at once then READY then PICKUP,Dev database,Yes,2026-12-18,
 TC-COUNTER-006,A no-show gives the portions back,API,P1,Passed,2.7,COUNTER,Vitest,reservedQty lowered; status NO_SHOW,NO_SHOW on a READY order,Ready order,Yes,2026-12-18,
 TC-COUNTER-007,The staff socket token expires and cannot be forged,Unit,P1,Passed,2.7,COUNTER,Vitest,Valid for an hour; forged or old tokens refused,checkStaff with +59 and +61 minutes and a bad proof,None,Yes,2026-12-18,
-TC-COUNTER-008,The pickup code finds a ready order and hands it over,Manual,P1,Not run,2.7,COUNTER,Browser,Order handed over without leaving the board,Type the code of a Ready order and press Hand over,Ready order,No,,
+TC-COUNTER-008,The pickup code finds a ready order and hands it over,Manual,P1,Passed,2.7,COUNTER,Browser,Order handed over without leaving the board,Type the code of a Ready order and press Hand over,Ready order,No,2026-12-18,
 TC-COUNTER-009,The slip prints without the controls,Manual,P2,Not run,2.7,COUNTER,Browser,Print preview shows the slip only,Press Print slip on the order page,Any order,No,,
