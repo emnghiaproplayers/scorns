@@ -581,7 +581,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
   - Làm: giỏ hàng phía client; `POST /orders` kiểm tra bằng Zod, khóa suất bằng UPDATE có điều kiện, `holdExpiresAt`; đơn nhận tại tiệm. Đơn có suất giữ trước chỉ cho trả online (không tiền mặt); sau khi bếp xác nhận thì khách không hủy được.
   - Kiểm tra: **test API "song song"**: 20 request cùng giữ 1 cái từ mẻ còn 5 thì đúng 5 thành công. Unit test máy trạng thái đơn xanh.
   - 🎓 Race condition và vì sao "đọc rồi mới ghi" thì sai.
-- [ ] **2.5 Thanh toán SePay + VietQR** (W06, W07)
+- [x] **2.5 Thanh toán SePay + VietQR** (W06, W07)
   - Làm: adapter `PaymentProvider` + `SepayProvider`, trang QR có đếm ngược, webhook idempotent, phát `payment:received`; script `pnpm webhook:simulate`; hướng dẫn cloudflared.
   - Kiểm tra: dùng "Giả lập giao dịch" trên dashboard SePay Test thì trong vài giây trang W07 tự chuyển "Đã thanh toán"; gửi trùng webhook thì DB chỉ có 1 `Payment` (có test).
 - [ ] **2.6 Hết hạn giữ suất**
