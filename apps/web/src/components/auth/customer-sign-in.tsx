@@ -49,13 +49,9 @@ export function CustomerSignIn({ phoneEnabled }: { phoneEnabled: boolean }) {
         <>
           <h2 className="text-2xl">{t('staffTitle')}</h2>
           <StaffSignIn />
-          <button
-            type="button"
-            className="underline underline-offset-4"
-            onClick={() => setStaff(false)}
-          >
+          <Button variant="outline" className="w-full" onClick={() => setStaff(false)}>
             {t('customerLink')}
-          </button>
+          </Button>
         </>
       ) : (
         <>
@@ -66,13 +62,12 @@ export function CustomerSignIn({ phoneEnabled }: { phoneEnabled: boolean }) {
               <PhoneSignIn />
             </>
           )}
-          <button
-            type="button"
-            className="text-muted-foreground underline underline-offset-4"
-            onClick={() => setStaff(true)}
-          >
-            {t('staffLink')}
-          </button>
+          {/* Staff are told apart from customers by a clear button, not a hidden link. */}
+          <div className="flex w-full flex-col gap-2 border-t pt-4">
+            <Button variant="outline" className="w-full" onClick={() => setStaff(true)}>
+              {t('staffLink')}
+            </Button>
+          </div>
         </>
       )}
       {failed && (
