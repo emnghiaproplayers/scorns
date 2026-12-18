@@ -47,6 +47,12 @@ import {
   orderInputSchema,
   orderListSchema,
   orderSchema,
+  type StaffOrderAction,
+  type StaffOrderDetail,
+  type StaffOrderList,
+  staffOrderActionBodySchema,
+  staffOrderDetailSchema,
+  staffOrderListSchema,
 } from './orders';
 
 /** What the API application has to provide for the routes to work. */
@@ -77,6 +83,12 @@ export type ApiSources = {
     create: (actor: Me, input: BakeBatchInput) => Promise<BakeBatch>;
     update: (actor: Me, id: string, input: BakeBatchUpdate) => Promise<BakeBatch>;
     act: (actor: Me, id: string, action: BatchAction) => Promise<BakeBatch>;
+  };
+  /** The counter's view of today's orders. `actor` is the signed-in staff member. */
+  adminOrders: {
+    list: (actor: Me) => Promise<StaffOrderList>;
+    get: (actor: Me, code: string) => Promise<StaffOrderDetail | null>;
+    act: (actor: Me, code: string, action: StaffOrderAction) => Promise<StaffOrderDetail>;
   };
   /** Admin-only catalogue management. `actorId` is who to blame in the audit log. */
   adminCatalog: {
@@ -301,6 +313,47 @@ const bakeActionRoute = createRoute({
   },
 });
 
+const codeParam = z.object({ code: z.string().min(1).max(16) });
+const counterErrors = {
+  401: json(errorSchema, 'Not signed in'),
+  403: json(errorSchema, 'Only the counter staff and the admin may do this'),
+};
+
+const staffOrdersRoute = createRoute({
+  method: 'get',
+  path: '/admin/orders',
+  tags: ['Admin orders'],
+  responses: {
+    200: json(staffOrderListSchema, "Today's orders for the counter"),
+    ...counterErrors,
+  },
+});
+
+const staffOrderRoute = createRoute({
+  method: 'get',
+  path: '/admin/orders/{code}',
+  tags: ['Admin orders'],
+  request: { params: codeParam },
+  responses: {
+    200: json(staffOrderDetailSchema, 'One order with its history'),
+    ...counterErrors,
+    404: json(errorSchema, 'Unknown order'),
+  },
+});
+
+const staffOrderActionRoute = createRoute({
+  method: 'post',
+  path: '/admin/orders/{code}/action',
+  tags: ['Admin orders'],
+  request: { params: codeParam, body: body(staffOrderActionBodySchema) },
+  responses: {
+    200: json(staffOrderDetailSchema, 'The order after the step'),
+    ...counterErrors,
+    404: json(errorSchema, 'Unknown order'),
+    409: json(errorSchema, 'That step is not allowed from the current status'),
+  },
+});
+
 const orderErrors = {
   400: json(errorSchema, 'Invalid input'),
   401: json(errorSchema, 'Not signed in'),
@@ -362,6 +415,7 @@ export function createRoutes({
   catalog,
   adminCatalog,
   adminBakes,
+  adminOrders,
   orders,
 }: ApiSources) {
   const app = new OpenAPIHono({
@@ -459,6 +513,29 @@ export function createRoutes({
       const { id } = context.req.valid('param');
       const { action } = context.req.valid('json');
       return context.json(await adminBakes.act(user, id, action), 200);
+    })
+    .openapi(staffOrdersRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      context.header('Cache-Control', 'no-store');
+      return context.json(await adminOrders.list(user), 200);
+    })
+    .openapi(staffOrderRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      context.header('Cache-Control', 'no-store');
+      const order = await adminOrders.get(user, context.req.valid('param').code);
+      if (!order) {
+        return context.json({ error: { code: 'NOT_FOUND', message: 'Order not found' } }, 404);
+      }
+      return context.json(order, 200);
+    })
+    .openapi(staffOrderActionRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      const { code } = context.req.valid('param');
+      const { action } = context.req.valid('json');
+      return context.json(await adminOrders.act(user, code, action), 200);
     })
     .openapi(createOrderRoute, async (context) => {
       const user = await currentUser(context.req.raw.headers);

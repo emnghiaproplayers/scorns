@@ -1,8 +1,10 @@
 // Proves on a real Postgres that portions cannot be over-held: 20 customers ask at once for the one
 // portion each from a batch that has only 5. Exactly 5 must succeed. Run by hand against the dev
 // database: `pnpm test:concurrency`. Then it lets the holds run out and checks that the portions come
-// back exactly once, even when the sweep runs twice at the same time. It cleans up its own rows.
+// back exactly once, even when the sweep runs twice at the same time. Last it walks a paid order through
+// the counter steps, twice at once, and checks the portions turn from held into sold. It cleans up its own rows.
 import { createPrismaClient } from '@scorns/db';
+import { createAdminOrderRepository } from '../src/repositories/admin-order-repository';
 import { createOrderRepository } from '../src/repositories/order-repository';
 import { createOrderService } from '../src/services/order-service';
 
@@ -78,6 +80,25 @@ try {
     throw new Error('EXPIRY: portions were not given back exactly once');
   }
   console.log('OK: the', PORTIONS, 'abandoned holds expired once and the portions are free again');
+
+  // The counter: two people press "start preparing" at once on a paid order of 2 portions.
+  const mine = await service.create(actor, { items: [{ bakeBatchId: batch.id, quantity: 2 }] });
+  await prisma.order.update({ where: { code: mine.code }, data: { status: 'PAID' } });
+  const counter = createAdminOrderRepository(prisma);
+  const both = await Promise.all([
+    counter.change(mine.code, 'PAID', 'PREPARING', user.id),
+    counter.change(mine.code, 'PAID', 'PREPARING', user.id),
+  ]);
+  if (both.filter(Boolean).length !== 1) throw new Error('COUNTER: both presses won');
+  await counter.change(mine.code, 'PREPARING', 'READY', user.id);
+  await counter.change(mine.code, 'READY', 'PICKED_UP', user.id);
+  const handed = await prisma.bakeBatch.findUniqueOrThrow({ where: { id: batch.id } });
+  const lines = await prisma.orderStatusHistory.count({ where: { orderId: mine.id } });
+  console.log({ reservedQty: handed.reservedQty, soldQty: handed.soldQty, historyLines: lines });
+  if (handed.reservedQty !== 0 || handed.soldQty !== 2 || lines !== 4) {
+    throw new Error('COUNTER: portions or history are wrong after the hand-over');
+  }
+  console.log('OK: one press won, and the 2 held portions became sold');
 } finally {
   await prisma.order.deleteMany({ where: { userId: user.id } });
   await prisma.bakeBatch.delete({ where: { id: batch.id } });

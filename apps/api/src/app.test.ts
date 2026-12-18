@@ -75,6 +75,7 @@ const adminBakes = {
   act: notUsedHere,
 };
 
+const adminOrders = { list: notUsedHere, get: notUsedHere, act: notUsedHere };
 const person = (role: Me['role']): Me => ({
   id: `user-${role}`,
   name: role,
@@ -103,6 +104,7 @@ const app = createApp({
   catalog: createCatalogService(repository, noBatches),
   adminCatalog,
   adminBakes,
+  adminOrders,
   orders: { create: notUsedHere, get: notUsedHere, list: notUsedHere },
   webOrigins: ['http://localhost:8081'],
 });
@@ -272,6 +274,7 @@ describe('/dev/otp-inbox', () => {
       catalog: createCatalogService(repository, noBatches),
       adminCatalog,
       adminBakes,
+      adminOrders,
       orders: { create: notUsedHere, get: notUsedHere, list: notUsedHere },
       devTools: { otpInbox: () => [message], openToAll },
     });

@@ -98,7 +98,8 @@
       "CUSTOMER": "Khách hàng"
     },
     "products": "Quản lý sản phẩm",
-    "bakes": "Lịch mẻ nướng"
+    "bakes": "Lịch mẻ nướng",
+    "orders": "Bảng đơn hàng"
   },
   "profile": {
     "welcomeTitle": "Chào mừng đến Scorns",
@@ -351,6 +352,41 @@
       "busy": "Đang có nhiều người cùng giữ suất, hãy thử lại sau ít giây.",
       "failed": "Không giữ được suất, hãy thử lại."
     }
+  },
+  "adminOrders": {
+    "title": "Đơn hàng",
+    "back": "← Trang quản trị",
+    "backToBoard": "← Bảng đơn",
+    "loading": "Đang tải…",
+    "noAccess": "Chỉ nhân viên quầy và quản trị viên xem được đơn hàng.",
+    "notFound": "Không có đơn nào với mã này.",
+    "pickupCode": "Mã nhận hàng",
+    "find": "Tìm",
+    "soundOn": "Chuông đang bật",
+    "soundOff": "Bật chuông",
+    "pickupNotFound": "Hôm nay không có đơn {code}.",
+    "pickupNotReady": "Đơn {code} đang ở trạng thái {status}: chưa giao được.",
+    "column": {
+      "PAID": "Đã thanh toán",
+      "PREPARING": "Đang chuẩn bị",
+      "READY": "Sẵn sàng",
+      "DONE": "Xong hôm nay"
+    },
+    "columnEmpty": "Chưa có đơn.",
+    "action": {
+      "PREPARE": "Bắt đầu chuẩn bị",
+      "READY": "Báo sẵn sàng",
+      "PICKUP": "Giao cho khách",
+      "NO_SHOW": "Khách không đến"
+    },
+    "stepRefused": "Chưa thể làm bước này: có thể người khác vừa đổi đơn. Bảng đã được làm mới.",
+    "stepFailed": "Không đổi được đơn. Bạn thử lại nhé.",
+    "customer": "Khách",
+    "placedAt": "Đặt lúc {time}",
+    "history": "Lịch sử",
+    "byStaff": "bởi nhân viên",
+    "bySystem": "bởi hệ thống",
+    "print": "In phiếu"
   },
   "order": {
     "label": "Đơn hàng",

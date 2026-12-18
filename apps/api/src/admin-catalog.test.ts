@@ -115,6 +115,7 @@ function setup() {
     },
     adminCatalog: createAdminCatalogService(repository, sign),
     adminBakes: { list: async () => [], create: notUsed, update: notUsed, act: notUsed },
+    adminOrders: { list: notUsed, get: notUsed, act: notUsed },
     orders: { create: notUsed, get: notUsed, list: notUsed },
   });
   const send = (path: string, method: string, role?: Me['role'], body?: unknown) =>

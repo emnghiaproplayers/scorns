@@ -16,6 +16,7 @@ export type AppDependencies = Pick<
   | 'catalog'
   | 'adminCatalog'
   | 'adminBakes'
+  | 'adminOrders'
   | 'orders'
   | 'currentUser'
   | 'updateProfile'
@@ -37,6 +38,7 @@ export function createApp({
   catalog,
   adminCatalog,
   adminBakes,
+  adminOrders,
   orders,
   currentUser,
   updateProfile,
@@ -118,6 +120,9 @@ export function createApp({
   // Planning the oven is for the people who bake: the admin and bakers.
   const bakers = requireRole(currentUser, ['ADMIN', 'BAKER']);
   for (const path of ['/admin/bakes', '/admin/bakes/*']) app.use(path, bakers);
+  // The order board is for the counter and the admin.
+  const counter = requireRole(currentUser, ['ADMIN', 'COUNTER_STAFF']);
+  for (const path of ['/admin/orders', '/admin/orders/*']) app.use(path, counter);
   if (!devTools?.openToAll) {
     app.use('/dev/*', (context, next) => {
       if (!devTools) throw new AppError('NOT_FOUND', 404, 'Route not found');
@@ -132,6 +137,7 @@ export function createApp({
       catalog,
       adminCatalog,
       adminBakes,
+      adminOrders,
       orders,
       currentUser,
       updateProfile,

@@ -6,11 +6,13 @@ import { createCloudinarySigner } from '../adapters/cloudinary-signer';
 import { createSepayProvider } from '../adapters/sepay-provider';
 import { createOrderWatch } from '../realtime/order-watch';
 import { createAdminCatalogRepository } from '../repositories/admin-catalog-repository';
+import { createAdminOrderRepository } from '../repositories/admin-order-repository';
 import { createBakeRepository } from '../repositories/bake-repository';
 import { createCatalogRepository } from '../repositories/catalog-repository';
 import { createOrderRepository } from '../repositories/order-repository';
 import { createPaymentRepository } from '../repositories/payment-repository';
 import { createAdminCatalogService } from '../services/admin-catalog-service';
+import { createAdminOrderService } from '../services/admin-order-service';
 import { createBakeService } from '../services/bake-service';
 import { createCatalogService } from '../services/catalog-service';
 import { createHoldSweep, createOrderService } from '../services/order-service';
@@ -75,7 +77,10 @@ export const orderWatch = createOrderWatch(
 );
 
 /** Set by server.ts once the realtime server exists. */
-export const hooks: { onExpired: (orderId: string) => void } = { onExpired: () => {} };
+export const hooks: {
+  onExpired: (orderId: string) => void;
+  onStaffChange: (orderId: string, status: string) => void;
+} = { onExpired: () => {}, onStaffChange: () => {} };
 const onExpired = (orderId: string) => hooks.onExpired(orderId);
 
 export const orders: ApiSources['orders'] = prisma
@@ -85,6 +90,15 @@ export const orders: ApiSources['orders'] = prisma
       onExpired,
     })
   : { create: unavailable, get: unavailable, list: unavailable };
+
+export const adminOrders: ApiSources['adminOrders'] = prisma
+  ? createAdminOrderService(
+      createAdminOrderRepository(prisma),
+      undefined,
+      () => orderWatch.signStaff(),
+      (orderId, status) => hooks.onStaffChange(orderId, status),
+    )
+  : { list: unavailable, get: unavailable, act: unavailable };
 
 export const sweepHolds = prisma
   ? createHoldSweep(createOrderRepository(prisma), undefined, onExpired)

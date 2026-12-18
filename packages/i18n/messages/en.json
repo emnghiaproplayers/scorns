@@ -98,7 +98,8 @@
       "CUSTOMER": "Customer"
     },
     "products": "Manage products",
-    "bakes": "Bake schedule"
+    "bakes": "Bake schedule",
+    "orders": "Orders board"
   },
   "profile": {
     "welcomeTitle": "Welcome to Scorns",
@@ -351,6 +352,41 @@
       "busy": "Many people are holding at once, please try again in a few seconds.",
       "failed": "Could not hold the portions, please try again."
     }
+  },
+  "adminOrders": {
+    "title": "Orders",
+    "back": "← Back office",
+    "backToBoard": "← Order board",
+    "loading": "Loading…",
+    "noAccess": "Only the counter staff and the admin can see orders.",
+    "notFound": "There is no order with this code.",
+    "pickupCode": "Pickup code",
+    "find": "Find",
+    "soundOn": "Bell on",
+    "soundOff": "Turn bell on",
+    "pickupNotFound": "No order {code} today.",
+    "pickupNotReady": "Order {code} is {status}: it cannot be handed over yet.",
+    "column": {
+      "PAID": "Paid",
+      "PREPARING": "Preparing",
+      "READY": "Ready",
+      "DONE": "Done today"
+    },
+    "columnEmpty": "Nothing here.",
+    "action": {
+      "PREPARE": "Start preparing",
+      "READY": "Mark ready",
+      "PICKUP": "Hand over",
+      "NO_SHOW": "No show"
+    },
+    "stepRefused": "That step is not possible now: someone may have changed the order. The board was refreshed.",
+    "stepFailed": "Could not change the order. Try again.",
+    "customer": "Customer",
+    "placedAt": "Placed at {time}",
+    "history": "History",
+    "byStaff": "by staff",
+    "bySystem": "by the system",
+    "print": "Print slip"
   },
   "order": {
     "label": "Order",

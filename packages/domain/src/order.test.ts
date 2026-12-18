@@ -6,6 +6,8 @@ import {
   newOrderCode,
   ORDER_STATUSES,
   orderTotals,
+  STAFF_ORDER_ACTIONS,
+  stockEffectOf,
   transitionOrder,
 } from './order';
 
@@ -77,5 +79,20 @@ describe('newOrderCode', () => {
   });
   it('follows the random source', () => {
     expect(newOrderCode(() => 0)).toBe('AAAAAA');
+  });
+});
+
+describe('counter actions', () => {
+  it('are all legal steps of the state machine', () => {
+    for (const { from, to } of Object.values(STAFF_ORDER_ACTIONS)) {
+      expect(canTransition(from, to)).toBe(true);
+    }
+  });
+
+  it('only sell or release portions when the food is handed over or missed', () => {
+    expect(stockEffectOf('PICKED_UP')).toBe('SELL');
+    expect(stockEffectOf('NO_SHOW')).toBe('RELEASE');
+    expect(stockEffectOf('PREPARING')).toBeNull();
+    expect(stockEffectOf('READY')).toBeNull();
   });
 });

@@ -8,7 +8,7 @@ import { ThemeSwitch } from './theme-switch';
 export function PageControls() {
   const t = useTranslations('common');
   return (
-    <div className="fixed top-3 right-3 flex gap-2">
+    <div className="fixed top-3 right-3 flex gap-2 print:hidden">
       <ThemeSwitch label={t('switchTheme')} />
       <LanguageSwitch />
     </div>

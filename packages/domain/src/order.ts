@@ -67,6 +67,25 @@ export function transitionOrder(
 export const isCustomerCancellable = (status: OrderStatus): boolean =>
   canTransition(status, 'CANCELLED') && status === 'PENDING_PAYMENT';
 
+/** What the counter can do to an order. Each action is exactly one legal step of the state machine. */
+export const STAFF_ORDER_ACTIONS = {
+  PREPARE: { from: 'PAID', to: 'PREPARING' },
+  READY: { from: 'PREPARING', to: 'READY' },
+  PICKUP: { from: 'READY', to: 'PICKED_UP' },
+  NO_SHOW: { from: 'READY', to: 'NO_SHOW' },
+} as const satisfies Record<string, { from: OrderStatus; to: OrderStatus }>;
+export type StaffOrderAction = keyof typeof STAFF_ORDER_ACTIONS;
+
+/**
+ * What a status change does to the batch numbers: handing the food over turns the held portions into
+ * sold ones; a no-show lets them go back to the batch.
+ */
+export function stockEffectOf(to: OrderStatus): 'SELL' | 'RELEASE' | null {
+  if (to === 'PICKED_UP') return 'SELL';
+  if (to === 'NO_SHOW') return 'RELEASE';
+  return null;
+}
+
 export type OrderLine = { unitPriceVnd: number; quantity: number };
 
 /** Whole VND: goods, then shipping, minus discount. The total never goes below zero. */
