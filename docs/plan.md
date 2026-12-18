@@ -584,7 +584,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 - [x] **2.5 Thanh toán SePay + VietQR** (W06, W07)
   - Làm: adapter `PaymentProvider` + `SepayProvider`, trang QR có đếm ngược, webhook idempotent, phát `payment:received`; script `pnpm webhook:simulate`; hướng dẫn cloudflared.
   - Kiểm tra: dùng "Giả lập giao dịch" trên dashboard SePay Test thì trong vài giây trang W07 tự chuyển "Đã thanh toán"; gửi trùng webhook thì DB chỉ có 1 `Payment` (có test).
-- [ ] **2.6 Hết hạn giữ suất**
+- [x] **2.6 Hết hạn giữ suất**
   - Làm: kiểm tra hết hạn kiểu "lười" + `POST /internal/jobs/sweep` (có khóa bí mật) + workflow GitHub Actions chạy lịch.
   - Kiểm tra: tạo đơn không trả, chờ quá 10 phút (test dùng đồng hồ giả) thì đơn thành `EXPIRED` và số còn lại tăng lại.
 - [ ] **2.7 Bảng đơn cho quầy** (A03, A04)

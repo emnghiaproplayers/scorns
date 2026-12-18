@@ -35,3 +35,4 @@ draw.io version to the diagrams.net viewer.
 | 26 | [sequence-product-admin](26-sequence-product-admin.md) | Sequence, ERD | Admin manages products, signed photo upload, audit line on price change |
 | 27 | [sequence-browse-menu-filter](27-sequence-browse-menu-filter.md) | Sequence, decision | Menu filters by category and allergen, product page |
 | 28 | [sequence-bake-batches](28-sequence-bake-batches.md) | Sequence, state, decision | Plan and run a bake batch; free portions on the product page |
+| 29 | [sequence-hold-expiry](29-sequence-hold-expiry.md) | Sequence | A hold runs out: lazy check + scheduled sweep give the portions back once |

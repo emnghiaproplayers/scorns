@@ -1,0 +1,31 @@
+name: Sweep expired holds
+
+# Gives back the portions of orders nobody paid for. GitHub runs this about every 5 minutes (not to the
+# second). It also wakes the free Render server, which sleeps when idle. The API checks expiry on its
+# own whenever an order is read or placed, so a late run only delays the housekeeping.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call the sweep endpoint
+        env:
+          JOB_SECRET: ${{ secrets.JOB_SECRET }}
+        run: |
+          if [ -z "$JOB_SECRET" ]; then
+            echo "JOB_SECRET is not set; nothing to do."
+            exit 0
+          fi
+          # A sleeping Render server needs up to a minute to wake: wait and retry.
+          curl --fail-with-body --silent --show-error \
+            --max-time 90 --retry 2 --retry-delay 10 --retry-all-errors \
+            --request POST \
+            --header "Authorization: Bearer ${JOB_SECRET}" \
+            https://scorns-api-zqc3.onrender.com/internal/jobs/sweep

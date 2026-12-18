@@ -8,6 +8,7 @@ import { requireRole } from './middleware/require-role';
 import type { PaymentWebhook } from './services/payment-service';
 import { AppError } from './utils/errors';
 import { logger } from './utils/logger';
+import { sameSecret } from './utils/secret';
 
 export type AppDependencies = Pick<
   ApiSources,
@@ -27,6 +28,8 @@ export type AppDependencies = Pick<
   devTools?: { otpInbox: () => OtpMessage[]; openToAll: boolean };
   /** Payment notifications from SePay. Missing until payments are configured. */
   paymentWebhook?: PaymentWebhook;
+  /** Scheduled jobs. Without a secret the endpoint answers 503, so it can never be open by mistake. */
+  jobs?: { secret?: string; sweepHolds: () => Promise<number> };
 };
 
 export function createApp({
@@ -41,6 +44,7 @@ export function createApp({
   webOrigins = [],
   devTools,
   paymentWebhook,
+  jobs,
 }: AppDependencies) {
   const app = new OpenAPIHono();
 
@@ -86,6 +90,17 @@ export function createApp({
     logger.info({ outcome }, 'payment webhook');
     // SePay treats exactly this answer as delivered and stops retrying.
     return context.json({ success: true }, 200);
+  });
+  // Called on a schedule by GitHub Actions; the shared secret is the only way in.
+  app.post('/internal/jobs/sweep', async (context) => {
+    if (!jobs?.secret) throw new AppError('JOBS_OFF', 503, 'Scheduled jobs are not configured');
+    const bearer = context.req.header('authorization')?.replace(/^Bearer /, '') ?? '';
+    if (!sameSecret(bearer, jobs.secret)) {
+      throw new AppError('UNAUTHENTICATED', 401, 'The job secret is not valid');
+    }
+    const expired = await jobs.sweepHolds();
+    logger.info({ expired }, 'hold sweep');
+    return context.json({ expired }, 200);
   });
   // Registered before the routes, so nothing under /admin can be added without the check.
   app.use('/admin/*', requireRole(currentUser, STAFF_ROLES));

@@ -385,6 +385,8 @@
     "testMode": "Đây là bản demo dùng chế độ thử: đừng chuyển tiền thật.",
     "payOff": "Thanh toán online chưa được bật.",
     "paidMessage": "Đã nhận thanh toán. Hẹn gặp bạn khi bánh ra lò!",
-    "refundMessage": "Tiền đến sau khi hết suất. Tiệm sẽ hoàn tiền cho bạn."
+    "refundMessage": "Tiền đến sau khi hết suất. Tiệm sẽ hoàn tiền cho bạn.",
+    "expiredMessage": "Đơn đã hết hạn vì chưa thanh toán, các suất đã được trả lại. Bạn có thể đặt lại.",
+    "orderAgain": "Đặt lại"
   }
 }

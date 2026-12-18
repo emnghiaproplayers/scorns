@@ -56,3 +56,6 @@ services:
         sync: false
       - key: SEPAY_BANK_CODE
         sync: false
+      # Shared with the GitHub Actions secret of the same name: guards POST /internal/jobs/sweep.
+      - key: JOB_SECRET
+        sync: false

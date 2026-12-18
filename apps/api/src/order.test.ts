@@ -3,7 +3,7 @@ import { orderListSchema, orderSchema } from '@scorns/shared/orders';
 import { describe, expect, it } from 'vitest';
 import { createApp } from './app';
 import type { NewOrder, OrderRepository } from './repositories/order-repository';
-import { createOrderService } from './services/order-service';
+import { createHoldSweep, createOrderService } from './services/order-service';
 import { AppError } from './utils/errors';
 
 const NOW = new Date('2026-12-16T07:40:00Z');
@@ -23,8 +23,8 @@ type StoredOrder = {
   id: string;
   code: string;
   userId: string;
-  status: 'PENDING_PAYMENT';
-  items: unknown[];
+  status: 'PENDING_PAYMENT' | 'PAID' | 'EXPIRED';
+  items: { bakeBatchId: string; quantity: number }[];
   subtotalVnd: number;
   shippingVnd: number;
   discountVnd: number;
@@ -42,6 +42,19 @@ function fakeRepository(batches: Batch[]) {
   const orders: StoredOrder[] = [];
   const byId = new Map(batches.map((batch) => [batch.id, batch]));
   const repository = {
+    expireDue: async (at: Date) => {
+      const expired: string[] = [];
+      for (const order of orders) {
+        if (order.status !== 'PENDING_PAYMENT' || order.holdExpiresAt > at) continue;
+        order.status = 'EXPIRED';
+        for (const item of order.items) {
+          const batch = byId.get(item.bakeBatchId);
+          if (batch) batch.reservedQty -= item.quantity;
+        }
+        expired.push(order.id);
+      }
+      return expired;
+    },
     create: async (input: NewOrder) => {
       const taken: { batch: Batch; quantity: number }[] = [];
       try {
@@ -92,7 +105,7 @@ function fakeRepository(batches: Batch[]) {
       orders.find((order) => order.id === id && order.userId === userId) ?? null,
     listForUser: async (userId: string) => orders.filter((order) => order.userId === userId),
   } as unknown as OrderRepository;
-  return repository;
+  return { repository, orders };
 }
 
 const open = (id: string, quantity = 5): Batch => ({
@@ -122,12 +135,14 @@ const unavailable = async (): Promise<never> => {
 };
 
 let codeCounter = 0;
-function setup(batches: Batch[]) {
-  const service = createOrderService(
-    fakeRepository(batches),
-    () => NOW,
-    () => `CODE${++codeCounter}`,
-  );
+function setup(batches: Batch[], clock: () => Date = () => NOW, jobSecret?: string) {
+  const { repository, orders } = fakeRepository(batches);
+  const expiredIds: string[] = [];
+  const service = createOrderService(repository, clock, () => `CODE${++codeCounter}`, {
+    payment: () => null,
+    watchToken: () => null,
+    onExpired: (id) => expiredIds.push(id),
+  });
   const app = createApp({
     currentUser: async (headers) => {
       const id = headers.get('x-test-user');
@@ -153,17 +168,28 @@ function setup(batches: Batch[]) {
     },
     adminBakes: { list: unavailable, create: unavailable, update: unavailable, act: unavailable },
     orders: service,
+    jobs: {
+      secret: jobSecret,
+      sweepHolds: createHoldSweep(repository, clock, (id) => expiredIds.push(id)),
+    },
   });
-  const send = (path: string, user: string | null, method = 'GET', payload?: unknown) =>
+  const send = (
+    path: string,
+    user: string | null,
+    method = 'GET',
+    payload?: unknown,
+    authorization?: string,
+  ) =>
     app.request(path, {
       method,
       headers: {
         'content-type': 'application/json',
         ...(user ? { 'x-test-user': user } : {}),
+        ...(authorization ? { authorization } : {}),
       },
       body: payload === undefined ? undefined : JSON.stringify(payload),
     });
-  return { send, batches };
+  return { send, batches, stored: orders, expiredIds };
 }
 
 const want = (bakeBatchId: string, quantity: number) => ({ items: [{ bakeBatchId, quantity }] });
@@ -269,5 +295,84 @@ describe('reading orders', () => {
 
     const list = orderListSchema.parse(await (await send('/orders', 'ann')).json());
     expect(list.items.map((order) => order.id)).toEqual([mine.id]);
+  });
+});
+
+describe('hold expiry', () => {
+  const later = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
+
+  it('gives the portions back once the ten minutes are over, and not before', async () => {
+    let at = NOW;
+    const { send, batches, stored } = setup([open('b1', 5)], () => at);
+    const order = orderSchema.parse(
+      await (await send('/orders', 'ann', 'POST', want('b1', 2))).json(),
+    );
+    expect(batches[0]?.reservedQty).toBe(2);
+
+    at = later(9);
+    await send(`/orders/${order.id}`, 'ann');
+    expect(stored[0]?.status).toBe('PENDING_PAYMENT');
+    expect(batches[0]?.reservedQty).toBe(2);
+
+    at = later(10);
+    const seen = orderSchema.parse(await (await send(`/orders/${order.id}`, 'ann')).json());
+    expect(seen.status).toBe('EXPIRED');
+    expect(batches[0]?.reservedQty).toBe(0);
+  });
+
+  it('lets the next customer take a portion an abandoned order was holding', async () => {
+    let at = NOW;
+    const { send, batches } = setup([open('b1', 1)], () => at);
+    expect((await send('/orders', 'ann', 'POST', want('b1', 1))).status).toBe(201);
+    expect((await send('/orders', 'bob', 'POST', want('b1', 1))).status).toBe(409);
+
+    at = later(11);
+    expect((await send('/orders', 'bob', 'POST', want('b1', 1))).status).toBe(201);
+    expect(batches[0]?.reservedQty).toBe(1);
+  });
+
+  it('never touches a paid order and never gives portions back twice', async () => {
+    let at = NOW;
+    const { send, batches, stored } = setup([open('b1', 5)], () => at, 'job-secret-123456');
+    await send('/orders', 'ann', 'POST', want('b1', 2));
+    await send('/orders', 'bob', 'POST', want('b1', 1));
+    if (stored[0]) stored[0].status = 'PAID'; // ann paid in time
+
+    at = later(30);
+    const sweep = () =>
+      send('/internal/jobs/sweep', null, 'POST', undefined, 'Bearer job-secret-123456');
+    await sweep();
+    await sweep();
+    expect(stored.map((order) => order.status)).toEqual(['PAID', 'EXPIRED']);
+    expect(batches[0]?.reservedQty).toBe(2);
+  });
+});
+
+describe('POST /internal/jobs/sweep', () => {
+  const secret = 'job-secret-123456';
+  const call = (app: ReturnType<typeof setup>, header?: string) =>
+    app.send('/internal/jobs/sweep', null, 'POST', undefined, header);
+
+  it('answers 503 when no secret is configured', async () => {
+    expect((await call(setup([open('b1')]), 'Bearer anything')).status).toBe(503);
+  });
+
+  it('refuses a missing or wrong secret', async () => {
+    const app = setup([open('b1')], undefined, secret);
+    expect((await call(app)).status).toBe(401);
+    expect((await call(app, 'Bearer wrong-secret-0000')).status).toBe(401);
+  });
+
+  it('expires the orders that are due and says how many', async () => {
+    let at = NOW;
+    const app = setup([open('b1', 5)], () => at, secret);
+    await app.send('/orders', 'ann', 'POST', want('b1', 1));
+    await app.send('/orders', 'bob', 'POST', want('b1', 1));
+    at = new Date(NOW.getTime() + 15 * 60_000);
+    const response = await call(app, `Bearer ${secret}`);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ expired: 2 });
+    expect(app.batches[0]?.reservedQty).toBe(0);
+    expect(app.expiredIds).toHaveLength(2);
   });
 });

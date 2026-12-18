@@ -33,5 +33,8 @@ export function createRealtimeServer(
     paymentReceived: (orderId: string) => {
       io.to(room(orderId)).emit('payment:received', { orderId });
     },
+    orderExpired: (orderId: string) => {
+      io.to(room(orderId)).emit('order:expired', { orderId });
+    },
   };
 }

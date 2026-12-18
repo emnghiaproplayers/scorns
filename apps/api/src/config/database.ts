@@ -13,7 +13,7 @@ import { createPaymentRepository } from '../repositories/payment-repository';
 import { createAdminCatalogService } from '../services/admin-catalog-service';
 import { createBakeService } from '../services/bake-service';
 import { createCatalogService } from '../services/catalog-service';
-import { createOrderService } from '../services/order-service';
+import { createHoldSweep, createOrderService } from '../services/order-service';
 import { createPaymentWebhook } from '../services/payment-service';
 import { AppError } from '../utils/errors';
 import { logger } from '../utils/logger';
@@ -74,12 +74,21 @@ export const orderWatch = createOrderWatch(
   env.BETTER_AUTH_SECRET ?? randomBytes(32).toString('hex'),
 );
 
+/** Set by server.ts once the realtime server exists. */
+export const hooks: { onExpired: (orderId: string) => void } = { onExpired: () => {} };
+const onExpired = (orderId: string) => hooks.onExpired(orderId);
+
 export const orders: ApiSources['orders'] = prisma
   ? createOrderService(createOrderRepository(prisma), undefined, undefined, {
       payment: (order) => paymentProvider?.intent(order) ?? null,
       watchToken: orderWatch.sign,
+      onExpired,
     })
   : { create: unavailable, get: unavailable, list: unavailable };
+
+export const sweepHolds = prisma
+  ? createHoldSweep(createOrderRepository(prisma), undefined, onExpired)
+  : unavailable;
 
 /** Undefined until the database and SePay are both configured: the route then answers 503. */
 export const createWebhook = (onPaid: (orderId: string) => void) =>

@@ -8,4 +8,6 @@ export type ClientToServerEvents = {
 export type ServerToClientEvents = {
   /** Sent after the payment is saved; the page then asks the API for the order again. */
   'payment:received': (event: { orderId: string }) => void;
+  /** Sent when the hold ran out unpaid; the page then asks the API for the order again. */
+  'order:expired': (event: { orderId: string }) => void;
 };
