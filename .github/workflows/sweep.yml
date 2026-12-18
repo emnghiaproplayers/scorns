@@ -5,7 +5,7 @@ name: Sweep expired holds
 # own whenever an order is read or placed, so a late run only delays the housekeeping.
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions: {}
