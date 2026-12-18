@@ -34,6 +34,8 @@ const envSchema = z.object({
   SEPAY_WEBHOOK_SECRET: optional(z.string().min(16)),
   SEPAY_BANK_ACCOUNT: optional(z.string().regex(/^[A-Za-z0-9]{1,19}$/)),
   SEPAY_BANK_CODE: optional(z.string()),
+  /** Shared secret for scheduled jobs (POST /internal/jobs/sweep). Without it the endpoint answers 503. */
+  JOB_SECRET: optional(z.string().min(16)),
   /** Telegram Gateway access token. Without it every code goes to the dev inbox. */
   TELEGRAM_GATEWAY_TOKEN: optional(z.string()),
   /** Comma-separated numbers whose codes go to Telegram: the free one is the account owner's own. */

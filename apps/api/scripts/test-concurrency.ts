@@ -1,6 +1,7 @@
 // Proves on a real Postgres that portions cannot be over-held: 20 customers ask at once for the one
 // portion each from a batch that has only 5. Exactly 5 must succeed. Run by hand against the dev
-// database: `pnpm test:concurrency`. It cleans up the rows it creates.
+// database: `pnpm test:concurrency`. Then it lets the holds run out and checks that the portions come
+// back exactly once, even when the sweep runs twice at the same time. It cleans up its own rows.
 import { createPrismaClient } from '@scorns/db';
 import { createOrderRepository } from '../src/repositories/order-repository';
 import { createOrderService } from '../src/services/order-service';
@@ -60,6 +61,23 @@ try {
     throw new Error('OVERSOLD: the stock rule failed');
   }
   console.log('OK: exactly', PORTIONS, 'of', CUSTOMERS, 'got a portion, nothing was oversold');
+
+  // Ten minutes later nobody has paid: two sweeps at once must give the portions back exactly once.
+  const repository = createOrderRepository(prisma);
+  const later = new Date(now.getTime() + 11 * 60_000);
+  const sweeps = await Promise.all([repository.expireDue(later), repository.expireDue(later)]);
+  const expired = sweeps.flat().length;
+  const released = await prisma.bakeBatch.findUniqueOrThrow({ where: { id: batch.id } });
+  const states = await prisma.order.findMany({ where: { userId: user.id } });
+  console.log({ expired, reservedQty: released.reservedQty });
+  if (
+    expired !== PORTIONS ||
+    released.reservedQty !== 0 ||
+    states.some((order) => order.status !== 'EXPIRED')
+  ) {
+    throw new Error('EXPIRY: portions were not given back exactly once');
+  }
+  console.log('OK: the', PORTIONS, 'abandoned holds expired once and the portions are free again');
 } finally {
   await prisma.order.deleteMany({ where: { userId: user.id } });
   await prisma.bakeBatch.delete({ where: { id: batch.id } });

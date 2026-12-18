@@ -385,6 +385,8 @@
     "testMode": "This is a demo in test mode: do not send real money.",
     "payOff": "Online payment is not switched on.",
     "paidMessage": "Payment received. See you when it comes out of the oven!",
-    "refundMessage": "Your money arrived after the portions were gone. The shop will refund you."
+    "refundMessage": "Your money arrived after the portions were gone. The shop will refund you.",
+    "expiredMessage": "This order expired unpaid and its portions were released. You can order again.",
+    "orderAgain": "Order again"
   }
 }

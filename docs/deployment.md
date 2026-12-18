@@ -65,6 +65,17 @@ Secrets live only in the host dashboards and the local `.env` (ignored by git).
 5. Try it: Test mode → Simulate transaction, amount = the order total, memo = `SCN<order code>`.
    Locally, `pnpm webhook:simulate <order code> <amount>` does the same without SePay.
 
+## Scheduled jobs (hold expiry)
+
+Unpaid orders give their portions back after 10 minutes. The API does this by itself whenever an order
+is read or placed, and `.github/workflows/sweep.yml` calls `POST /internal/jobs/sweep` about every 5
+minutes for the rest (it also wakes the sleeping free server).
+
+1. Make a random string of at least 16 characters.
+2. Set it as `JOB_SECRET` on Render and in `.env`.
+3. Set the same value as a repository secret named `JOB_SECRET` (GitHub → Settings → Secrets and variables → Actions).
+4. Try it: Actions → *Sweep expired holds* → *Run workflow*. Without the secret the endpoint answers 503.
+
 ## Sign-in setup
 **Google** (once): in [Google Cloud Console](https://console.cloud.google.com/), create a project, set up the
 OAuth consent screen (External), then create an *OAuth client ID* of type *Web application* with these

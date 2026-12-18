@@ -18,6 +18,8 @@ type Row = NonNullable<Awaited<ReturnType<OrderRepository['forUser']>>>;
 export type OrderExtras = {
   payment: (order: { code: string; totalVnd: number }) => unknown;
   watchToken: (orderId: string) => string | null;
+  /** Called after the database committed, once per order whose hold just ran out. */
+  onExpired?: (orderId: string) => void;
 };
 
 const noExtras: OrderExtras = { payment: () => null, watchToken: () => null };
@@ -49,14 +51,30 @@ function toOrder({ items, ...row }: Row, extras: OrderExtras) {
 const isCodeClash = (error: unknown) =>
   typeof error === 'object' && error !== null && (error as { code?: string }).code === 'P2002';
 
+/** Gives back the portions of every unpaid order past its hold, then tells whoever is watching. */
+export function createHoldSweep(
+  repository: Pick<OrderRepository, 'expireDue'>,
+  clock: Clock = now,
+  onExpired: (orderId: string) => void = () => {},
+) {
+  return async (): Promise<number> => {
+    const ids = await repository.expireDue(clock());
+    for (const id of ids) onExpired(id);
+    return ids.length;
+  };
+}
+
 export function createOrderService(
   repository: OrderRepository,
   clock: Clock = now,
   randomCode: () => string = newOrderCode,
   extras: OrderExtras = noExtras,
 ): ApiSources['orders'] {
+  const sweep = createHoldSweep(repository, clock, extras.onExpired);
   return {
     async create(actor, input) {
+      // Lazy expiry: portions of abandoned orders come back before we look at the stock.
+      await sweep();
       // One line per batch: asking for the same batch twice adds up.
       const merged = new Map<string, number>();
       for (const item of input.items) {
@@ -97,11 +115,13 @@ export function createOrderService(
     },
 
     async get(actor, id) {
+      await sweep();
       const row = await repository.forUser(actor.id, id);
       return row ? toOrder(row, extras) : null;
     },
 
     async list(actor) {
+      await sweep();
       return (await repository.listForUser(actor.id)).map((row) => toOrder(row, extras));
     },
   };

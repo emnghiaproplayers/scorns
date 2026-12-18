@@ -4,6 +4,7 @@ import { formatVnd } from '@scorns/domain/money';
 import { formatVnTime } from '@scorns/domain/time';
 import type { ClientToServerEvents, ServerToClientEvents } from '@scorns/shared/realtime';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
@@ -29,9 +30,9 @@ function usePaymentSignal(apiOrigin: string, orderId: string, token: string | nu
     const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(apiOrigin);
     // Again after every reconnect: the server forgets rooms when the connection drops.
     socket.on('connect', () => socket.emit('order:watch', { orderId, token }));
-    socket.on('payment:received', () => {
-      queryClient.invalidateQueries({ queryKey: ['order', orderId] });
-    });
+    const refresh = () => queryClient.invalidateQueries({ queryKey: ['order', orderId] });
+    socket.on('payment:received', refresh);
+    socket.on('order:expired', refresh);
     return () => {
       socket.close();
     };
@@ -92,6 +93,16 @@ export function OrderView({ id, apiOrigin }: { id: string; apiOrigin: string }) 
         <p role="status" className="text-success text-xl">
           {t('paidMessage')}
         </p>
+      )}
+      {data.status === 'EXPIRED' && (
+        <div className="flex flex-col items-start gap-2">
+          <p role="status" className="text-muted-foreground">
+            {t('expiredMessage')}
+          </p>
+          <Link href="/menu" className="underline underline-offset-4">
+            {t('orderAgain')}
+          </Link>
+        </div>
       )}
       {data.status === 'NEEDS_REFUND' && <p role="status">{t('refundMessage')}</p>}
       {waiting && !data.payment && <p className="text-muted-foreground text-sm">{t('payOff')}</p>}

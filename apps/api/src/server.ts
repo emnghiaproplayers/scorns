@@ -8,8 +8,10 @@ import {
   catalog,
   checkDatabase,
   createWebhook,
+  hooks,
   orders,
   orderWatch,
+  sweepHolds,
 } from './config/database';
 import { env } from './config/env';
 import { createRealtimeServer } from './realtime/server';
@@ -21,6 +23,7 @@ let realtime: ReturnType<typeof createRealtimeServer> | undefined;
 const app = createApp({
   paymentWebhook: createWebhook((orderId) => realtime?.paymentReceived(orderId)),
   checkDatabase,
+  jobs: { secret: env.JOB_SECRET, sweepHolds },
   catalog,
   adminCatalog,
   adminBakes,
@@ -37,3 +40,4 @@ const server = serve({ fetch: app.fetch, port: env.PORT }, ({ port }) => {
 });
 
 realtime = createRealtimeServer(server as HttpServer, env.WEB_ORIGIN, orderWatch);
+hooks.onExpired = (orderId) => realtime?.orderExpired(orderId);

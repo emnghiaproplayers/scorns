@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@scorns/db';
+import { transitionOrder } from '@scorns/domain/order';
 import { AppError } from '../utils/errors';
 
 const include = {
@@ -114,6 +115,45 @@ export function createOrderRepository(prisma: PrismaClient) {
         // A rush of customers queues for a database connection; give them time instead of failing.
         { maxWait: 15_000, timeout: 20_000 },
       );
+    },
+
+    /**
+     * Lets go of the portions of every unpaid order whose hold ran out. Safe to run twice or from two
+     * places at once: an order only moves once (conditional update), and only that move gives the
+     * portions back. Returns the ids of the orders that expired just now.
+     */
+    async expireDue(now: Date, limit = 100): Promise<string[]> {
+      const due = await prisma.order.findMany({
+        where: { status: 'PENDING_PAYMENT', holdExpiresAt: { lte: now } },
+        select: { id: true },
+        orderBy: { holdExpiresAt: 'asc' },
+        take: limit,
+      });
+      const expired: string[] = [];
+      for (const { id } of due) {
+        const done = await prisma.$transaction(async (tx) => {
+          const moved = await tx.order.updateMany({
+            where: { id, status: 'PENDING_PAYMENT', holdExpiresAt: { lte: now } },
+            data: { status: 'EXPIRED' },
+          });
+          if (moved.count === 0) return false; // Paid or expired by someone else a moment ago.
+          const items = await tx.orderItem.findMany({
+            where: { orderId: id },
+            select: { bakeBatchId: true, quantity: true },
+          });
+          for (const item of items) {
+            await tx.$executeRaw`
+              UPDATE bake_batch SET reserved_qty = reserved_qty - ${item.quantity}, updated_at = now()
+              WHERE id = ${item.bakeBatchId} AND reserved_qty >= ${item.quantity}`;
+          }
+          await tx.orderStatusHistory.create({
+            data: { orderId: id, ...transitionOrder('PENDING_PAYMENT', 'EXPIRED') },
+          });
+          return true;
+        });
+        if (done) expired.push(id);
+      }
+      return expired;
     },
 
     forUser: (userId: string, id: string) =>
