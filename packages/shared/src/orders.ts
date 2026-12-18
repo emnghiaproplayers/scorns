@@ -70,5 +70,44 @@ export const orderSchema = z.object({
 
 export const orderListSchema = z.object({ items: z.array(orderSchema) });
 
+export const STAFF_ORDER_ACTION_VALUES = ['PREPARE', 'READY', 'PICKUP', 'NO_SHOW'] as const;
+export const staffOrderActionSchema = z.enum(STAFF_ORDER_ACTION_VALUES);
+export const staffOrderActionBodySchema = z.object({ action: staffOrderActionSchema });
+
+/** An order as the counter sees it: who it is for, what is in it, and where it stands. */
+export const staffOrderSchema = z.object({
+  id: z.string(),
+  code: z.string(),
+  status: orderStatusSchema,
+  items: z.array(orderItemSchema),
+  totalVnd: z.number().int(),
+  createdAt: z.string(),
+  /** Until when the portions wait for the customer after the batch is out (ISO 8601). */
+  pickupDeadline: z.string().nullable(),
+  customerName: z.string(),
+});
+
+export const staffOrderDetailSchema = staffOrderSchema.extend({
+  history: z.array(
+    z.object({
+      fromStatus: orderStatusSchema.nullable(),
+      toStatus: orderStatusSchema,
+      /** Null when the system changed it (a payment, the expiry sweep). */
+      actorId: z.string().nullable(),
+      createdAt: z.string(),
+    }),
+  ),
+});
+
+export const staffOrderListSchema = z.object({
+  items: z.array(staffOrderSchema),
+  /** Lets the board listen for new orders over the socket for a while. */
+  watchToken: z.string().nullable(),
+});
+
+export type StaffOrderAction = z.infer<typeof staffOrderActionSchema>;
+export type StaffOrder = z.infer<typeof staffOrderSchema>;
+export type StaffOrderDetail = z.infer<typeof staffOrderDetailSchema>;
+export type StaffOrderList = z.infer<typeof staffOrderListSchema>;
 export type OrderInput = z.infer<typeof orderInputSchema>;
 export type Order = z.infer<typeof orderSchema>;

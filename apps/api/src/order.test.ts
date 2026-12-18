@@ -167,6 +167,7 @@ function setup(batches: Batch[], clock: () => Date = () => NOW, jobSecret?: stri
       },
     },
     adminBakes: { list: unavailable, create: unavailable, update: unavailable, act: unavailable },
+    adminOrders: { list: unavailable, get: unavailable, act: unavailable },
     orders: service,
     jobs: {
       secret: jobSecret,

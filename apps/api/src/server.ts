@@ -5,6 +5,7 @@ import { authHandler, currentUser, devTools, updateProfile } from './config/auth
 import {
   adminBakes,
   adminCatalog,
+  adminOrders,
   catalog,
   checkDatabase,
   createWebhook,
@@ -27,6 +28,7 @@ const app = createApp({
   catalog,
   adminCatalog,
   adminBakes,
+  adminOrders,
   orders,
   currentUser,
   updateProfile,
@@ -41,3 +43,4 @@ const server = serve({ fetch: app.fetch, port: env.PORT }, ({ port }) => {
 
 realtime = createRealtimeServer(server as HttpServer, env.WEB_ORIGIN, orderWatch);
 hooks.onExpired = (orderId) => realtime?.orderExpired(orderId);
+hooks.onStaffChange = (orderId, status) => realtime?.staffChanged(orderId, status);

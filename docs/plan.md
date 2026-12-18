@@ -587,7 +587,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 - [x] **2.6 Hết hạn giữ suất**
   - Làm: kiểm tra hết hạn kiểu "lười" + `POST /internal/jobs/sweep` (có khóa bí mật) + workflow GitHub Actions chạy lịch.
   - Kiểm tra: tạo đơn không trả, chờ quá 10 phút (test dùng đồng hồ giả) thì đơn thành `EXPIRED` và số còn lại tăng lại.
-- [ ] **2.7 Bảng đơn cho quầy** (A03, A04)
+- [x] **2.7 Bảng đơn cho quầy** (A03, A04)
   - Làm: kanban realtime, đổi trạng thái qua `transitionOrder`, in phiếu bằng CSS print, nhập mã nhận hàng.
   - Kiểm tra: khách trả tiền thì đơn tự hiện ở cột "Đã thanh toán" kèm âm báo; bước nhảy sai (PAID → DELIVERED) bị từ chối.
 - [ ] **2.8 Khách vãng lai đặt hàng**

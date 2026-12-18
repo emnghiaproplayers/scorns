@@ -4,6 +4,7 @@ import { Server } from 'socket.io';
 import type { OrderWatch } from './order-watch';
 
 const room = (orderId: string) => `order:${orderId}`;
+const STAFF_ROOM = 'staff:orders';
 
 /** Attaches Socket.io to the HTTP server. Clients only listen; they never change anything. */
 export function createRealtimeServer(
@@ -21,6 +22,10 @@ export function createRealtimeServer(
         reply({ message: 'pong', serverTime: new Date().toISOString() });
       }
     });
+    socket.on('staff:watch', (request) => {
+      const { token } = request ?? {};
+      if (typeof token === 'string' && orderWatch.checkStaff(token)) void socket.join(STAFF_ROOM);
+    });
     socket.on('order:watch', (request) => {
       const { orderId, token } = request ?? {};
       if (typeof orderId !== 'string' || typeof token !== 'string') return;
@@ -31,6 +36,13 @@ export function createRealtimeServer(
   return {
     close: () => io.close(),
     paymentReceived: (orderId: string) => {
+      io.to(room(orderId)).emit('payment:received', { orderId });
+      // A newly paid order: the counter rings its bell.
+      io.to(STAFF_ROOM).emit('staff:orders-changed', { orderId, status: 'PAID', fresh: true });
+    },
+    staffChanged: (orderId: string, status: string) => {
+      io.to(STAFF_ROOM).emit('staff:orders-changed', { orderId, status, fresh: false });
+      // The customer's own page follows along (prepared, ready, handed over).
       io.to(room(orderId)).emit('payment:received', { orderId });
     },
     orderExpired: (orderId: string) => {
