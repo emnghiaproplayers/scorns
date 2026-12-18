@@ -7,11 +7,11 @@ credited when the photo is shown publicly. Add a credits line to the site footer
 
 | Product | File | Photographer (from the file name) |
 |---|---|---|
-| Almond croissant | wesual-click-rsWZ-P9FbQ4 | Wesual Click |
+| Almond croissant | ngo-ngoc-khai-huyen-6TOCyFfDN9Q | Ngo Ngoc Khai Huyen |
 | Cinnamon roll | kamilla-isalieva-3IZq0613Llw | Kamilla Isalieva |
 | Fruit tart | josephina-kolpachnikof-a8X8mWV7Ttg | Josephina Kolpachnikof |
 | Sourdough loaf | monika-grabkowska-mha2dvydACg | Monika Grabkowska |
-| Rye loaf | ngo-ngoc-khai-huyen-6TOCyFfDN9Q | Ngo Ngoc Khai Huyen |
+| Rye loaf | wesual-click-rsWZ-P9FbQ4 | Wesual Click |
 
 ## Photographs from Wikimedia Commons
 
