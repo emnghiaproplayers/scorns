@@ -609,6 +609,10 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
   - Làm: bản đồ chọn địa chỉ, tính vùng và phí, phân shipper, trang shipper cập nhật trạng thái.
   - Kiểm tra: unit test Haversine với 3 điểm mẫu quanh Đà Nẵng (ví dụ Hội An ngoài 12 km thì không giao); E2E giao một đơn từ đầu tới `DELIVERED`.
 
+- [ ] **3.7 Trau chuốt giao diện và hiệu ứng**
+  - Làm: bám mockup (§11) cho các màn đã có (menu, sản phẩm, giỏ, đơn, lịch lò, bảng đơn); hiệu ứng chuyển trang; hiệu ứng khi thêm sản phẩm vào giỏ; trạng thái đang tải; thẻ bánh "phồng" khi ra lò; texture giấy. Dùng Motion (§4, chưa cài: xin duyệt khi tới bước này).
+  - Kiểm tra: đủ vi + en và cả hai theme (đạt độ tương phản); bật `prefers-reduced-motion` thì không còn chuyển động; chuyển trang và thêm vào giỏ không làm tải lại trang.
+
 ### Giai đoạn 4: Cost & Batch Scaler (Tuần 4)
 
 - [ ] **4.1 Nguyên liệu + lịch sử giá** (A08)
