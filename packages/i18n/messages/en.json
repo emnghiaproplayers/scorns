@@ -185,7 +185,8 @@
       "signIn": "Sign in",
       "skip": "Skip to content",
       "cart": "Cart",
-      "cartCount": "Cart ({count})"
+      "cartCount": "Cart ({count})",
+      "trackOrder": "Track an order"
     },
     "allergen": {
       "GLUTEN": "Gluten",
@@ -425,5 +426,22 @@
     "refundMessage": "Your money arrived after the portions were gone. The shop will refund you.",
     "expiredMessage": "This order expired unpaid and its portions were released. You can order again.",
     "orderAgain": "Order again"
+  },
+  "guest": {
+    "title": "Quick order",
+    "intro": "Just a name and a phone number. Confirm the code and the order is placed.",
+    "name": "Your name",
+    "close": "Close"
+  },
+  "track": {
+    "title": "Track an order",
+    "intro": "Enter the order code. To protect you, we confirm the phone number that ordered.",
+    "code": "Order code",
+    "find": "Show order",
+    "verify": "Confirm your phone",
+    "close": "Close",
+    "notFound": "No such order on the account of the number you confirmed.",
+    "failed": "Could not load the order. Please try again.",
+    "menu": "See the menu"
   }
 }
