@@ -185,7 +185,8 @@
       "signIn": "Đăng nhập",
       "skip": "Bỏ qua tới nội dung",
       "cart": "Giỏ hàng",
-      "cartCount": "Giỏ hàng ({count})"
+      "cartCount": "Giỏ hàng ({count})",
+      "trackOrder": "Tra cứu đơn"
     },
     "allergen": {
       "GLUTEN": "Gluten",
@@ -425,5 +426,22 @@
     "refundMessage": "Tiền đến sau khi hết suất. Tiệm sẽ hoàn tiền cho bạn.",
     "expiredMessage": "Đơn đã hết hạn vì chưa thanh toán, các suất đã được trả lại. Bạn có thể đặt lại.",
     "orderAgain": "Đặt lại"
+  },
+  "guest": {
+    "title": "Đặt hàng nhanh",
+    "intro": "Chỉ cần tên và số điện thoại. Bạn nhận mã xác nhận rồi đơn được đặt ngay.",
+    "name": "Tên của bạn",
+    "close": "Đóng"
+  },
+  "track": {
+    "title": "Tra cứu đơn",
+    "intro": "Nhập mã đơn. Để bảo vệ bạn, chúng mình xác nhận số điện thoại đã đặt hàng.",
+    "code": "Mã đơn",
+    "find": "Xem đơn",
+    "verify": "Xác nhận số điện thoại",
+    "close": "Đóng",
+    "notFound": "Không thấy đơn này trong tài khoản của số vừa xác nhận.",
+    "failed": "Chưa tải được đơn. Bạn thử lại nhé.",
+    "menu": "Xem thực đơn"
   }
 }

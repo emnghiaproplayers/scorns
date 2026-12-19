@@ -25,7 +25,15 @@ const errorKey = ({ code, status }: Failure) =>
   errorKeys[code as keyof typeof errorKeys] ?? (status === 429 ? 'tooMany' : 'otpFailed');
 
 /** Two steps: ask for a code, then type it. The API normalises the number and applies the limits. */
-export function PhoneSignIn() {
+export function PhoneSignIn({
+  onVerified,
+  canSend = true,
+}: {
+  /** What to do once the code is right. Without it the person goes to their own area. */
+  onVerified?: () => Promise<void> | void;
+  /** Lets a surrounding form hold the code back until its own fields are filled. */
+  canSend?: boolean;
+} = {}) {
   const t = useTranslations('auth');
   const router = useRouter();
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -44,6 +52,7 @@ export function PhoneSignIn() {
 
   function sendCode(event?: FormEvent) {
     event?.preventDefault();
+    if (!canSend) return;
     return run(
       () => authClient.phoneNumber.sendOtp({ phoneNumber }),
       () => setCodeSent(true),
@@ -55,7 +64,7 @@ export function PhoneSignIn() {
     const code = String(new FormData(event.currentTarget).get('code')).trim();
     return run(
       () => authClient.phoneNumber.verify({ phoneNumber, code }),
-      () => router.push('/after-login'),
+      () => (onVerified ? onVerified() : router.push('/after-login')),
     );
   }
 
@@ -112,7 +121,7 @@ export function PhoneSignIn() {
               required
             />
           </label>
-          <Button type="submit" variant="secondary" disabled={busy}>
+          <Button type="submit" variant="secondary" disabled={busy || !canSend}>
             {t('sendCode')}
           </Button>
         </form>

@@ -1,4 +1,4 @@
-import { type Order, type OrderInput, orderSchema } from '@scorns/shared/orders';
+import { type Order, type OrderInput, orderListSchema, orderSchema } from '@scorns/shared/orders';
 import { ApiError } from '@/services/admin-catalog';
 
 async function call(path: string, init?: RequestInit): Promise<Order> {
@@ -16,5 +16,13 @@ async function call(path: string, init?: RequestInit): Promise<Order> {
 
 export const createOrder = (input: OrderInput) =>
   call('/orders', { method: 'POST', body: JSON.stringify(input) });
+
+/** The signed-in person's own orders, or null when nobody is signed in. */
+export async function fetchMyOrders(): Promise<Order[] | null> {
+  const response = await fetch('/api/orders', { cache: 'no-store' });
+  if (response.status === 401) return null;
+  if (!response.ok) throw new ApiError(response.status, 'UNKNOWN');
+  return orderListSchema.parse(await response.json()).items;
+}
 
 export const fetchOrder = (id: string) => call(`/orders/${id}`);

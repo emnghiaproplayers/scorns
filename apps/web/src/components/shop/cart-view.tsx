@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { GuestCheckout } from '@/components/shop/guest-checkout';
 import { Button } from '@/components/ui/button';
 import { ApiError } from '@/services/admin-catalog';
 import { clearCart, setCartQuantity, useCart } from '@/services/cart';
@@ -22,12 +23,13 @@ const errorKey: Record<string, string> = {
   BUSY: 'busy',
 };
 
-export function CartView() {
+export function CartView({ phoneEnabled }: { phoneEnabled: boolean }) {
   const t = useTranslations('cart');
   const locale = useLocale() as 'vi' | 'en';
   const router = useRouter();
   const lines = useCart();
   const [error, setError] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
   const total = lines.reduce((sum, line) => sum + line.unitPriceVnd * line.quantity, 0);
 
   const hold = useMutation({
@@ -41,7 +43,9 @@ export function CartView() {
     },
     onError: (failure) => {
       if (failure instanceof ApiError && failure.status === 401) {
-        router.push('/login');
+        // Not signed in: ask for a name and phone right here, then place the order.
+        if (phoneEnabled) setAsking(true);
+        else router.push('/login');
         return;
       }
       const code = failure instanceof ApiError ? failure.code : '';
@@ -119,6 +123,15 @@ export function CartView() {
         <p role="alert" className="text-destructive">
           {error}
         </p>
+      )}
+      {asking && (
+        <GuestCheckout
+          onClose={() => setAsking(false)}
+          onSignedIn={() => {
+            setAsking(false);
+            hold.mutate();
+          }}
+        />
       )}
       <div>
         <Button type="button" disabled={hold.isPending} onClick={() => hold.mutate()}>

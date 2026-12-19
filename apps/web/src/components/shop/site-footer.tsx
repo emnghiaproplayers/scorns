@@ -13,6 +13,9 @@ export async function SiteFooter() {
         <Link href="/policies" className="underline-offset-4 hover:underline">
           {t('policies')}
         </Link>
+        <Link href="/orders/track" className="underline-offset-4 hover:underline">
+          {t('trackOrder')}
+        </Link>
         <Link href="/contact" className="underline-offset-4 hover:underline">
           {t('contact')}
         </Link>
