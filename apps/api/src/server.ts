@@ -12,6 +12,7 @@ import {
   hooks,
   orders,
   orderWatch,
+  oven,
   sweepHolds,
 } from './config/database';
 import { env } from './config/env';
@@ -30,6 +31,7 @@ const app = createApp({
   adminBakes,
   adminOrders,
   orders,
+  oven,
   currentUser,
   updateProfile,
   authHandler,
@@ -44,3 +46,4 @@ const server = serve({ fetch: app.fetch, port: env.PORT }, ({ port }) => {
 realtime = createRealtimeServer(server as HttpServer, env.WEB_ORIGIN, orderWatch);
 hooks.onExpired = (orderId) => realtime?.orderExpired(orderId);
 hooks.onStaffChange = (orderId, status) => realtime?.staffChanged(orderId, status);
+hooks.onStock = (branchId, event) => realtime?.stockChanged(branchId, event);

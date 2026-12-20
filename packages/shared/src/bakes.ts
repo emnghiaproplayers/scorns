@@ -65,6 +65,28 @@ export const productBatchSchema = z.object({
 /** One product with today's batches, for its own page. */
 export const productDetailSchema = productSchema.extend({ batches: z.array(productBatchSchema) });
 
+/** One batch on the live oven board: what a visitor needs to decide, nothing about who holds what. */
+export const ovenBatchSchema = z.object({
+  id: z.string(),
+  productSlug: z.string(),
+  productName: localizedTextSchema,
+  imageUrl: z.string().nullable(),
+  unitPriceVnd: z.number().int(),
+  scheduledOutAt: z.string(),
+  publicReserveFrom: z.string(),
+  status: batchStatusSchema,
+  available: z.number().int(),
+});
+
+export const ovenBoardSchema = z.object({
+  /** The socket room to listen to. */
+  branchId: z.string(),
+  serverTime: z.string(),
+  batches: z.array(ovenBatchSchema),
+});
+
+export type OvenBatch = z.infer<typeof ovenBatchSchema>;
+export type OvenBoard = z.infer<typeof ovenBoardSchema>;
 export type ProductDetail = z.infer<typeof productDetailSchema>;
 export type BakeBatch = z.infer<typeof bakeBatchSchema>;
 export type BakeBatchInput = z.infer<typeof bakeBatchInputSchema>;

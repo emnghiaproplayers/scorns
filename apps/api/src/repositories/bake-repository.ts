@@ -50,6 +50,44 @@ export function createBakeRepository(prisma: PrismaClient) {
         orderBy: { scheduledOutAt: 'asc' },
       }),
 
+    /** Today's batches for the public board, with what a card shows about the product. */
+    board: (branchId: string, from: Date, to: Date) =>
+      prisma.bakeBatch.findMany({
+        where: { branchId, status: { not: 'CANCELLED' }, scheduledOutAt: { gte: from, lt: to } },
+        include: {
+          product: {
+            select: {
+              slug: true,
+              name: true,
+              priceVnd: true,
+              images: { orderBy: { sortOrder: 'asc' }, take: 1, select: { url: true } },
+            },
+          },
+        },
+        orderBy: { scheduledOutAt: 'asc' },
+      }),
+
+    stock: (ids: string[]) =>
+      prisma.bakeBatch.findMany({
+        where: { id: { in: ids } },
+        select: {
+          id: true,
+          branchId: true,
+          quantity: true,
+          reservedQty: true,
+          soldQty: true,
+          status: true,
+        },
+      }),
+
+    async batchesOfOrder(orderId: string): Promise<string[]> {
+      const items = await prisma.orderItem.findMany({
+        where: { orderId },
+        select: { bakeBatchId: true },
+      });
+      return items.map((item) => item.bakeBatchId);
+    },
+
     batch: (id: string) => prisma.bakeBatch.findUnique({ where: { id }, include }),
 
     create: (data: NewBatch) => prisma.bakeBatch.create({ data, include }),

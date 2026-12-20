@@ -34,6 +34,8 @@ flowchart LR
   r5 --> acct["Web W12 / App M08"]
 ```
 
+**Built so far:** the oven room is public and needs no token (it carries stock numbers only). The page reads the board over HTTP (`GET /api/oven`), joins with `oven:watch { branchId }`, patches numbers on `oven:batch-updated` and reads the board again after every reconnect (diagram 32). Order and staff rooms use signed tokens (diagrams 08 and 30). The JWT handshake below is the plan for later rooms.
+
 ## Connection lifecycle (client)
 
 ```mermaid

@@ -60,3 +60,36 @@ describe('realtime server', () => {
     await server.close();
   });
 });
+
+describe('oven board room', () => {
+  it('sends a stock change to everyone watching that store, and to nobody else', async () => {
+    const httpServer = createServer();
+    const server = createRealtimeServer(
+      httpServer,
+      ['http://localhost:3000'],
+      createOrderWatch('test-secret'),
+    );
+    await new Promise<void>((resolve) => httpServer.listen(0, resolve));
+    const { port } = httpServer.address() as AddressInfo;
+    const connect = (): Socket<ServerToClientEvents, ClientToServerEvents> =>
+      io(`http://localhost:${port}`);
+    const watching = connect();
+    const elsewhere = connect();
+    const heard: string[] = [];
+    elsewhere.on('oven:batch-updated', () => heard.push('elsewhere'));
+    watching.emit('oven:watch', { branchId: 'branch-1' });
+    elsewhere.emit('oven:watch', { branchId: 'branch-2' });
+    await new Promise((resolve) => watching.emit('ping', resolve));
+    await new Promise((resolve) => elsewhere.emit('ping', resolve));
+
+    const update = new Promise((resolve) => watching.on('oven:batch-updated', resolve));
+    server.stockChanged('branch-1', { batchId: 'b1', available: 3, status: 'BAKING' });
+
+    expect(await update).toEqual({ batchId: 'b1', available: 3, status: 'BAKING' });
+    await new Promise((resolve) => elsewhere.emit('ping', resolve));
+    expect(heard).toEqual([]);
+    watching.close();
+    elsewhere.close();
+    await server.close();
+  });
+});

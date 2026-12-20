@@ -37,6 +37,8 @@ function toBatch({ product, ...row }: Row) {
 export function createBakeService(
   repository: BakeRepository,
   clock: Clock = now,
+  /** Called after a change to a batch was saved. */
+  onChange: (batchId: string) => void = () => {},
 ): ApiSources['adminBakes'] {
   const load = async (id: string) => {
     const row = await repository.batch(id);
@@ -74,6 +76,7 @@ export function createBakeService(
         scheduledOutAt,
         ...defaultReserveWindows(scheduledOutAt),
       });
+      onChange(row.id);
       return toBatch(row);
     },
 
@@ -84,7 +87,10 @@ export function createBakeService(
         quantity: input.quantity,
         ...(scheduledOutAt ? { scheduledOutAt, ...defaultReserveWindows(scheduledOutAt) } : {}),
       });
-      if (saved) return toBatch(saved);
+      if (saved) {
+        onChange(id);
+        return toBatch(saved);
+      }
       // Nothing changed: say whether the batch is finished or the quantity is too low.
       if (!isBatchEditable(existing.status as BatchStatus)) {
         throw new AppError('BATCH_LOCKED', 409, 'This batch is out of the oven already');
@@ -102,6 +108,7 @@ export function createBakeService(
         // Someone else moved it first.
         throw new AppError('INVALID_TRANSITION', 409, 'The batch was changed by someone else');
       }
+      onChange(id);
       return toBatch(await load(id));
     },
   };

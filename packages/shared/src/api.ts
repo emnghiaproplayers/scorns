@@ -14,6 +14,8 @@ import {
   bakeBatchSchema,
   bakeBatchUpdateSchema,
   bakeQuerySchema,
+  type OvenBoard,
+  ovenBoardSchema,
   type ProductDetail,
   productDetailSchema,
 } from './bakes';
@@ -71,6 +73,8 @@ export type ApiSources = {
     listProducts: (query: ProductQuery) => Promise<ProductList>;
     findProduct: (slug: string) => Promise<ProductDetail | null>;
   };
+  /** Today's batches for everyone to watch. Missing only in tests that do not need it. */
+  oven?: { board: () => Promise<OvenBoard> };
   /** A signed-in customer's own orders. `actor` is the person behind the session. */
   orders: {
     create: (actor: Me, input: OrderInput) => Promise<Order>;
@@ -189,6 +193,16 @@ const otpInboxRoute = createRoute({
     401: json(errorSchema, 'Not signed in'),
     403: json(errorSchema, 'Only the admin may read the codes here'),
     404: json(errorSchema, 'Not a demo deployment'),
+  },
+});
+
+const ovenRoute = createRoute({
+  method: 'get',
+  path: '/oven',
+  tags: ['Catalog'],
+  responses: {
+    200: json(ovenBoardSchema, "Today's batches with the portions still free"),
+    503: json(errorSchema, 'No database is configured'),
   },
 });
 
@@ -417,6 +431,7 @@ export function createRoutes({
   adminBakes,
   adminOrders,
   orders,
+  oven,
 }: ApiSources) {
   const app = new OpenAPIHono({
     // Invalid input never reaches a handler.
@@ -567,6 +582,16 @@ export function createRoutes({
       return otpInbox
         ? context.json({ items: otpInbox() }, 200)
         : context.json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }, 404);
+    })
+    .openapi(ovenRoute, async (context) => {
+      // Live numbers: nothing along the way may keep a copy.
+      context.header('Cache-Control', 'no-store');
+      return oven
+        ? context.json(await oven.board(), 200)
+        : context.json(
+            { error: { code: 'DATABASE_UNAVAILABLE', message: 'No database is configured' } },
+            503,
+          );
     })
     .openapi(categoriesRoute, async (context) =>
       context.json({ items: await catalog.listCategories() }, 200),

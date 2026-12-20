@@ -20,6 +20,8 @@ export type OrderExtras = {
   watchToken: (orderId: string) => string | null;
   /** Called after the database committed, once per order whose hold just ran out. */
   onExpired?: (orderId: string) => void;
+  /** Called after a new order held its portions. */
+  onCreated?: (orderId: string) => void;
 };
 
 const noExtras: OrderExtras = { payment: () => null, watchToken: () => null };
@@ -103,6 +105,7 @@ export function createOrderService(
             holdExpiresAt,
             totals: (priced) => orderTotals(priced),
           });
+          extras.onCreated?.(order.id);
           return toOrder(order, extras);
         } catch (error) {
           if ((error as { code?: string }).code === 'P2028') {

@@ -38,3 +38,4 @@ draw.io version to the diagrams.net viewer.
 | 29 | [sequence-hold-expiry](29-sequence-hold-expiry.md) | Sequence | A hold runs out: lazy check + scheduled sweep give the portions back once |
 | 30 | [sequence-counter-orders](30-sequence-counter-orders.md) | Sequence | Counter board: new paid order, steps, hand-over, print |
 | 31 | [sequence-guest-checkout](31-sequence-guest-checkout.md) | Sequence, decision | Guest orders with a phone code in a dialog; finds the order again |
+| 32 | [sequence-oven-board](32-sequence-oven-board.md) | Sequence, decision | Live oven board: stock changes reach every open page |

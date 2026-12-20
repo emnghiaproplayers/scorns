@@ -1,10 +1,11 @@
+import { formatVnTime } from '@scorns/domain/time';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { DevLinks } from '@/components/dev/dev-links';
 import { ProductCard } from '@/components/shop/product-card';
 import { Button } from '@/components/ui/button';
-import { fetchProducts } from '@/services/catalog';
+import { fetchOvenPreview, fetchProducts } from '@/services/catalog';
 import { isDemoMode } from '@/utils/demo-mode';
 import { getCurrentLocale } from '@/utils/request-locale';
 
@@ -26,6 +27,11 @@ export default async function HomePage() {
   const locale = await getCurrentLocale();
   // A handful of products stand in for "best sellers" until orders exist to rank them.
   const featured = (await fetchProducts({})).slice(0, 3);
+  const oven = await getTranslations('oven');
+  // The home page still works when the board cannot be read.
+  const coming = ((await fetchOvenPreview())?.batches ?? [])
+    .filter((batch) => batch.available > 0 && batch.status !== 'SOLD_OUT')
+    .slice(0, 3);
 
   return (
     <main id="content" className="mx-auto flex max-w-5xl flex-col gap-12 px-4 py-10">
@@ -43,6 +49,19 @@ export default async function HomePage() {
           {t('ovenSoon')}
         </h2>
         <p className="text-muted-foreground">{t('ovenSoonLead')}</p>
+        {coming.length > 0 && (
+          <ul className="mt-3 flex flex-col gap-1">
+            {coming.map((batch) => (
+              <li key={batch.id}>
+                <span className="tabular-nums">{formatVnTime(new Date(batch.scheduledOutAt))}</span>{' '}
+                · {batch.productName[locale]} · {oven('left', { count: batch.available })}
+              </li>
+            ))}
+          </ul>
+        )}
+        <Link href="/oven" className="mt-3 inline-block underline underline-offset-4">
+          {t('ovenOpen')}
+        </Link>
       </section>
 
       <section aria-labelledby="featured" className="flex flex-col gap-4">

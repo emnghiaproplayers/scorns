@@ -186,7 +186,8 @@
       "skip": "Bỏ qua tới nội dung",
       "cart": "Giỏ hàng",
       "cartCount": "Giỏ hàng ({count})",
-      "trackOrder": "Tra cứu đơn"
+      "trackOrder": "Tra cứu đơn",
+      "oven": "Tủ bánh"
     },
     "allergen": {
       "GLUTEN": "Gluten",
@@ -251,8 +252,9 @@
       "featuredLead": "Một vài món bạn nên thử trước.",
       "viewAll": "Xem tất cả",
       "ovenSoon": "Sắp ra lò",
-      "ovenSoonLead": "Tủ bánh trực tiếp sẽ có ở bước sau.",
-      "chatSoon": "Trợ lý AI sẽ có ở bước sau."
+      "ovenSoonLead": "Giữ suất trước khi bánh ra lò.",
+      "chatSoon": "Trợ lý AI sẽ có ở bước sau.",
+      "ovenOpen": "Mở tủ bánh trực tiếp"
     },
     "about": {
       "title": "Giới thiệu",
@@ -443,5 +445,25 @@
     "notFound": "Không thấy đơn này trong tài khoản của số vừa xác nhận.",
     "failed": "Chưa tải được đơn. Bạn thử lại nhé.",
     "menu": "Xem thực đơn"
+  },
+  "oven": {
+    "title": "Tủ bánh",
+    "lead": "Các mẻ hôm nay. Số suất còn lại tự cập nhật.",
+    "loading": "Đang tải tủ bánh…",
+    "failed": "Chưa tải được tủ bánh. Bạn thử lại nhé.",
+    "empty": "Hôm nay chưa có mẻ nào.",
+    "menu": "Xem thực đơn",
+    "noPhoto": "Chưa có ảnh",
+    "outAt": "Ra lò lúc {time}",
+    "inMinutes": "còn {minutes} phút",
+    "left": "Còn {count} suất",
+    "soldOut": "Hết suất",
+    "status": {
+      "PLANNED": "Sắp nướng",
+      "BAKING": "Đang nướng",
+      "OUT": "Đã ra lò",
+      "SOLD_OUT": "Hết suất",
+      "CANCELLED": "Đã hủy"
+    }
   }
 }

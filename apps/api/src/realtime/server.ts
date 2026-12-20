@@ -5,6 +5,7 @@ import type { OrderWatch } from './order-watch';
 
 const room = (orderId: string) => `order:${orderId}`;
 const STAFF_ROOM = 'staff:orders';
+const ovenRoom = (branchId: string) => `branch:${branchId}:oven`;
 
 /** Attaches Socket.io to the HTTP server. Clients only listen; they never change anything. */
 export function createRealtimeServer(
@@ -22,6 +23,13 @@ export function createRealtimeServer(
         reply({ message: 'pong', serverTime: new Date().toISOString() });
       }
     });
+    // The oven board is public: it carries stock numbers only, so no token is needed.
+    socket.on('oven:watch', (request) => {
+      const { branchId } = request ?? {};
+      if (typeof branchId === 'string' && branchId.length <= 64) {
+        void socket.join(ovenRoom(branchId));
+      }
+    });
     socket.on('staff:watch', (request) => {
       const { token } = request ?? {};
       if (typeof token === 'string' && orderWatch.checkStaff(token)) void socket.join(STAFF_ROOM);
@@ -35,6 +43,12 @@ export function createRealtimeServer(
 
   return {
     close: () => io.close(),
+    stockChanged: (
+      branchId: string,
+      event: { batchId: string; available: number; status: string },
+    ) => {
+      io.to(ovenRoom(branchId)).emit('oven:batch-updated', event);
+    },
     paymentReceived: (orderId: string) => {
       io.to(room(orderId)).emit('payment:received', { orderId });
       // A newly paid order: the counter rings its bell.

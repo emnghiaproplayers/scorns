@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { createPrismaClient } from '@scorns/db';
+import { availableQty } from '@scorns/domain/bake-batch';
 import type { ApiSources } from '@scorns/shared/api';
 import type { Health } from '@scorns/shared/health';
 import { createCloudinarySigner } from '../adapters/cloudinary-signer';
@@ -16,6 +17,7 @@ import { createAdminOrderService } from '../services/admin-order-service';
 import { createBakeService } from '../services/bake-service';
 import { createCatalogService } from '../services/catalog-service';
 import { createHoldSweep, createOrderService } from '../services/order-service';
+import { createOvenService } from '../services/oven-service';
 import { createPaymentWebhook } from '../services/payment-service';
 import { AppError } from '../utils/errors';
 import { logger } from '../utils/logger';
@@ -60,7 +62,7 @@ export const adminCatalog: ApiSources['adminCatalog'] = prisma
     };
 
 export const adminBakes: ApiSources['adminBakes'] = prisma
-  ? createBakeService(createBakeRepository(prisma))
+  ? createBakeService(createBakeRepository(prisma), undefined, (id) => void publishStock([id]))
   : { list: unavailable, create: unavailable, update: unavailable, act: unavailable };
 
 export const paymentProvider =
@@ -80,14 +82,40 @@ export const orderWatch = createOrderWatch(
 export const hooks: {
   onExpired: (orderId: string) => void;
   onStaffChange: (orderId: string, status: string) => void;
-} = { onExpired: () => {}, onStaffChange: () => {} };
-const onExpired = (orderId: string) => hooks.onExpired(orderId);
+  onStock: (
+    branchId: string,
+    event: { batchId: string; available: number; status: string },
+  ) => void;
+} = { onExpired: () => {}, onStaffChange: () => {}, onStock: () => {} };
+
+const bakes = prisma ? createBakeRepository(prisma) : null;
+
+/** Tells the oven board the new numbers. The change is saved already, so a failure only logs. */
+async function publishStock(batchIds: string[] | Promise<string[]>) {
+  if (!bakes) return;
+  try {
+    for (const batch of await bakes.stock(await batchIds)) {
+      const { id: batchId, branchId, status } = batch;
+      hooks.onStock(branchId, { batchId, status, available: availableQty(batch) });
+    }
+  } catch (error) {
+    logger.error({ error }, 'could not publish the oven stock');
+  }
+}
+const publishOrder = (orderId: string) => {
+  if (bakes) void publishStock(bakes.batchesOfOrder(orderId));
+};
+const onExpired = (orderId: string) => {
+  hooks.onExpired(orderId);
+  publishOrder(orderId);
+};
 
 export const orders: ApiSources['orders'] = prisma
   ? createOrderService(createOrderRepository(prisma), undefined, undefined, {
       payment: (order) => paymentProvider?.intent(order) ?? null,
       watchToken: orderWatch.sign,
       onExpired,
+      onCreated: publishOrder,
     })
   : { create: unavailable, get: unavailable, list: unavailable };
 
@@ -96,9 +124,19 @@ export const adminOrders: ApiSources['adminOrders'] = prisma
       createAdminOrderRepository(prisma),
       undefined,
       () => orderWatch.signStaff(),
-      (orderId, status) => hooks.onStaffChange(orderId, status),
+      (orderId, status) => {
+        hooks.onStaffChange(orderId, status);
+        publishOrder(orderId);
+      },
     )
   : { list: unavailable, get: unavailable, act: unavailable };
+
+export const oven: ApiSources['oven'] = prisma
+  ? createOvenService(
+      createBakeRepository(prisma),
+      createHoldSweep(createOrderRepository(prisma), undefined, onExpired),
+    )
+  : undefined;
 
 export const sweepHolds = prisma
   ? createHoldSweep(createOrderRepository(prisma), undefined, onExpired)
@@ -107,5 +145,9 @@ export const sweepHolds = prisma
 /** Undefined until the database and SePay are both configured: the route then answers 503. */
 export const createWebhook = (onPaid: (orderId: string) => void) =>
   prisma && paymentProvider
-    ? createPaymentWebhook(paymentProvider, createPaymentRepository(prisma), onPaid)
+    ? createPaymentWebhook(paymentProvider, createPaymentRepository(prisma), (orderId) => {
+        onPaid(orderId);
+        // Money that arrives late takes its portions again.
+        publishOrder(orderId);
+      })
     : undefined;

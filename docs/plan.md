@@ -596,7 +596,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 
 ### Giai đoạn 3: OvenDrop realtime + giao hàng (Tuần 3–4)
 
-- [ ] **3.1 Tủ bánh realtime** (W04)
+- [x] **3.1 Tủ bánh realtime** (W04)
   - Làm: room `branch:{id}:oven`, snapshot khi vào, cập nhật khi giữ/hủy/ra lò; token realtime ngắn hạn.
   - Kiểm tra: mở 2 trình duyệt, bên A giữ 2 cái thì bên B thấy số giảm trong < 1 giây (E2E Playwright 2 context).
 - [ ] **3.2 Màn hình bếp** (A06)
