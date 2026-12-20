@@ -186,7 +186,8 @@
       "skip": "Skip to content",
       "cart": "Cart",
       "cartCount": "Cart ({count})",
-      "trackOrder": "Track an order"
+      "trackOrder": "Track an order",
+      "oven": "Oven board"
     },
     "allergen": {
       "GLUTEN": "Gluten",
@@ -251,8 +252,9 @@
       "featuredLead": "A few things to try first.",
       "viewAll": "See everything",
       "ovenSoon": "Coming out soon",
-      "ovenSoonLead": "The live oven board arrives in a later step.",
-      "chatSoon": "The AI helper arrives in a later step."
+      "ovenSoonLead": "Hold a portion before it leaves the oven.",
+      "chatSoon": "The AI helper arrives in a later step.",
+      "ovenOpen": "Open the live oven board"
     },
     "about": {
       "title": "About",
@@ -443,5 +445,25 @@
     "notFound": "No such order on the account of the number you confirmed.",
     "failed": "Could not load the order. Please try again.",
     "menu": "See the menu"
+  },
+  "oven": {
+    "title": "Oven board",
+    "lead": "Today's batches. The portions left update by themselves.",
+    "loading": "Loading the oven…",
+    "failed": "Could not load the oven board. Please try again.",
+    "empty": "No batches today yet.",
+    "menu": "See the menu",
+    "noPhoto": "No photo yet",
+    "outAt": "Out at {time}",
+    "inMinutes": "in {minutes} min",
+    "left": "{count} left",
+    "soldOut": "Sold out",
+    "status": {
+      "PLANNED": "Planned",
+      "BAKING": "Baking",
+      "OUT": "Out of the oven",
+      "SOLD_OUT": "Sold out",
+      "CANCELLED": "Cancelled"
+    }
   }
 }

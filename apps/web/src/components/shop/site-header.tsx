@@ -8,6 +8,7 @@ export async function SiteHeader() {
   const t = await getTranslations('shop.nav');
   const links = [
     ['/menu', t('menu')],
+    ['/oven', t('oven')],
     ['/about', t('about')],
     ['/contact', t('contact')],
   ] as const;

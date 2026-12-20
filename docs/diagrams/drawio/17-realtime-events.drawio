@@ -49,7 +49,7 @@
         </UserObject>
         <UserObject label="branch:{id}:staff&#xa;(COUNTER, ADMIN)" mermaidId="n:r3" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#F6EEDC;strokeColor=#8C5A35;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" mermaidBaseValue="branch:{id}:staff&#xa;(COUNTER, ADMIN)" id="11">
           <mxCell parent="8" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#F6EEDC;strokeColor=#8C5A35;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" vertex="1">
-            <mxGeometry height="73" width="203" x="38" y="298" as="geometry" />
+            <mxGeometry height="73" width="195" x="42" y="298" as="geometry" />
           </mxCell>
         </UserObject>
         <UserObject label="branch:{id}:kitchen&#xa;(BAKER)" mermaidId="n:r4" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#F6EEDC;strokeColor=#8C5A35;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" mermaidBaseValue="branch:{id}:kitchen&#xa;(BAKER)" id="12">
@@ -120,8 +120,8 @@
             </mxGeometry>
           </mxCell>
         </UserObject>
-        <UserObject label="order:created / order:status-changed" mermaidId="e:os-&gt;r3#0" mermaidBaseStyle="curved=1;startArrow=none;endArrow=block;endSize=7;strokeColor=#3B2A1E;html=1;fontSize=16;labelBackgroundColor=#E8E8E88D;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontColor=#3B2A1E;exitX=0.8;exitY=0;entryX=0;entryY=0.99;" mermaidBaseValue="order:created / order:status-changed" id="22">
-          <mxCell edge="1" parent="1" source="3" style="curved=1;startArrow=none;endArrow=block;endSize=7;strokeColor=#3B2A1E;html=1;fontSize=16;labelBackgroundColor=#E8E8E88D;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontColor=#3B2A1E;exitX=0.8;exitY=0;entryX=0;entryY=0.99;" target="11">
+        <UserObject label="order:created / order:status-changed" mermaidId="e:os-&gt;r3#0" mermaidBaseStyle="curved=1;startArrow=none;endArrow=block;endSize=7;strokeColor=#3B2A1E;html=1;fontSize=16;labelBackgroundColor=#E8E8E88D;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontColor=#3B2A1E;exitX=0.8;exitY=0;entryX=0;entryY=0.97;" mermaidBaseValue="order:created / order:status-changed" id="22">
+          <mxCell edge="1" parent="1" source="3" style="curved=1;startArrow=none;endArrow=block;endSize=7;strokeColor=#3B2A1E;html=1;fontSize=16;labelBackgroundColor=#E8E8E88D;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontColor=#3B2A1E;exitX=0.8;exitY=0;entryX=0;entryY=0.97;" target="11">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="233" y="414" />
@@ -160,8 +160,8 @@
             </mxGeometry>
           </mxCell>
         </UserObject>
-        <UserObject label="ticket:created" mermaidId="e:ss-&gt;r3#0" mermaidBaseStyle="curved=1;startArrow=none;endArrow=block;endSize=7;strokeColor=#3B2A1E;html=1;fontSize=16;labelBackgroundColor=#E8E8E88D;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontColor=#3B2A1E;exitX=0.82;exitY=0;entryX=0.01;entryY=0;" mermaidBaseValue="ticket:created" id="26">
-          <mxCell edge="1" parent="1" source="7" style="curved=1;startArrow=none;endArrow=block;endSize=7;strokeColor=#3B2A1E;html=1;fontSize=16;labelBackgroundColor=#E8E8E88D;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontColor=#3B2A1E;exitX=0.82;exitY=0;entryX=0.01;entryY=0;" target="11">
+        <UserObject label="ticket:created" mermaidId="e:ss-&gt;r3#0" mermaidBaseStyle="curved=1;startArrow=none;endArrow=block;endSize=7;strokeColor=#3B2A1E;html=1;fontSize=16;labelBackgroundColor=#E8E8E88D;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontColor=#3B2A1E;exitX=0.82;exitY=0;entryX=0;entryY=0;" mermaidBaseValue="ticket:created" id="26">
+          <mxCell edge="1" parent="1" source="7" style="curved=1;startArrow=none;endArrow=block;endSize=7;strokeColor=#3B2A1E;html=1;fontSize=16;labelBackgroundColor=#E8E8E88D;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontColor=#3B2A1E;exitX=0.82;exitY=0;entryX=0;entryY=0;" target="11">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="233" y="320" />

@@ -1,4 +1,9 @@
-import { type ProductDetail, productDetailSchema } from '@scorns/shared/bakes';
+import {
+  type OvenBoard,
+  ovenBoardSchema,
+  type ProductDetail,
+  productDetailSchema,
+} from '@scorns/shared/bakes';
 import {
   type Category,
   categoryListSchema,
@@ -13,6 +18,16 @@ const REVALIDATE_SECONDS = 30;
 
 async function get(path: string) {
   return fetch(`${apiOrigin}${path}`, { next: { revalidate: REVALIDATE_SECONDS } });
+}
+
+/** The next batches for the home page; null when the API cannot say. */
+export async function fetchOvenPreview(): Promise<OvenBoard | null> {
+  try {
+    const response = await fetch(`${apiOrigin}/oven`, { cache: 'no-store' });
+    return response.ok ? ovenBoardSchema.parse(await response.json()) : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Server-side reads of the public catalogue, for pages that search engines must see. */

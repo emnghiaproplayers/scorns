@@ -18,6 +18,7 @@ export type AppDependencies = Pick<
   | 'adminBakes'
   | 'adminOrders'
   | 'orders'
+  | 'oven'
   | 'currentUser'
   | 'updateProfile'
 > & {
@@ -40,6 +41,7 @@ export function createApp({
   adminBakes,
   adminOrders,
   orders,
+  oven,
   currentUser,
   updateProfile,
   authHandler,
@@ -139,6 +141,7 @@ export function createApp({
       adminBakes,
       adminOrders,
       orders,
+      oven,
       currentUser,
       updateProfile,
       otpInbox: devTools?.otpInbox,
