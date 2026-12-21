@@ -1,5 +1,6 @@
 'use client';
 
+import { isFreshlyOut } from '@scorns/domain/bake-batch';
 import { formatVnd } from '@scorns/domain/money';
 import { formatVnTime } from '@scorns/domain/time';
 import type { OvenBoard as Board, OvenBatch } from '@scorns/shared/bakes';
@@ -38,8 +39,9 @@ function useStockUpdates(apiOrigin: string, branchId: string | undefined) {
     });
     socket.on('oven:batch-updated', ({ batchId, available, status }) => {
       const board = queryClient.getQueryData<Board>(['oven']);
-      if (!board?.batches.some((batch) => batch.id === batchId) || status === 'CANCELLED') {
-        // A new or withdrawn batch: ask for the whole board.
+      const known = board?.batches.find((batch) => batch.id === batchId);
+      if (!board || !known || known.status !== status || status === 'CANCELLED') {
+        // A new, withdrawn or moved batch (for example just out of the oven): read the whole board.
         queryClient.invalidateQueries({ queryKey: ['oven'] });
         return;
       }
@@ -88,6 +90,10 @@ export function OvenBoard({ apiOrigin }: { apiOrigin: string }) {
       {board.data.batches.map((batch) => {
         const minutes = Math.ceil((new Date(batch.scheduledOutAt).getTime() - now) / 60_000);
         const out = batch.status === 'OUT' || batch.status === 'SOLD_OUT';
+        const fresh = isFreshlyOut(
+          { status: batch.status, outAt: batch.outAt ? new Date(batch.outAt) : null },
+          new Date(),
+        );
         const soldOut = batch.status === 'SOLD_OUT' || batch.available < 1;
         return (
           <li
@@ -111,7 +117,9 @@ export function OvenBoard({ apiOrigin }: { apiOrigin: string }) {
                   {batch.productName[locale]}
                 </Link>
               </h2>
-              <Badge variant={out ? 'default' : 'secondary'}>{t(`status.${batch.status}`)}</Badge>
+              <Badge variant={fresh ? 'fresh' : out ? 'default' : 'secondary'}>
+                {fresh ? t('fresh') : t(`status.${batch.status}`)}
+              </Badge>
             </div>
             <p className="text-muted-foreground text-sm">
               {t('outAt', { time: formatVnTime(new Date(batch.scheduledOutAt)) })}

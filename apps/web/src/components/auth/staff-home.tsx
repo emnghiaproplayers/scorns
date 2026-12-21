@@ -49,6 +49,11 @@ export function StaffHome() {
       <p data-testid="signed-in">{auth('signedInAs', { name: user.name })}</p>
       <p className="text-muted-foreground">{t('yourRole', { role: t(`roles.${user.role}`) })}</p>
       {(user.role === 'ADMIN' || user.role === 'BAKER') && (
+        <Link href="/admin/kitchen" className="underline underline-offset-4">
+          {t('kitchen')}
+        </Link>
+      )}
+      {(user.role === 'ADMIN' || user.role === 'BAKER') && (
         <Link href="/admin/bakes" className="underline underline-offset-4">
           {t('bakes')}
         </Link>

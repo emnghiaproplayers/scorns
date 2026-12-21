@@ -99,7 +99,8 @@
     },
     "products": "Quản lý sản phẩm",
     "bakes": "Lịch mẻ nướng",
-    "orders": "Bảng đơn hàng"
+    "orders": "Bảng đơn hàng",
+    "kitchen": "Màn hình bếp"
   },
   "profile": {
     "welcomeTitle": "Chào mừng đến Scorns",
@@ -483,6 +484,33 @@
       "OUT": "Đã ra lò",
       "SOLD_OUT": "Hết suất",
       "CANCELLED": "Đã hủy"
+    },
+    "fresh": "Mới ra lò"
+  },
+  "kitchen": {
+    "title": "Màn hình bếp",
+    "back": "← Trang quản trị",
+    "loading": "Đang tải…",
+    "noAccess": "Chỉ thợ bếp và quản trị viên dùng được màn hình này.",
+    "empty": "Hôm nay chưa có mẻ nào.",
+    "plan": "Lên lịch mẻ nướng",
+    "outAt": "Ra lò lúc {time}",
+    "bakeMinutes": "nướng {minutes} phút",
+    "countdown": "Còn lại tới giờ ra lò",
+    "late": "Đã quá giờ ra lò",
+    "stock": "Đã giữ {held} · còn {left} / {quantity}",
+    "stepRefused": "Chưa làm được bước này: có thể người khác vừa đổi mẻ. Danh sách đã được làm mới.",
+    "stepFailed": "Không đổi được mẻ. Bạn thử lại nhé.",
+    "status": {
+      "PLANNED": "Chưa nướng",
+      "BAKING": "Đang nướng",
+      "OUT": "Đã ra lò",
+      "SOLD_OUT": "Hết suất",
+      "CANCELLED": "Đã hủy"
+    },
+    "action": {
+      "START": "Bắt đầu nướng",
+      "OUT": "Ra lò"
     }
   }
 }

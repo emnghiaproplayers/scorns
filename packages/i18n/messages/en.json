@@ -99,7 +99,8 @@
     },
     "products": "Manage products",
     "bakes": "Bake schedule",
-    "orders": "Orders board"
+    "orders": "Orders board",
+    "kitchen": "Kitchen screen"
   },
   "profile": {
     "welcomeTitle": "Welcome to Scorns",
@@ -483,6 +484,33 @@
       "OUT": "Out of the oven",
       "SOLD_OUT": "Sold out",
       "CANCELLED": "Cancelled"
+    },
+    "fresh": "Just out"
+  },
+  "kitchen": {
+    "title": "Kitchen screen",
+    "back": "← Back office",
+    "loading": "Loading…",
+    "noAccess": "Only bakers and the admin can use this screen.",
+    "empty": "No batches today yet.",
+    "plan": "Plan a batch",
+    "outAt": "Out at {time}",
+    "bakeMinutes": "{minutes} min bake",
+    "countdown": "Time left until it comes out",
+    "late": "Past the time out",
+    "stock": "{held} held · {left} left of {quantity}",
+    "stepRefused": "That step is not possible now: someone may have changed the batch. The list was refreshed.",
+    "stepFailed": "Could not change the batch. Please try again.",
+    "status": {
+      "PLANNED": "Not started",
+      "BAKING": "Baking",
+      "OUT": "Out of the oven",
+      "SOLD_OUT": "Sold out",
+      "CANCELLED": "Cancelled"
+    },
+    "action": {
+      "START": "Start baking",
+      "OUT": "Out of the oven"
     }
   }
 }

@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   applyBatchAction,
   availableQty,
+  type BatchStatus,
   defaultReserveWindows,
   isBatchEditable,
   isBatchOnSale,
+  isFreshlyOut,
   isReserveOpen,
+  sortForKitchen,
 } from './bake-batch';
 
 describe('availableQty', () => {
@@ -68,5 +71,45 @@ describe('isReserveOpen', () => {
   it('opens ten minutes sooner for members with early access', () => {
     expect(isReserveOpen(batch, new Date('2026-12-16T07:25:00Z'), true)).toBe(true);
     expect(isReserveOpen(batch, new Date('2026-12-16T07:25:00Z'), false)).toBe(false);
+  });
+});
+
+describe('isFreshlyOut', () => {
+  const out = new Date('2026-12-21T05:00:00Z');
+  const at = (minutes: number) => new Date(out.getTime() + minutes * 60_000);
+
+  it('is true for 30 minutes after the batch left the oven, then stops', () => {
+    expect(isFreshlyOut({ status: 'OUT', outAt: out }, at(0))).toBe(true);
+    expect(isFreshlyOut({ status: 'OUT', outAt: out }, at(29))).toBe(true);
+    expect(isFreshlyOut({ status: 'OUT', outAt: out }, at(30))).toBe(false);
+  });
+
+  it('is false before the oven and for a batch with no time', () => {
+    expect(isFreshlyOut({ status: 'BAKING', outAt: null }, at(1))).toBe(false);
+    expect(isFreshlyOut({ status: 'OUT', outAt: null }, at(1))).toBe(false);
+    expect(isFreshlyOut({ status: 'OUT', outAt: at(5) }, at(1))).toBe(false);
+    // A clock a few seconds behind the server's still shows the badge.
+    expect(isFreshlyOut({ status: 'OUT', outAt: out }, new Date(out.getTime() - 5000))).toBe(true);
+  });
+
+  it('still counts a batch that sold out while it was fresh', () => {
+    expect(isFreshlyOut({ status: 'SOLD_OUT', outAt: out }, at(10))).toBe(true);
+  });
+});
+
+describe('sortForKitchen', () => {
+  it('puts the oven first, then what is next by time, then finished batches', () => {
+    const batch = (id: string, status: BatchStatus, scheduledOutAt: string) => ({
+      id,
+      status,
+      scheduledOutAt,
+    });
+    const sorted = sortForKitchen([
+      batch('done', 'OUT', '2026-12-21T01:00:00Z'),
+      batch('later', 'PLANNED', '2026-12-21T09:00:00Z'),
+      batch('baking', 'BAKING', '2026-12-21T08:00:00Z'),
+      batch('next', 'PLANNED', '2026-12-21T07:00:00Z'),
+    ]);
+    expect(sorted.map((b) => b.id)).toEqual(['baking', 'next', 'later', 'done']);
   });
 });

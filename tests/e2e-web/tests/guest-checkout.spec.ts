@@ -68,6 +68,8 @@ test('a guest orders with a name and a phone code, without leaving the cart', as
   const heading = await page.getByRole('heading', { level: 1 }).textContent();
   orderCode = heading?.match(/[A-Z0-9]{6}/)?.[0] ?? '';
   expect(orderCode).toHaveLength(6);
+  // The header shows the name just typed, not the masked phone, without a reload.
+  await expect(page.getByRole('link', { name: 'Xin chào, Khách thử' })).toBeVisible();
 });
 
 test('the order can be found again with its code and the same phone', async ({ page }) => {
