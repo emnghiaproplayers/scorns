@@ -13,7 +13,8 @@
     "./time": "./src/time.ts",
     "./profile-setup": "./src/profile-setup.ts",
     "./otp-limits": "./src/otp-limits.ts",
-    "./roles": "./src/roles.ts"
+    "./roles": "./src/roles.ts",
+    "./markdown": "./src/markdown.ts"
   },
   "scripts": {
     "typecheck": "tsc",

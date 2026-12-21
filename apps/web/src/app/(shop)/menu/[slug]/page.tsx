@@ -1,3 +1,4 @@
+import { plainText } from '@scorns/domain/markdown';
 import { formatVnd } from '@scorns/domain/money';
 import { formatVnTime } from '@scorns/domain/time';
 import type { Metadata } from 'next';
@@ -5,7 +6,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { HoldButton } from '@/components/shop/hold-button';
-import { ProductPhoto } from '@/components/shop/product-photo';
+import { ProductGallery } from '@/components/shop/product-gallery';
+import { RichText } from '@/components/shop/rich-text';
 import { Badge } from '@/components/ui/badge';
 import { fetchProduct } from '@/services/catalog';
 import { photoUrl } from '@/utils/image';
@@ -21,11 +23,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const image = product.imageUrls[0];
   return {
     title: product.name[locale],
-    description: product.description[locale],
+    description: plainText(product.description[locale]),
     alternates: { canonical: `/menu/${product.slug}` },
     openGraph: {
       title: product.name[locale],
-      description: product.description[locale],
+      description: plainText(product.description[locale]),
       type: 'website',
       images: image ? [{ url: photoUrl(image, 1200) }] : undefined,
     },
@@ -38,14 +40,13 @@ export default async function ProductPage({ params }: Props) {
   if (!product) notFound();
   const t = await getTranslations('shop');
   const locale = await getCurrentLocale();
-  const [main, ...others] = product.imageUrls;
 
   // Lets search engines show the price and photo in results.
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name[locale],
-    description: product.description[locale],
+    description: plainText(product.description[locale]),
     image: product.imageUrls,
     url: `${siteUrl}/menu/${product.slug}`,
     offers: { '@type': 'Offer', price: product.priceVnd, priceCurrency: 'VND' },
@@ -65,28 +66,15 @@ export default async function ProductPage({ params }: Props) {
         {t('product.back')}
       </Link>
       <div className="grid gap-8 md:grid-cols-2">
-        <div className="flex flex-col gap-3">
-          <ProductPhoto
-            url={main}
-            alt={product.name[locale]}
-            width={800}
-            missing={t('product.photoMissing')}
-            priority
-          />
-          {others.length > 0 && (
-            <ul className="grid grid-cols-4 gap-2">
-              {others.map((url) => (
-                <li key={url}>
-                  <ProductPhoto url={url} alt="" width={200} missing="" />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <ProductGallery
+          images={product.imageUrls}
+          name={product.name[locale]}
+          missing={t('product.photoMissing')}
+        />
         <div className="flex flex-col gap-4">
           <h1 className="text-4xl">{product.name[locale]}</h1>
           <p className="text-2xl">{formatVnd(product.priceVnd)}</p>
-          <p>{product.description[locale]}</p>
+          <RichText>{product.description[locale]}</RichText>
           {product.shelfLifeHours && (
             <p className="text-muted-foreground text-sm">
               {t('product.shelfLife', { hours: product.shelfLifeHours })}

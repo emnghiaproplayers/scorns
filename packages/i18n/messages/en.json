@@ -172,7 +172,17 @@
     },
     "reservable": "Customers can hold it (hot item)",
     "bakeMinutes": "Minutes in the oven (if baked)",
-    "shelfLifeHours": "Best within (hours)"
+    "shelfLifeHours": "Best within (hours)",
+    "rich": {
+      "toolbar": "Description formatting",
+      "bold": "Bold",
+      "italic": "Italic",
+      "bullets": "Bullet list",
+      "bulletsShort": "Bullets",
+      "upper": "Make the selection CAPITALS",
+      "preview": "Preview",
+      "previewEmpty": "The description will show here."
+    }
   },
   "shop": {
     "nav": {
@@ -241,7 +251,16 @@
       "holdAdded": "Added to your cart.",
       "viewCart": "View cart",
       "holdOpensAt": "Holding opens at {time}",
-      "holdMax": "At most {max} portions of this batch."
+      "holdMax": "At most {max} portions of this batch.",
+      "gallery": {
+        "enlarge": "Enlarge the photo",
+        "thumbnails": "Photos of this product",
+        "show": "Show photo {number} of {total}",
+        "counter": "Photo {number} / {total}",
+        "close": "Close",
+        "previous": "Previous photo",
+        "next": "Next photo"
+      }
     },
     "home": {
       "eyebrow": "Artisan bakery · Da Nang",

@@ -39,3 +39,4 @@ draw.io version to the diagrams.net viewer.
 | 30 | [sequence-counter-orders](30-sequence-counter-orders.md) | Sequence | Counter board: new paid order, steps, hand-over, print |
 | 31 | [sequence-guest-checkout](31-sequence-guest-checkout.md) | Sequence, decision | Guest orders with a phone code in a dialog; finds the order again |
 | 32 | [sequence-oven-board](32-sequence-oven-board.md) | Sequence, decision | Live oven board: stock changes reach every open page |
+| 33 | [sequence-rich-description-gallery](33-sequence-rich-description-gallery.md) | Sequence | Markdown description with a live preview, and the photo gallery |
