@@ -172,7 +172,17 @@
     },
     "reservable": "Cho khách giữ trước (món hot)",
     "bakeMinutes": "Phút nướng (nếu có)",
-    "shelfLifeHours": "Ngon nhất trong (giờ)"
+    "shelfLifeHours": "Ngon nhất trong (giờ)",
+    "rich": {
+      "toolbar": "Định dạng mô tả",
+      "bold": "In đậm",
+      "italic": "In nghiêng",
+      "bullets": "Gạch đầu dòng",
+      "bulletsShort": "Gạch đầu dòng",
+      "upper": "Viết hoa phần đã chọn",
+      "preview": "Xem trước",
+      "previewEmpty": "Mô tả sẽ hiện ở đây."
+    }
   },
   "shop": {
     "nav": {
@@ -241,7 +251,16 @@
       "holdAdded": "Đã thêm vào giỏ.",
       "viewCart": "Xem giỏ",
       "holdOpensAt": "Mở giữ suất lúc {time}",
-      "holdMax": "Tối đa {max} suất cho mẻ này."
+      "holdMax": "Tối đa {max} suất cho mẻ này.",
+      "gallery": {
+        "enlarge": "Phóng to ảnh",
+        "thumbnails": "Các ảnh của món",
+        "show": "Xem ảnh {number} trên {total}",
+        "counter": "Ảnh {number} / {total}",
+        "close": "Đóng",
+        "previous": "Ảnh trước",
+        "next": "Ảnh sau"
+      }
     },
     "home": {
       "eyebrow": "Tiệm bánh thủ công · Đà Nẵng",

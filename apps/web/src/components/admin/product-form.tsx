@@ -8,9 +8,11 @@ import {
   productInputSchema,
   REHEAT_DEVICES,
 } from '@scorns/shared/catalog';
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { RichTextField } from '@/components/admin/rich-text-field';
 import { Button } from '@/components/ui/button';
 import {
   ApiError,
@@ -267,15 +269,12 @@ export function ProductForm({
             onChange={(e) => setText('name', e.target.value)}
           />
         </label>
-        <label className="flex flex-col gap-1">
-          {t('description')} ({lang})
-          <textarea
-            className={area}
-            value={state.description[lang]}
-            maxLength={2000}
-            onChange={(e) => setText('description', e.target.value)}
-          />
-        </label>
+        <RichTextField
+          label={`${t('description')} (${lang})`}
+          value={state.description[lang]}
+          maxLength={2000}
+          onChange={(value) => setText('description', value)}
+        />
         <label className="flex flex-col gap-1">
           {t('storage')} ({lang})
           <textarea
