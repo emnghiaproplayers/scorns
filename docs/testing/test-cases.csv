@@ -114,3 +114,6 @@ TC-OVEN-001,A hold made in one browser lowers the number in another within a sec
 TC-OVEN-002,The board expires abandoned holds before counting and shows no private numbers,API,P0,Passed,3.1,OVEN,Vitest,Sweep runs before the read; no held or sold fields,Read the board with a fake repository,None,Yes,2026-12-20,
 TC-OVEN-003,A stock change reaches only the watchers of that store,API,P1,Passed,3.1,OVEN,Vitest,The other store's socket hears nothing,Two sockets in two rooms,None,Yes,2026-12-20,
 TC-OVEN-004,A refused batch step announces nothing,API,P1,Passed,3.1,OVEN,Vitest,No announcement on INVALID_TRANSITION,Start a batch that is already baking,None,Yes,2026-12-20,
+TC-RICH-001,Markdown helpers wrap bullet and capitalise the selection,Unit,P1,Passed,2.x,RICH,Vitest,Selection gets markers; bullets toggle; Vietnamese capitals,wrapSelection toggleBullets upperSelection,None,Yes,2026-12-21,
+TC-RICH-002,Search engines get the description without markup,Unit,P1,Passed,2.x,RICH,Vitest,plainText drops asterisks and list markers,plainText of a sample,None,Yes,2026-12-21,
+TC-RICH-003,The product page shows bullets bold italics and switches photos without a reload,Manual,P1,Passed,2.x,RICH,Browser,Description formatted; thumbnail and full-screen view work,Open a product with 4 photos,Demo data,No,2026-12-21,Checked on the dev server with screenshots
