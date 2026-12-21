@@ -10,8 +10,18 @@ export const branch = {
   slug: 'da-nang',
   name: 'Scorns Da Nang',
   address: 'Da Nang, Vietnam',
+  // Placeholder in the middle of the city until the real shop address is set.
+  lat: 16.0544,
+  lng: 108.2022,
   openingHours: { open: '06:30', close: '20:00' },
 };
+
+/** Delivery rings (docs/plan.md §9.4). Same numbers as DEFAULT_DELIVERY_ZONES in @scorns/domain. */
+export const deliveryZones = [
+  { fromKm: 0, toKm: 3, feeVnd: 15_000 },
+  { fromKm: 3, toKm: 7, feeVnd: 25_000 },
+  { fromKm: 7, toKm: 12, feeVnd: 40_000 },
+];
 
 /** Defaults from the business rules (docs/plan.md §9). */
 export const storeSettings = {

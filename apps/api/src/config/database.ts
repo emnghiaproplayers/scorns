@@ -10,12 +10,14 @@ import { createAdminCatalogRepository } from '../repositories/admin-catalog-repo
 import { createAdminOrderRepository } from '../repositories/admin-order-repository';
 import { createBakeRepository } from '../repositories/bake-repository';
 import { createCatalogRepository } from '../repositories/catalog-repository';
+import { createDeliveryRepository } from '../repositories/delivery-repository';
 import { createOrderRepository } from '../repositories/order-repository';
 import { createPaymentRepository } from '../repositories/payment-repository';
 import { createAdminCatalogService } from '../services/admin-catalog-service';
 import { createAdminOrderService } from '../services/admin-order-service';
 import { createBakeService } from '../services/bake-service';
 import { createCatalogService } from '../services/catalog-service';
+import { createDeliveryService } from '../services/delivery-service';
 import { createHoldSweep, createNoShowSweep, createOrderService } from '../services/order-service';
 import { createOvenService } from '../services/oven-service';
 import { createPaymentWebhook } from '../services/payment-service';
@@ -136,6 +138,10 @@ const onNoShow = (orderId: string) => {
   hooks.onStaffChange(orderId, 'NO_SHOW');
   publishOrder(orderId);
 };
+
+export const delivery: ApiSources['delivery'] = prisma
+  ? createDeliveryService(createDeliveryRepository(prisma))
+  : undefined;
 
 export const sweepHolds = prisma
   ? createHoldSweep(createOrderRepository(prisma), undefined, onExpired)
