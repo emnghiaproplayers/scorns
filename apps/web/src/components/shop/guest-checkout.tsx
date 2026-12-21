@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { PhoneSignIn } from '@/components/auth/phone-sign-in';
 import { Modal } from '@/components/ui/modal';
+import { authClient } from '@/services/auth-client';
 import { fetchMe, rememberWelcomeDone, saveProfile } from '@/services/me';
 
 /**
@@ -25,7 +26,11 @@ export function GuestCheckout({
     try {
       const me = await fetchMe();
       // Someone who already has a name keeps it; a new phone account takes the one just typed.
-      if (me && hasPlaceholderName(me.name)) await saveProfile({ name: name.trim() });
+      if (me && hasPlaceholderName(me.name)) {
+        await saveProfile({ name: name.trim() });
+        // The header reads the session: ask for it again so it shows the new name at once.
+        authClient.$store.notify('$sessionSignal');
+      }
       rememberWelcomeDone();
     } catch {
       // The name is a nicety: never lose the order over it.

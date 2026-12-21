@@ -13,6 +13,7 @@ const row = {
   soldQty: 1,
   status: 'BAKING',
   scheduledOutAt: at(30),
+  outAt: null,
   publicReserveFrom: at(-30),
   product: {
     slug: 'matcha-croissant',
@@ -40,7 +41,12 @@ describe('the oven board', () => {
 
     expect(order).toEqual(['sweep', 'read']);
     expect(board.branchId).toBe('branch-1');
-    expect(board.batches[0]).toMatchObject({ available: 6, imageUrl: null, status: 'BAKING' });
+    expect(board.batches[0]).toMatchObject({
+      available: 6,
+      imageUrl: null,
+      status: 'BAKING',
+      outAt: null,
+    });
     // Nothing about who holds the portions leaves the server.
     expect(Object.keys(board.batches[0] ?? {})).not.toContain('reservedQty');
   });

@@ -599,7 +599,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 - [x] **3.1 Tủ bánh realtime** (W04)
   - Làm: room `branch:{id}:oven`, snapshot khi vào, cập nhật khi giữ/hủy/ra lò; token realtime ngắn hạn.
   - Kiểm tra: mở 2 trình duyệt, bên A giữ 2 cái thì bên B thấy số giảm trong < 1 giây (E2E Playwright 2 context).
-- [ ] **3.2 Màn hình bếp** (A06)
+- [x] **3.2 Màn hình bếp** (A06)
   - Làm: "Bắt đầu nướng" → BAKING, "Ra lò" → OUT (ghi giờ thật), đồng hồ đếm ngược.
   - Kiểm tra: bấm "Ra lò" thì tủ bánh khách hiện huy hiệu "Mới ra lò" màu mustard.
 - [ ] **3.3 Giữ suất trọn vòng + không đến lấy**

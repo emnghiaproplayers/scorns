@@ -64,3 +64,38 @@ export function isReserveOpen(
   const opensAt = hasEarlyAccess ? batch.earlyReserveFrom : batch.publicReserveFrom;
   return at.getTime() >= opensAt.getTime();
 }
+
+/** How long a batch counts as "just out of the oven" on the customer board. */
+export const FRESH_MINUTES = 30;
+
+/** Browser clocks drift a little: a batch that seems to leave the oven up to this much ahead still counts. */
+const CLOCK_SKEW_MS = 60 * 1000;
+
+/** True while the batch has been out for less than {@link FRESH_MINUTES}. */
+export function isFreshlyOut(
+  batch: { status: BatchStatus; outAt: Date | null },
+  now: Date,
+): boolean {
+  if ((batch.status !== 'OUT' && batch.status !== 'SOLD_OUT') || !batch.outAt) return false;
+  const age = now.getTime() - batch.outAt.getTime();
+  return age >= -CLOCK_SKEW_MS && age < FRESH_MINUTES * MINUTE_MS;
+}
+
+const KITCHEN_RANK: Record<BatchStatus, number> = {
+  BAKING: 0,
+  PLANNED: 1,
+  OUT: 2,
+  SOLD_OUT: 3,
+  CANCELLED: 4,
+};
+
+/** The kitchen's order: what is in the oven first, then what is next, finished batches last. */
+export function sortForKitchen<T extends { status: BatchStatus; scheduledOutAt: string }>(
+  batches: readonly T[],
+): T[] {
+  return [...batches].sort(
+    (a, b) =>
+      KITCHEN_RANK[a.status] - KITCHEN_RANK[b.status] ||
+      a.scheduledOutAt.localeCompare(b.scheduledOutAt),
+  );
+}

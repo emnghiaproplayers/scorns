@@ -31,6 +31,7 @@ export function createOvenService(
           imageUrl: row.product.images[0]?.url ?? null,
           unitPriceVnd: row.product.priceVnd,
           scheduledOutAt: row.scheduledOutAt.toISOString(),
+          outAt: row.outAt?.toISOString() ?? null,
           publicReserveFrom: row.publicReserveFrom.toISOString(),
           status: row.status,
           available: availableQty(row),

@@ -73,6 +73,8 @@ export const ovenBatchSchema = z.object({
   imageUrl: z.string().nullable(),
   unitPriceVnd: z.number().int(),
   scheduledOutAt: z.string(),
+  /** When it really left the oven; null until then. */
+  outAt: z.string().nullable(),
   publicReserveFrom: z.string(),
   status: batchStatusSchema,
   available: z.number().int(),
