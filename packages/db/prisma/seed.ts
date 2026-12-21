@@ -1,7 +1,14 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createPrismaClient } from '../src/index';
-import { branch, categories, products, reheatGuides, storeSettings } from './seed-data';
+import {
+  branch,
+  categories,
+  deliveryZones,
+  products,
+  reheatGuides,
+  storeSettings,
+} from './seed-data';
 
 const envFile = fileURLToPath(new URL('../../../.env', import.meta.url));
 if (existsSync(envFile)) process.loadEnvFile(envFile);
@@ -21,6 +28,20 @@ let shop = await prisma.branch.upsert({
 });
 if (shop.openingHours === null) {
   shop = await prisma.branch.update({ where: { id: shop.id }, data: { openingHours } });
+}
+
+if (shop.lat === null || shop.lng === null) {
+  shop = await prisma.branch.update({
+    where: { id: shop.id },
+    data: { lat: branch.lat, lng: branch.lng },
+  });
+}
+
+// Delivery rings: only when the shop has none, so the admin's own prices are never overwritten.
+if ((await prisma.deliveryZone.count({ where: { branchId: shop.id } })) === 0) {
+  await prisma.deliveryZone.createMany({
+    data: deliveryZones.map((zone) => ({ ...zone, branchId: shop.id })),
+  });
 }
 
 for (const [key, value] of Object.entries(storeSettings)) {

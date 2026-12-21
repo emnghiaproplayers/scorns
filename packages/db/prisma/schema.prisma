@@ -24,6 +24,7 @@ model Branch {
 
   staff       User[]
   settings    StoreSetting[]
+  zones       DeliveryZone[]
   auditLogs   AuditLog[]
   bakeBatches BakeBatch[]
   orders      Order[]
@@ -103,12 +104,13 @@ model User {
   createdAt           DateTime  @default(now()) @map("created_at")
   updatedAt           DateTime  @updatedAt @map("updated_at")
 
-  branch    Branch?    @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  sessions  Session[]
-  accounts  Account[]
-  auditLogs AuditLog[]
-  orders    Order[]
-  vouchers  Voucher[]
+  branch     Branch?    @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  sessions   Session[]
+  accounts   Account[]
+  auditLogs  AuditLog[]
+  orders     Order[]
+  vouchers   Voucher[]
+  deliveries Delivery[] @relation("Shipper")
 
   @@index([branchId])
   @@map("user")
@@ -353,6 +355,7 @@ model Order {
   history  OrderStatusHistory[]
   payments Payment[]
   voucher  Voucher?
+  delivery Delivery?
 
   @@index([userId, createdAt])
   @@index([branchId, status])
@@ -440,4 +443,56 @@ model Voucher {
 
   @@index([userId, expiresAt])
   @@map("voucher")
+}
+
+enum DeliveryStatus {
+  /// Paid and waiting for the counter to give it to a shipper.
+  PENDING
+  ASSIGNED
+  /// The shipper has the food and is on the way.
+  ON_THE_WAY
+  DELIVERED
+
+  @@map("delivery_status")
+}
+
+/// A ring around the shop with its delivery fee. Edited by the admin.
+model DeliveryZone {
+  id       String @id @default(cuid())
+  branchId String @map("branch_id")
+  fromKm   Float  @map("from_km")
+  toKm     Float  @map("to_km")
+  feeVnd   Int    @map("fee_vnd")
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([branchId, fromKm])
+  @@map("delivery_zone")
+}
+
+/// One delivery order: where it goes, who carries it, and when each step happened.
+model Delivery {
+  id           String         @id @default(cuid())
+  orderId      String         @unique @map("order_id")
+  status       DeliveryStatus @default(PENDING)
+  shipperId    String?        @map("shipper_id")
+  /// Address as the customer typed it, kept as it was when ordering.
+  addressText  String         @map("address_text")
+  lat          Float
+  lng          Float
+  distanceKm   Float          @map("distance_km")
+  contactName  String         @map("contact_name")
+  contactPhone String         @map("contact_phone")
+  note         String?
+  assignedAt   DateTime?      @map("assigned_at")
+  pickedUpAt   DateTime?      @map("picked_up_at")
+  deliveredAt  DateTime?      @map("delivered_at")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  order   Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  shipper User? @relation("Shipper", fields: [shipperId], references: [id], onDelete: SetNull)
+
+  @@index([shipperId, status])
+  @@map("delivery")
 }

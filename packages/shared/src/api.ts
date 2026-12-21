@@ -41,6 +41,7 @@ import {
   type UploadSignature,
   uploadSignatureSchema,
 } from './catalog';
+import { type DeliveryQuote, deliveryQuoteSchema, type GeoPoint, geoPointSchema } from './delivery';
 import { type OtpMessage, otpInboxSchema } from './dev';
 import { type Health, healthSchema } from './health';
 import {
@@ -75,6 +76,8 @@ export type ApiSources = {
   };
   /** Today's batches for everyone to watch. Missing only in tests that do not need it. */
   oven?: { board: () => Promise<OvenBoard> };
+  /** Price of delivering to a point on the map. */
+  delivery?: { quote: (point: GeoPoint) => Promise<DeliveryQuote> };
   /** A signed-in customer's own orders. `actor` is the person behind the session. */
   orders: {
     create: (actor: Me, input: OrderInput) => Promise<Order>;
@@ -203,6 +206,20 @@ const ovenRoute = createRoute({
   responses: {
     200: json(ovenBoardSchema, "Today's batches with the portions still free"),
     503: json(errorSchema, 'No database is configured'),
+  },
+});
+
+const deliveryQuoteRoute = createRoute({
+  method: 'post',
+  path: '/delivery/quote',
+  tags: ['Delivery'],
+  request: {
+    body: { content: { 'application/json': { schema: geoPointSchema } }, required: true },
+  },
+  responses: {
+    200: json(deliveryQuoteSchema, 'Distance, zone and fee for this point'),
+    400: json(errorSchema, 'Invalid input'),
+    503: json(errorSchema, 'Delivery is not set up'),
   },
 });
 
@@ -432,6 +449,7 @@ export function createRoutes({
   adminOrders,
   orders,
   oven,
+  delivery,
 }: ApiSources) {
   const app = new OpenAPIHono({
     // Invalid input never reaches a handler.
@@ -588,6 +606,15 @@ export function createRoutes({
       context.header('Cache-Control', 'no-store');
       return oven
         ? context.json(await oven.board(), 200)
+        : context.json(
+            { error: { code: 'DATABASE_UNAVAILABLE', message: 'No database is configured' } },
+            503,
+          );
+    })
+    .openapi(deliveryQuoteRoute, async (context) => {
+      context.header('Cache-Control', 'no-store');
+      return delivery
+        ? context.json(await delivery.quote(context.req.valid('json')), 200)
         : context.json(
             { error: { code: 'DATABASE_UNAVAILABLE', message: 'No database is configured' } },
             503,

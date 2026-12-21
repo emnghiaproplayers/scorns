@@ -15,7 +15,8 @@
     "./otp-limits": "./src/otp-limits.ts",
     "./roles": "./src/roles.ts",
     "./markdown": "./src/markdown.ts",
-    "./voucher": "./src/voucher.ts"
+    "./voucher": "./src/voucher.ts",
+    "./delivery": "./src/delivery.ts"
   },
   "scripts": {
     "typecheck": "tsc",

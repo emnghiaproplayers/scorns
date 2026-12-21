@@ -12,6 +12,7 @@
     "./bakes": "./src/bakes.ts",
     "./catalog": "./src/catalog.ts",
     "./orders": "./src/orders.ts",
+    "./delivery": "./src/delivery.ts",
     "./client": "./src/client.ts",
     "./dev": "./src/dev.ts"
   },
