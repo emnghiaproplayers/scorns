@@ -447,7 +447,12 @@
     "paidMessage": "Payment received. See you when it comes out of the oven!",
     "refundMessage": "Your money arrived after the portions were gone. The shop will refund you.",
     "expiredMessage": "This order expired unpaid and its portions were released. You can order again.",
-    "orderAgain": "Order again"
+    "orderAgain": "Order again",
+    "noShowMessage": "Your order was ready but not collected in time, so the portions went back to the shop. To make up for it, you get a voucher for the full value of the order.",
+    "voucherTitle": "Your refund voucher",
+    "voucherCode": "Voucher code",
+    "voucherValue": "Value",
+    "voucherExpires": "Valid until {date}"
   },
   "guest": {
     "title": "Quick order",

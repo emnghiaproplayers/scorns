@@ -447,7 +447,12 @@
     "paidMessage": "Đã nhận thanh toán. Hẹn gặp bạn khi bánh ra lò!",
     "refundMessage": "Tiền đến sau khi hết suất. Tiệm sẽ hoàn tiền cho bạn.",
     "expiredMessage": "Đơn đã hết hạn vì chưa thanh toán, các suất đã được trả lại. Bạn có thể đặt lại.",
-    "orderAgain": "Đặt lại"
+    "orderAgain": "Đặt lại",
+    "noShowMessage": "Bánh đã sẵn sàng nhưng quá hạn mà bạn chưa đến lấy, nên các suất được trả lại cho tiệm. Bù lại, tiệm gửi bạn một voucher bằng đúng giá trị đơn.",
+    "voucherTitle": "Voucher hoàn của bạn",
+    "voucherCode": "Mã voucher",
+    "voucherValue": "Giá trị",
+    "voucherExpires": "Hạn dùng đến {date}"
   },
   "guest": {
     "title": "Đặt hàng nhanh",

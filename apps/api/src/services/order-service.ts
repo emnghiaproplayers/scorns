@@ -44,6 +44,13 @@ function toOrder({ items, ...row }: Row, extras: OrderExtras) {
     discountVnd: row.discountVnd,
     totalVnd: row.totalVnd,
     holdExpiresAt: row.holdExpiresAt?.toISOString() ?? null,
+    voucher: row.voucher
+      ? {
+          code: row.voucher.code,
+          valueVnd: row.voucher.valueVnd,
+          expiresAt: row.voucher.expiresAt.toISOString(),
+        }
+      : null,
     createdAt: row.createdAt.toISOString(),
     payment: row.status === 'PENDING_PAYMENT' ? extras.payment(row) : null,
     watchToken: extras.watchToken(row.id),
@@ -62,6 +69,22 @@ export function createHoldSweep(
   return async (): Promise<number> => {
     const ids = await repository.expireDue(clock());
     for (const id of ids) onExpired(id);
+    return ids.length;
+  };
+}
+
+/**
+ * Ready orders nobody collected in time become no-shows: the portions go back and the customer gets a
+ * voucher. Then whoever is watching is told.
+ */
+export function createNoShowSweep(
+  repository: Pick<OrderRepository, 'markNoShows'>,
+  clock: Clock = now,
+  onNoShow: (orderId: string) => void = () => {},
+) {
+  return async (): Promise<number> => {
+    const ids = await repository.markNoShows(clock());
+    for (const id of ids) onNoShow(id);
     return ids.length;
   };
 }

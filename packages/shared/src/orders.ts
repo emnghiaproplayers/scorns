@@ -50,6 +50,14 @@ export const paymentIntentSchema = z.object({
   amountVnd: z.number().int(),
 });
 
+/** What a customer was given back for an order nobody collected. */
+export const orderVoucherSchema = z.object({
+  code: z.string(),
+  valueVnd: z.number().int(),
+  /** ISO 8601. */
+  expiresAt: z.string(),
+});
+
 export const orderSchema = z.object({
   id: z.string(),
   code: z.string(),
@@ -61,6 +69,8 @@ export const orderSchema = z.object({
   totalVnd: z.number().int(),
   /** Until when the portions are held for payment (ISO 8601). */
   holdExpiresAt: z.string().nullable(),
+  /** Set only for an order that became a no-show. */
+  voucher: orderVoucherSchema.nullable(),
   createdAt: z.string(),
   /** Only while the order waits for money and payments are switched on. */
   payment: paymentIntentSchema.nullable(),

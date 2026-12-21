@@ -108,6 +108,7 @@ model User {
   accounts  Account[]
   auditLogs AuditLog[]
   orders    Order[]
+  vouchers  Voucher[]
 
   @@index([branchId])
   @@map("user")
@@ -351,6 +352,7 @@ model Order {
   items    OrderItem[]
   history  OrderStatusHistory[]
   payments Payment[]
+  voucher  Voucher?
 
   @@index([userId, createdAt])
   @@index([branchId, status])
@@ -418,4 +420,24 @@ model WebhookEvent {
 
   @@unique([provider, externalId])
   @@map("webhook_event")
+}
+
+/// Credit given to a customer: for now only the refund for a ready order nobody collected.
+model Voucher {
+  id            String    @id @default(cuid())
+  /// What the customer types at checkout; short and hard to guess.
+  code          String    @unique
+  userId        String    @map("user_id")
+  valueVnd      Int       @map("value_vnd")
+  expiresAt     DateTime  @map("expires_at")
+  usedAt        DateTime? @map("used_at")
+  /// The no-show order that earned it. Unique: one order can never pay out twice.
+  sourceOrderId String?   @unique @map("source_order_id")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  user        User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  sourceOrder Order? @relation(fields: [sourceOrderId], references: [id], onDelete: Restrict)
+
+  @@index([userId, expiresAt])
+  @@map("voucher")
 }

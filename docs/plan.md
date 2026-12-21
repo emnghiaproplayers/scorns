@@ -602,7 +602,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 - [x] **3.2 Màn hình bếp** (A06)
   - Làm: "Bắt đầu nướng" → BAKING, "Ra lò" → OUT (ghi giờ thật), đồng hồ đếm ngược.
   - Kiểm tra: bấm "Ra lò" thì tủ bánh khách hiện huy hiệu "Mới ra lò" màu mustard.
-- [ ] **3.3 Giữ suất trọn vòng + không đến lấy**
+- [x] **3.3 Giữ suất trọn vòng + không đến lấy**
   - Làm: cửa sổ giữ chung/giữ sớm, `pickupDeadline`, job `markNoShows` sinh voucher hoàn, nhận hàng bằng mã.
   - Kiểm tra: test API cho 4 tình huống: lấy đúng hạn, không đến, tiền về muộn khi còn hàng, tiền về muộn khi hết hàng (thành `NEEDS_REFUND`).
 - [ ] **3.6 Giao hàng tự giao** (A15, S01–S02)

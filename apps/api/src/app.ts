@@ -31,7 +31,11 @@ export type AppDependencies = Pick<
   /** Payment notifications from SePay. Missing until payments are configured. */
   paymentWebhook?: PaymentWebhook;
   /** Scheduled jobs. Without a secret the endpoint answers 503, so it can never be open by mistake. */
-  jobs?: { secret?: string; sweepHolds: () => Promise<number> };
+  jobs?: {
+    secret?: string;
+    sweepHolds: () => Promise<number>;
+    sweepNoShows?: () => Promise<number>;
+  };
 };
 
 export function createApp({
@@ -103,8 +107,9 @@ export function createApp({
       throw new AppError('UNAUTHENTICATED', 401, 'The job secret is not valid');
     }
     const expired = await jobs.sweepHolds();
-    logger.info({ expired }, 'hold sweep');
-    return context.json({ expired }, 200);
+    const noShows = (await jobs.sweepNoShows?.()) ?? 0;
+    logger.info({ expired, noShows }, 'sweep');
+    return context.json({ expired, noShows }, 200);
   });
   // Registered before the routes, so nothing under /admin can be added without the check.
   app.use('/admin/*', requireRole(currentUser, STAFF_ROLES));

@@ -372,7 +372,7 @@ describe('POST /internal/jobs/sweep', () => {
     at = new Date(NOW.getTime() + 15 * 60_000);
     const response = await call(app, `Bearer ${secret}`);
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ expired: 2 });
+    expect(await response.json()).toEqual({ expired: 2, noShows: 0 });
     expect(app.batches[0]?.reservedQty).toBe(0);
     expect(app.expiredIds).toHaveLength(2);
   });
