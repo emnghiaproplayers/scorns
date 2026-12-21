@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@scorns/db';
 import { type OrderStatus, stockEffectOf, transitionOrder } from '@scorns/domain/order';
+import { settleNoShow } from './no-show';
 
 const include = {
   items: {
@@ -57,17 +58,20 @@ export function createAdminOrderRepository(prisma: PrismaClient) {
           if (moved.count === 0) return false;
           const order = await tx.order.findUniqueOrThrow({
             where: { code },
-            select: { id: true, items: { select: { bakeBatchId: true, quantity: true } } },
+            select: {
+              id: true,
+              userId: true,
+              totalVnd: true,
+              items: { select: { bakeBatchId: true, quantity: true } },
+            },
           });
-          const effect = stockEffectOf(to);
-          for (const item of order.items) {
-            if (effect === 'SELL') {
+          if (to === 'NO_SHOW') {
+            // Portions go back and the customer is paid back in a voucher.
+            await settleNoShow(tx, order, order.items, new Date());
+          } else if (stockEffectOf(to) === 'SELL') {
+            for (const item of order.items) {
               await tx.$executeRaw`
                 UPDATE bake_batch SET reserved_qty = reserved_qty - ${item.quantity}, sold_qty = sold_qty + ${item.quantity}, updated_at = now()
-                WHERE id = ${item.bakeBatchId} AND reserved_qty >= ${item.quantity}`;
-            } else if (effect === 'RELEASE') {
-              await tx.$executeRaw`
-                UPDATE bake_batch SET reserved_qty = reserved_qty - ${item.quantity}, updated_at = now()
                 WHERE id = ${item.bakeBatchId} AND reserved_qty >= ${item.quantity}`;
             }
           }

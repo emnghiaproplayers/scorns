@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@scorns/db';
 import { transitionOrder } from '@scorns/domain/order';
 import { AppError } from '../utils/errors';
+import { settleNoShow } from './no-show';
 
 const include = {
   items: {
@@ -10,6 +11,7 @@ const include = {
     },
     orderBy: { id: 'asc' },
   },
+  voucher: { select: { code: true, valueVnd: true, expiresAt: true } },
 } as const;
 
 export type NewOrder = {
@@ -154,6 +156,46 @@ export function createOrderRepository(prisma: PrismaClient) {
         if (done) expired.push(id);
       }
       return expired;
+    },
+
+    /**
+     * Ready orders nobody collected before their pickup deadline become NO_SHOW: the portions go back
+     * to the batch and the customer gets a voucher. Each order moves once (conditional update), so
+     * two sweeps at the same time never pay out twice. Returns the ids moved just now.
+     */
+    async markNoShows(now: Date, limit = 100): Promise<string[]> {
+      const due = await prisma.order.findMany({
+        where: { status: 'READY', pickupDeadline: { lte: now } },
+        select: { id: true },
+        orderBy: { pickupDeadline: 'asc' },
+        take: limit,
+      });
+      const moved: string[] = [];
+      for (const { id } of due) {
+        const done = await prisma.$transaction(async (tx) => {
+          const changed = await tx.order.updateMany({
+            where: { id, status: 'READY', pickupDeadline: { lte: now } },
+            data: { status: 'NO_SHOW' },
+          });
+          if (changed.count === 0) return false; // Collected or handled by someone else a moment ago.
+          const order = await tx.order.findUniqueOrThrow({
+            where: { id },
+            select: {
+              id: true,
+              userId: true,
+              totalVnd: true,
+              items: { select: { bakeBatchId: true, quantity: true } },
+            },
+          });
+          await settleNoShow(tx, order, order.items, now);
+          await tx.orderStatusHistory.create({
+            data: { orderId: id, ...transitionOrder('READY', 'NO_SHOW') },
+          });
+          return true;
+        });
+        if (done) moved.push(id);
+      }
+      return moved;
     },
 
     forUser: (userId: string, id: string) =>

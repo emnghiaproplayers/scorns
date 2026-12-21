@@ -1,7 +1,7 @@
 'use client';
 
 import { formatVnd } from '@scorns/domain/money';
-import { formatVnTime } from '@scorns/domain/time';
+import { formatVnTime, vnDateKey } from '@scorns/domain/time';
 import type { ClientToServerEvents, ServerToClientEvents } from '@scorns/shared/realtime';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -103,6 +103,34 @@ export function OrderView({ id, apiOrigin }: { id: string; apiOrigin: string }) 
             {t('orderAgain')}
           </Link>
         </div>
+      )}
+      {data.status === 'NO_SHOW' && (
+        <section
+          aria-labelledby="voucher"
+          className="flex flex-col gap-2 rounded-md border bg-card p-4"
+        >
+          <p role="status" className="text-muted-foreground">
+            {t('noShowMessage')}
+          </p>
+          {data.voucher && (
+            <>
+              <h2 id="voucher" className="text-2xl">
+                {t('voucherTitle')}
+              </h2>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                <dt className="text-muted-foreground">{t('voucherCode')}</dt>
+                <dd className="font-mono font-semibold" data-testid="voucher-code">
+                  {data.voucher.code}
+                </dd>
+                <dt className="text-muted-foreground">{t('voucherValue')}</dt>
+                <dd>{formatVnd(data.voucher.valueVnd)}</dd>
+              </dl>
+              <p className="text-muted-foreground text-sm">
+                {t('voucherExpires', { date: vnDateKey(new Date(data.voucher.expiresAt)) })}
+              </p>
+            </>
+          )}
+        </section>
       )}
       {data.status === 'NEEDS_REFUND' && <p role="status">{t('refundMessage')}</p>}
       {waiting && !data.payment && <p className="text-muted-foreground text-sm">{t('payOff')}</p>}

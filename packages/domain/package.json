@@ -14,7 +14,8 @@
     "./profile-setup": "./src/profile-setup.ts",
     "./otp-limits": "./src/otp-limits.ts",
     "./roles": "./src/roles.ts",
-    "./markdown": "./src/markdown.ts"
+    "./markdown": "./src/markdown.ts",
+    "./voucher": "./src/voucher.ts"
   },
   "scripts": {
     "typecheck": "tsc",

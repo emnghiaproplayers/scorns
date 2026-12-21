@@ -41,3 +41,4 @@ draw.io version to the diagrams.net viewer.
 | 32 | [sequence-oven-board](32-sequence-oven-board.md) | Sequence, decision | Live oven board: stock changes reach every open page |
 | 33 | [sequence-rich-description-gallery](33-sequence-rich-description-gallery.md) | Sequence | Markdown description with a live preview, and the photo gallery |
 | 34 | [sequence-kitchen-fresh-badge](34-sequence-kitchen-fresh-badge.md) | Sequence | Kitchen screen buttons and the Just out badge on the customer board |
+| 35 | [sequence-no-show-voucher](35-sequence-no-show-voucher.md) | Sequence, decision | Uncollected ready order becomes a no-show with a refund voucher; late payment rules |

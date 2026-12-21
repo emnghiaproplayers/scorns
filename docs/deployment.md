@@ -65,11 +65,11 @@ Secrets live only in the host dashboards and the local `.env` (ignored by git).
 5. Try it: Test mode → Simulate transaction, amount = the order total, memo = `SCN<order code>`.
    Locally, `pnpm webhook:simulate <order code> <amount>` does the same without SePay.
 
-## Scheduled jobs (hold expiry)
+## Scheduled jobs (hold expiry and no-shows)
 
 Unpaid orders give their portions back after 10 minutes. The API does this by itself whenever an order
 is read or placed, and `.github/workflows/sweep.yml` calls `POST /internal/jobs/sweep` about every 5
-minutes for the rest (it also wakes the sleeping free server).
+minutes for the rest (it also wakes the sleeping free server). The same call turns ready orders that nobody collected before their pickup deadline into no-shows and issues the refund voucher.
 
 1. Make a random string of at least 16 characters.
 2. Set it as `JOB_SECRET` on Render and in `.env`.
