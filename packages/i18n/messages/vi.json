@@ -401,7 +401,8 @@
       "PREPARE": "Bắt đầu chuẩn bị",
       "READY": "Báo sẵn sàng",
       "PICKUP": "Giao cho khách",
-      "NO_SHOW": "Khách không đến"
+      "NO_SHOW": "Khách không đến",
+      "CANCEL": "Huỷ đơn"
     },
     "stepRefused": "Chưa thể làm bước này: có thể người khác vừa đổi đơn. Bảng đã được làm mới.",
     "stepFailed": "Không đổi được đơn. Bạn thử lại nhé.",
@@ -410,7 +411,13 @@
     "history": "Lịch sử",
     "byStaff": "bởi nhân viên",
     "bySystem": "bởi hệ thống",
-    "print": "In phiếu"
+    "print": "In phiếu",
+    "confirm": {
+      "NO_SHOW": "Đơn {code}: khách không đến?",
+      "CANCEL": "Huỷ đơn {code}?",
+      "voucherNote": "Các suất được trả về tủ và khách nhận voucher bằng giá trị đơn. Không hoàn tác được.",
+      "close": "Đóng"
+    }
   },
   "order": {
     "label": "Đơn hàng",
@@ -448,11 +455,12 @@
     "refundMessage": "Tiền đến sau khi hết suất. Tiệm sẽ hoàn tiền cho bạn.",
     "expiredMessage": "Đơn đã hết hạn vì chưa thanh toán, các suất đã được trả lại. Bạn có thể đặt lại.",
     "orderAgain": "Đặt lại",
-    "noShowMessage": "Bánh đã sẵn sàng nhưng quá hạn mà bạn chưa đến lấy, nên các suất được trả lại cho tiệm. Bù lại, tiệm gửi bạn một voucher bằng đúng giá trị đơn.",
+    "noShowMessage": "Tiệm chưa liên hệ được bạn nên đơn được ghi là không đến nhận. Tiệm gửi bạn một voucher bằng đúng giá trị đơn.",
     "voucherTitle": "Voucher hoàn của bạn",
     "voucherCode": "Mã voucher",
     "voucherValue": "Giá trị",
-    "voucherExpires": "Hạn dùng đến {date}"
+    "voucherExpires": "Hạn dùng đến {date}",
+    "cancelledMessage": "Tiệm đã huỷ đơn này. Bù lại, tiệm gửi bạn một voucher bằng đúng giá trị đơn."
   },
   "guest": {
     "title": "Đặt hàng nhanh",

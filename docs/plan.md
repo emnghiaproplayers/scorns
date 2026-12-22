@@ -362,7 +362,7 @@ Máy trạng thái của mẻ nướng: `docs/diagrams/12-state-bake-batch.md`. 
 5. **Hết hạn chưa trả:** đơn chuyển `EXPIRED`, `reservedQty` trừ lại, tủ bánh cập nhật cho mọi người.
 6. **Tiền về sau khi đơn đã hết hạn:** nếu còn hàng thì vẫn nhận đơn; nếu hết thì chuyển `NEEDS_REFUND` và tạo ticket cho nhân viên hoàn tiền thủ công. Có test cho trường hợp này.
 7. **Lấy bánh:** nhân viên quét hoặc nhập mã nhận hàng, đơn thành `PICKED_UP`, `reservedQty → soldQty`.
-8. **Không đến lấy:** quá `pickupDeadline` thì đơn thành `NO_SHOW`. Bánh trả về tủ (`reservedQty −n`). Khách nhận **voucher bằng 100% giá trị, hạn 30 ngày** (cấu hình được).
+8. **Không đến lấy / huỷ đơn đã trả:** hệ thống không tự huỷ. Nhân viên liên hệ khách rồi bấm "Khách không đến" (đơn `READY`) hoặc "Huỷ đơn" (đơn `PAID`, `PREPARING`, `READY`). Bánh trả về tủ (`reservedQty −n`). Khách nhận **voucher bằng 100% giá trị, hạn 30 ngày**.
 9. **Bán tại quầy:** nhân viên tạo đơn kênh `COUNTER`, trừ thẳng `soldQty` (cũng là UPDATE có điều kiện).
 10. **Thông báo:** khi mẻ chuyển `OUT`, phát `oven:batch-out` qua socket và gửi push cho khách đã "yêu thích" bánh đó.
 
@@ -603,7 +603,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
   - Làm: "Bắt đầu nướng" → BAKING, "Ra lò" → OUT (ghi giờ thật), đồng hồ đếm ngược.
   - Kiểm tra: bấm "Ra lò" thì tủ bánh khách hiện huy hiệu "Mới ra lò" màu mustard.
 - [x] **3.3 Giữ suất trọn vòng + không đến lấy**
-  - Làm: cửa sổ giữ chung/giữ sớm, `pickupDeadline`, job `markNoShows` sinh voucher hoàn, nhận hàng bằng mã.
+  - Làm: cửa sổ giữ chung/giữ sớm, `pickupDeadline` (chỉ để tham khảo), nhân viên đánh dấu không đến hoặc huỷ đơn sinh voucher hoàn, nhận hàng bằng mã.
   - Kiểm tra: test API cho 4 tình huống: lấy đúng hạn, không đến, tiền về muộn khi còn hàng, tiền về muộn khi hết hàng (thành `NEEDS_REFUND`).
 - [ ] **3.6 Giao hàng tự giao** (A15, S01–S02)
   - Làm: bản đồ chọn địa chỉ, tính vùng và phí, phân shipper, trang shipper cập nhật trạng thái.

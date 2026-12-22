@@ -15,7 +15,6 @@ import {
   orderWatch,
   oven,
   sweepHolds,
-  sweepNoShows,
 } from './config/database';
 import { env } from './config/env';
 import { createRealtimeServer } from './realtime/server';
@@ -27,7 +26,7 @@ let realtime: ReturnType<typeof createRealtimeServer> | undefined;
 const app = createApp({
   paymentWebhook: createWebhook((orderId) => realtime?.paymentReceived(orderId)),
   checkDatabase,
-  jobs: { secret: env.JOB_SECRET, sweepHolds, sweepNoShows },
+  jobs: { secret: env.JOB_SECRET, sweepHolds },
   catalog,
   adminCatalog,
   adminBakes,

@@ -104,13 +104,13 @@ export function OrderView({ id, apiOrigin }: { id: string; apiOrigin: string }) 
           </Link>
         </div>
       )}
-      {data.status === 'NO_SHOW' && (
+      {(data.status === 'NO_SHOW' || data.status === 'CANCELLED') && (
         <section
           aria-labelledby="voucher"
           className="flex flex-col gap-2 rounded-md border bg-card p-4"
         >
           <p role="status" className="text-muted-foreground">
-            {t('noShowMessage')}
+            {t(data.status === 'NO_SHOW' ? 'noShowMessage' : 'cancelledMessage')}
           </p>
           {data.voucher && (
             <>

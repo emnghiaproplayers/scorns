@@ -69,7 +69,7 @@ export const orderSchema = z.object({
   totalVnd: z.number().int(),
   /** Until when the portions are held for payment (ISO 8601). */
   holdExpiresAt: z.string().nullable(),
-  /** Set only for an order that became a no-show. */
+  /** Set when the shop paid the order back: cancelled by staff or not collected. */
   voucher: orderVoucherSchema.nullable(),
   createdAt: z.string(),
   /** Only while the order waits for money and payments are switched on. */
@@ -80,7 +80,13 @@ export const orderSchema = z.object({
 
 export const orderListSchema = z.object({ items: z.array(orderSchema) });
 
-export const STAFF_ORDER_ACTION_VALUES = ['PREPARE', 'READY', 'PICKUP', 'NO_SHOW'] as const;
+export const STAFF_ORDER_ACTION_VALUES = [
+  'PREPARE',
+  'READY',
+  'PICKUP',
+  'NO_SHOW',
+  'CANCEL',
+] as const;
 export const staffOrderActionSchema = z.enum(STAFF_ORDER_ACTION_VALUES);
 export const staffOrderActionBodySchema = z.object({ action: staffOrderActionSchema });
 

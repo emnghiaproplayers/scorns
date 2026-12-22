@@ -401,7 +401,8 @@
       "PREPARE": "Start preparing",
       "READY": "Mark ready",
       "PICKUP": "Hand over",
-      "NO_SHOW": "No show"
+      "NO_SHOW": "No show",
+      "CANCEL": "Cancel order"
     },
     "stepRefused": "That step is not possible now: someone may have changed the order. The board was refreshed.",
     "stepFailed": "Could not change the order. Try again.",
@@ -410,7 +411,13 @@
     "history": "History",
     "byStaff": "by staff",
     "bySystem": "by the system",
-    "print": "Print slip"
+    "print": "Print slip",
+    "confirm": {
+      "NO_SHOW": "Order {code}: customer did not come?",
+      "CANCEL": "Cancel order {code}?",
+      "voucherNote": "The portions go back to the oven board and the customer gets a voucher for the order total. This cannot be undone.",
+      "close": "Close"
+    }
   },
   "order": {
     "label": "Order",
@@ -448,11 +455,12 @@
     "refundMessage": "Your money arrived after the portions were gone. The shop will refund you.",
     "expiredMessage": "This order expired unpaid and its portions were released. You can order again.",
     "orderAgain": "Order again",
-    "noShowMessage": "Your order was ready but not collected in time, so the portions went back to the shop. To make up for it, you get a voucher for the full value of the order.",
+    "noShowMessage": "The shop could not reach you, so this order was marked as not collected. You get a voucher for the full value of the order.",
     "voucherTitle": "Your refund voucher",
     "voucherCode": "Voucher code",
     "voucherValue": "Value",
-    "voucherExpires": "Valid until {date}"
+    "voucherExpires": "Valid until {date}",
+    "cancelledMessage": "The shop cancelled this order. To make up for it, you get a voucher for the full value of the order."
   },
   "guest": {
     "title": "Quick order",

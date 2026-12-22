@@ -7,6 +7,7 @@ import {
   ORDER_STATUSES,
   orderTotals,
   STAFF_ORDER_ACTIONS,
+  staffActionAllowed,
   stockEffectOf,
   transitionOrder,
 } from './order';
@@ -41,11 +42,11 @@ describe('transitionOrder', () => {
     expect(canTransition('EXPIRED', 'NEEDS_REFUND')).toBe(true);
   });
 
-  it('cannot be cancelled once the kitchen has confirmed it', () => {
+  it('cannot be cancelled by the customer once paid, nor by anyone on the road', () => {
     for (const status of ['PAID', 'PREPARING', 'READY', 'OUT_FOR_DELIVERY'] as const) {
-      expect(canTransition(status, 'CANCELLED'), status).toBe(false);
       expect(isCustomerCancellable(status), status).toBe(false);
     }
+    expect(canTransition('OUT_FOR_DELIVERY', 'CANCELLED')).toBe(false);
     expect(isCustomerCancellable('PENDING_PAYMENT')).toBe(true);
   });
 });
@@ -85,13 +86,22 @@ describe('newOrderCode', () => {
 describe('counter actions', () => {
   it('are all legal steps of the state machine', () => {
     for (const { from, to } of Object.values(STAFF_ORDER_ACTIONS)) {
-      expect(canTransition(from, to)).toBe(true);
+      for (const status of from) expect(canTransition(status, to)).toBe(true);
     }
+  });
+
+  it('let staff cancel a paid order but not one that was handed over', () => {
+    expect(staffActionAllowed('CANCEL', 'PAID')).toBe(true);
+    expect(staffActionAllowed('CANCEL', 'READY')).toBe(true);
+    expect(staffActionAllowed('CANCEL', 'PICKED_UP')).toBe(false);
+    expect(staffActionAllowed('CANCEL', 'PENDING_PAYMENT')).toBe(false);
+    expect(isCustomerCancellable('PAID')).toBe(false);
   });
 
   it('only sell or release portions when the food is handed over or missed', () => {
     expect(stockEffectOf('PICKED_UP')).toBe('SELL');
     expect(stockEffectOf('NO_SHOW')).toBe('RELEASE');
+    expect(stockEffectOf('CANCELLED')).toBe('RELEASE');
     expect(stockEffectOf('PREPARING')).toBeNull();
     expect(stockEffectOf('READY')).toBeNull();
   });
