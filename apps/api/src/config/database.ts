@@ -18,7 +18,7 @@ import { createAdminOrderService } from '../services/admin-order-service';
 import { createBakeService } from '../services/bake-service';
 import { createCatalogService } from '../services/catalog-service';
 import { createDeliveryService } from '../services/delivery-service';
-import { createHoldSweep, createNoShowSweep, createOrderService } from '../services/order-service';
+import { createHoldSweep, createOrderService } from '../services/order-service';
 import { createOvenService } from '../services/oven-service';
 import { createPaymentWebhook } from '../services/payment-service';
 import { AppError } from '../utils/errors';
@@ -133,12 +133,6 @@ export const adminOrders: ApiSources['adminOrders'] = prisma
     )
   : { list: unavailable, get: unavailable, act: unavailable };
 
-/** A no-show frees portions and changes the order: the oven board, the counter and the customer hear it. */
-const onNoShow = (orderId: string) => {
-  hooks.onStaffChange(orderId, 'NO_SHOW');
-  publishOrder(orderId);
-};
-
 export const delivery: ApiSources['delivery'] = prisma
   ? createDeliveryService(createDeliveryRepository(prisma))
   : undefined;
@@ -147,16 +141,8 @@ export const sweepHolds = prisma
   ? createHoldSweep(createOrderRepository(prisma), undefined, onExpired)
   : unavailable;
 
-export const sweepNoShows = prisma
-  ? createNoShowSweep(createOrderRepository(prisma), undefined, onNoShow)
-  : unavailable;
-
 export const oven: ApiSources['oven'] = prisma
-  ? createOvenService(createBakeRepository(prisma), async () => {
-      // Both release portions, so the board must not show stale numbers.
-      await sweepHolds();
-      await sweepNoShows();
-    })
+  ? createOvenService(createBakeRepository(prisma), sweepHolds)
   : undefined;
 
 /** Undefined until the database and SePay are both configured: the route then answers 503. */

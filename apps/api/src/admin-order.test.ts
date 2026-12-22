@@ -11,7 +11,14 @@ const unavailable = async (): Promise<never> => {
   throw new Error('not used in this test');
 };
 
-type Status = 'PAID' | 'PREPARING' | 'READY' | 'PICKED_UP' | 'NO_SHOW' | 'PENDING_PAYMENT';
+type Status =
+  | 'PAID'
+  | 'PREPARING'
+  | 'READY'
+  | 'PICKED_UP'
+  | 'NO_SHOW'
+  | 'CANCELLED'
+  | 'PENDING_PAYMENT';
 type StoredOrder = {
   id: string;
   code: string;
@@ -61,7 +68,7 @@ function fakeRepository(orders: StoredOrder[], batch: Batch) {
         batch.reservedQty -= order.quantity;
         batch.soldQty += order.quantity;
       }
-      if (to === 'NO_SHOW') batch.reservedQty -= order.quantity;
+      if (to === 'NO_SHOW' || to === 'CANCELLED') batch.reservedQty -= order.quantity;
       order.history.push({ fromStatus: from, toStatus: to, actorId });
       return true;
     },

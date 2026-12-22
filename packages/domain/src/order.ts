@@ -21,13 +21,13 @@ export const MAX_PER_BATCH = 3;
 /** Distinct batches in one order. */
 export const MAX_ORDER_LINES = 10;
 
-// The only legal moves (docs/diagrams/11-state-order.md). Once the kitchen has confirmed an order
-// (PREPARING and later) there is no way to CANCELLED: the food is already made.
+// The only legal moves (docs/diagrams/11-state-order.md). Customers may cancel only before paying;
+// after that only staff can, and the customer is paid back with a voucher.
 const moves: Record<OrderStatus, readonly OrderStatus[]> = {
   PENDING_PAYMENT: ['PAID', 'EXPIRED', 'CANCELLED'],
-  PAID: ['PREPARING', 'NEEDS_REFUND'],
-  PREPARING: ['READY', 'NEEDS_REFUND'],
-  READY: ['PICKED_UP', 'OUT_FOR_DELIVERY', 'NO_SHOW'],
+  PAID: ['PREPARING', 'CANCELLED', 'NEEDS_REFUND'],
+  PREPARING: ['READY', 'CANCELLED', 'NEEDS_REFUND'],
+  READY: ['PICKED_UP', 'OUT_FOR_DELIVERY', 'NO_SHOW', 'CANCELLED'],
   PICKED_UP: [],
   OUT_FOR_DELIVERY: ['DELIVERED', 'NEEDS_REFUND'],
   DELIVERED: [],
@@ -69,20 +69,25 @@ export const isCustomerCancellable = (status: OrderStatus): boolean =>
 
 /** What the counter can do to an order. Each action is exactly one legal step of the state machine. */
 export const STAFF_ORDER_ACTIONS = {
-  PREPARE: { from: 'PAID', to: 'PREPARING' },
-  READY: { from: 'PREPARING', to: 'READY' },
-  PICKUP: { from: 'READY', to: 'PICKED_UP' },
-  NO_SHOW: { from: 'READY', to: 'NO_SHOW' },
-} as const satisfies Record<string, { from: OrderStatus; to: OrderStatus }>;
+  PREPARE: { from: ['PAID'], to: 'PREPARING' },
+  READY: { from: ['PREPARING'], to: 'READY' },
+  PICKUP: { from: ['READY'], to: 'PICKED_UP' },
+  NO_SHOW: { from: ['READY'], to: 'NO_SHOW' },
+  CANCEL: { from: ['PAID', 'PREPARING', 'READY'], to: 'CANCELLED' },
+} as const satisfies Record<string, { from: readonly OrderStatus[]; to: OrderStatus }>;
 export type StaffOrderAction = keyof typeof STAFF_ORDER_ACTIONS;
+
+/** True when the counter may take this action on an order in this status. */
+export const staffActionAllowed = (action: StaffOrderAction, status: OrderStatus): boolean =>
+  (STAFF_ORDER_ACTIONS[action].from as readonly OrderStatus[]).includes(status);
 
 /**
  * What a status change does to the batch numbers: handing the food over turns the held portions into
- * sold ones; a no-show lets them go back to the batch.
+ * sold ones; a no-show or a cancellation lets them go back to the batch.
  */
 export function stockEffectOf(to: OrderStatus): 'SELL' | 'RELEASE' | null {
   if (to === 'PICKED_UP') return 'SELL';
-  if (to === 'NO_SHOW') return 'RELEASE';
+  if (to === 'NO_SHOW' || to === 'CANCELLED') return 'RELEASE';
   return null;
 }
 

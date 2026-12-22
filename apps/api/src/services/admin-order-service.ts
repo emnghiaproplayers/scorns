@@ -3,6 +3,7 @@ import {
   InvalidOrderTransition,
   type OrderStatus,
   STAFF_ORDER_ACTIONS,
+  staffActionAllowed,
   transitionOrder,
 } from '@scorns/domain/order';
 import { vnDayRange } from '@scorns/domain/time';
@@ -80,7 +81,7 @@ export function createAdminOrderService(
       const from = existing.status as OrderStatus;
       // The order must be where this action starts: asking for READY on a PAID order is refused.
       try {
-        if (from !== step.from) throw new InvalidOrderTransition(from, step.to);
+        if (!staffActionAllowed(action, from)) throw new InvalidOrderTransition(from, step.to);
         transitionOrder(from, step.to);
       } catch (error) {
         if (error instanceof InvalidOrderTransition) {

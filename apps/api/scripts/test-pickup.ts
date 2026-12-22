@@ -1,6 +1,6 @@
-// Proves on a real Postgres the whole life of a held portion after payment: collected on time,
-// not collected (voucher, once, even when the job runs twice at once), money that arrives late while
-// stock remains, and money that arrives late after the stock is gone. Run by hand against the dev
+// Proves on a real Postgres the whole life of a held portion after payment: handed over, not collected
+// and cancelled by staff (one voucher each, even when pressed twice at once), money that arrives late
+// while stock remains, and money that arrives late after the stock is gone. Run by hand against the dev
 // database: `pnpm test:pickup`. It cleans up its own rows.
 import { createPrismaClient } from '@scorns/db';
 import { createAdminOrderRepository } from '../src/repositories/admin-order-repository';
@@ -82,8 +82,6 @@ try {
     );
     await counter.change(order.code, 'PAID', 'PREPARING', user.id);
     await counter.change(order.code, 'PREPARING', 'READY', user.id);
-    // Still inside the window: the job must leave a ready order alone.
-    expect('on time: job before deadline', await orders.markNoShows(now), []);
     await counter.change(order.code, 'READY', 'PICKED_UP', user.id);
     const after = await stock(batch.id);
     expect('on time: stock', [after.reservedQty, after.soldQty], [0, 2]);
@@ -91,27 +89,34 @@ try {
     console.log('OK 1: collected on time -> sold, no voucher, job left it alone');
   }
 
-  // 2. Not collected: the job runs twice at once and pays out exactly once.
-  {
+  // 2. Staff end a paid order: two presses at once pay out exactly once.
+  for (const [label, to] of [
+    ['no-show', 'NO_SHOW'],
+    ['cancel', 'CANCELLED'],
+  ] as const) {
     const batch = await newBatch(3);
     const order = await service.create(as(user.id), {
       items: [{ bakeBatchId: batch.id, quantity: 1 }],
     });
     await pay(order.code, order.totalVnd);
     await counter.change(order.code, 'PAID', 'PREPARING', user.id);
-    await counter.change(order.code, 'PREPARING', 'READY', user.id);
-    const late = new Date(now.getTime() + (PICKUP_GRACE_MINUTES + 1) * 60_000);
-    const runs = await Promise.all([orders.markNoShows(late), orders.markNoShows(late)]);
-    expect('no-show: moved once', runs.flat(), [order.id]);
-    const saved = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
-    expect('no-show: status', saved.status, 'NO_SHOW');
+    let from: 'PREPARING' | 'READY' = 'PREPARING';
+    if (to === 'NO_SHOW') {
+      await counter.change(order.code, 'PREPARING', 'READY', user.id);
+      from = 'READY';
+    }
+    const presses = await Promise.all([
+      counter.change(order.code, from, to, user.id),
+      counter.change(order.code, from, to, user.id),
+    ]);
+    expect(`${label}: one press wins`, presses.filter(Boolean).length, 1);
     const vouchers = await prisma.voucher.findMany({ where: { sourceOrderId: order.id } });
-    expect('no-show: one voucher', vouchers.length, 1);
-    expect('no-show: value', vouchers[0]?.valueVnd, order.totalVnd);
-    expect('no-show: owner', vouchers[0]?.userId, user.id);
+    expect(`${label}: one voucher`, vouchers.length, 1);
+    expect(`${label}: value`, vouchers[0]?.valueVnd, order.totalVnd);
+    expect(`${label}: owner`, vouchers[0]?.userId, user.id);
     const after = await stock(batch.id);
-    expect('no-show: stock back', [after.reservedQty, after.soldQty], [0, 0]);
-    console.log('OK 2: not collected -> NO_SHOW, portions back once, one voucher');
+    expect(`${label}: stock back`, [after.reservedQty, after.soldQty], [0, 0]);
+    console.log(`OK 2: ${label} -> portions back once, one voucher`);
   }
 
   // 3. Money arrives after the hold ran out, and portions are still free.

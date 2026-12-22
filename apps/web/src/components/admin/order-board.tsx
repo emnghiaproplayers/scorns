@@ -21,7 +21,7 @@ const COLUMNS = [
   { key: 'PAID', statuses: ['PAID'] },
   { key: 'PREPARING', statuses: ['PREPARING'] },
   { key: 'READY', statuses: ['READY'] },
-  { key: 'DONE', statuses: ['PICKED_UP', 'NO_SHOW'] },
+  { key: 'DONE', statuses: ['PICKED_UP', 'NO_SHOW', 'CANCELLED'] },
 ] as const;
 
 /** Today's orders as columns. The API pushes changes over a socket; polling is only the fallback. */
@@ -109,7 +109,7 @@ export function OrderBoard({ apiOrigin }: { apiOrigin: string }) {
       </ul>
       <div className="flex items-center justify-between gap-2">
         <strong>{formatVnd(order.totalVnd)}</strong>
-        {order.status === 'NO_SHOW' || order.status === 'PICKED_UP' ? (
+        {['PICKED_UP', 'NO_SHOW', 'CANCELLED'].includes(order.status) ? (
           <Badge variant="secondary">{orderT(`status.${order.status}`)}</Badge>
         ) : null}
       </div>
