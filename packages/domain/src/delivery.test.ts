@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  canDeliverBatches,
+  circleRing,
   DEFAULT_DELIVERY_ZONES,
   haversineKm,
   quoteDelivery,
@@ -59,14 +59,12 @@ describe('quoteDelivery', () => {
   });
 });
 
-describe('canDeliverBatches', () => {
-  const now = new Date('2026-12-21T10:00:00Z');
-  const at = (minutes: number) => new Date(now.getTime() + minutes * 60_000);
-
-  it('allows batches that are out or out within 30 minutes', () => {
-    expect(canDeliverBatches([at(-20), at(30)], now)).toBe(true);
-  });
-  it('refuses when any batch is still further away', () => {
-    expect(canDeliverBatches([at(10), at(31)], now)).toBe(false);
+describe('circleRing', () => {
+  it('draws a closed outline at the asked distance', () => {
+    const centre = { lat: 16.0544, lng: 108.2022 };
+    const ring = circleRing(centre, 7, 16);
+    expect(ring).toHaveLength(17);
+    expect(ring[0]).toEqual(ring[16]);
+    for (const [lng, lat] of ring) expect(haversineKm(centre, { lat, lng })).toBeCloseTo(7, 1);
   });
 });

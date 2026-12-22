@@ -377,8 +377,8 @@ Mọi chuyển trạng thái đi qua **một hàm duy nhất** `transitionOrder(
 - Chạy local: dùng **cloudflared tunnel** (free) để SePay gọi được về máy. Có script `pnpm webhook:simulate` gửi payload mẫu đã ký để test không cần internet.
 
 ### 9.4. Giao hàng
-- Khách chọn điểm trên bản đồ (Leaflet + OSM). API tính **khoảng cách đường chim bay (Haversine)** tới tiệm rồi chọn vùng: 0–3 km, 3–7 km, 7–12 km. Ngoài 12 km thì không giao.
-- Phí theo vùng do ADMIN cấu hình. Đơn giao không áp dụng cho suất OvenDrop có hạn lấy ngắn. Có thể mở lại khi tiệm muốn.
+- Khách chọn điểm trên bản đồ (MapLibre GL + nền OpenFreeMap từ dữ liệu OSM), chọn phường/xã Đà Nẵng từ API công khai provinces.open-api.vn và nhập số nhà. API tính **khoảng cách đường chim bay (Haversine)** tới tiệm rồi chọn vùng: 0–3 km, 3–7 km, 7–12 km. Ngoài 12 km thì không giao.
+- Phí theo vùng do ADMIN cấu hình. Đơn nào cũng chọn giao được: tiệm giao sau khi bánh ra lò. Khách có thể hẹn giờ nhận (không trước giờ ra lò, trong cùng ngày). Đơn giao không có `pickupDeadline`, quầy không bấm "Giao cho khách" hay "Khách không đến" trên đơn này.
 - Adapter `DeliveryProvider` có `InHouseDelivery` (MVP); `AhamoveSandbox` để P2.
 
 ### 9.5. Giá vốn và nhân mẻ (Cost & Batch Scaler)

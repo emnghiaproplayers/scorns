@@ -6,8 +6,11 @@ import {
   newOrderCode,
   orderTotals,
 } from '@scorns/domain/order';
+import { normalizeVnPhone } from '@scorns/domain/phone';
+import { isRequestedTimeAllowed } from '@scorns/domain/time';
 import type { ApiSources } from '@scorns/shared/api';
 import { localizedTextSchema } from '@scorns/shared/catalog';
+import type { DeliveryAddress, DeliveryQuote, GeoPoint } from '@scorns/shared/delivery';
 import { orderSchema } from '@scorns/shared/orders';
 import type { OrderRepository } from '../repositories/order-repository';
 import { AppError } from '../utils/errors';
@@ -22,15 +25,47 @@ export type OrderExtras = {
   onExpired?: (orderId: string) => void;
   /** Called after a new order held its portions. */
   onCreated?: (orderId: string) => void;
+  /** Prices delivery to a point; absent when delivery is not available. */
+  quoteDelivery?: (point: GeoPoint) => Promise<DeliveryQuote>;
 };
 
 const noExtras: OrderExtras = { payment: () => null, watchToken: () => null };
+
+/** The fee and distance are worked out here; the browser only says where. */
+async function priceDelivery(address: DeliveryAddress, extras: OrderExtras) {
+  if (!extras.quoteDelivery) {
+    throw new AppError('DELIVERY_OFF', 503, 'Delivery is not set up yet');
+  }
+  const contactPhone = normalizeVnPhone(address.contactPhone);
+  if (!contactPhone) {
+    throw new AppError('INVALID_PHONE', 400, 'That is not a Vietnamese mobile number');
+  }
+  const quote = await extras.quoteDelivery({ lat: address.lat, lng: address.lng });
+  if (quote.feeVnd === null) {
+    throw new AppError('OUT_OF_RANGE', 409, 'We do not deliver that far');
+  }
+  return {
+    feeVnd: quote.feeVnd,
+    record: {
+      addressText: `${address.street}, ${address.ward}, Đà Nẵng`,
+      lat: address.lat,
+      lng: address.lng,
+      distanceKm: quote.distanceKm,
+      contactName: address.contactName,
+      contactPhone,
+      note: address.note || null,
+    },
+  };
+}
 
 function toOrder({ items, ...row }: Row, extras: OrderExtras) {
   return orderSchema.parse({
     id: row.id,
     code: row.code,
     status: row.status,
+    fulfillment: row.fulfillment,
+    requestedAt: row.requestedAt?.toISOString() ?? null,
+    delivery: row.delivery,
     items: items.map((item) => ({
       bakeBatchId: item.bakeBatchId,
       productSlug: item.product.slug,
@@ -100,6 +135,14 @@ export function createOrderService(
       const at = clock();
       const holdExpiresAt = new Date(at.getTime() + HOLD_MINUTES * 60 * 1000);
 
+      const delivery = input.delivery ? await priceDelivery(input.delivery, extras) : null;
+      const requestedAt = input.requestedAt ? new Date(input.requestedAt) : null;
+      const checkRequestedAt = (lastOut: Date) => {
+        if (requestedAt && !isRequestedTimeAllowed(requestedAt, lastOut, at)) {
+          throw new AppError('BAD_TIME', 400, 'That time does not fit these batches');
+        }
+      };
+
       // A clash on the random code is rare; try another one a few times.
       for (let attempt = 0; attempt < 5; attempt++) {
         try {
@@ -110,7 +153,10 @@ export function createOrderService(
             earlyAccess: false, // Gold members and early passes arrive with the loyalty steps.
             now: at,
             holdExpiresAt,
-            totals: (priced) => orderTotals(priced),
+            requestedAt,
+            checkRequestedAt,
+            delivery: delivery?.record ?? null,
+            totals: (priced) => orderTotals(priced, delivery?.feeVnd ?? 0),
           });
           extras.onCreated?.(order.id);
           return toOrder(order, extras);

@@ -373,7 +373,41 @@
       "closed": "Một mẻ đã đóng hoặc không còn nữa.",
       "limit": "Mỗi mẻ giữ tối đa {max} suất.",
       "busy": "Đang có nhiều người cùng giữ suất, hãy thử lại sau ít giây.",
-      "failed": "Không giữ được suất, hãy thử lại."
+      "failed": "Không giữ được suất, hãy thử lại.",
+      "outOfRange": "Địa chỉ này ngoài vùng giao hàng.",
+      "phone": "Số điện thoại người nhận chưa đúng.",
+      "time": "Giờ hẹn phải sau giờ bánh ra lò, trong cùng ngày và chưa qua.",
+      "deliveryOff": "Tiệm chưa mở giao hàng.",
+      "address": "Điền đủ phường, địa chỉ, người nhận và số điện thoại.",
+      "point": "Chọn điểm giao trên bản đồ."
+    },
+    "shipping": "Phí giao",
+    "grandTotal": "Tổng cộng",
+    "receive": "Cách nhận bánh",
+    "byPickup": "Nhận tại tiệm",
+    "byDelivery": "Giao tận nơi",
+    "timePickup": "Giờ bạn muốn đến lấy (không bắt buộc)",
+    "timeDelivery": "Giờ bạn muốn nhận (không bắt buộc)",
+    "timeHintPickup": "Bánh ra lò lúc {time} ngày {date}. Để trống nếu bạn lấy ngay khi bánh ra.",
+    "timeHintDelivery": "Bánh ra lò lúc {time} ngày {date}. Để trống thì tiệm giao ngay khi bánh ra.",
+    "delivery": {
+      "ward": "Phường / xã (Đà Nẵng)",
+      "wardChoose": "Chọn phường / xã",
+      "wardLoading": "Đang tải danh sách…",
+      "street": "Số nhà, tên đường",
+      "contactName": "Người nhận",
+      "contactPhone": "Số điện thoại người nhận",
+      "note": "Ghi chú cho người giao (không bắt buộc)",
+      "mapHint": "Chạm vào bản đồ hoặc kéo ghim đến đúng chỗ nhận.",
+      "useMyLocation": "Dùng vị trí của tôi",
+      "locationFailed": "Không lấy được vị trí. Bạn hãy chạm vào bản đồ.",
+      "pickPoint": "Chưa chọn điểm giao trên bản đồ.",
+      "quoting": "Đang tính phí…",
+      "fee": "Cách tiệm {km} km · phí giao {fee}",
+      "tooFar": "Cách tiệm {km} km: tiệm chỉ giao trong {max} km.",
+      "off": "Tiệm chưa mở giao hàng. Bạn chọn nhận tại tiệm nhé.",
+      "shop": "Tiệm Scorns",
+      "yourPin": "Điểm nhận hàng"
     }
   },
   "adminOrders": {
@@ -417,7 +451,9 @@
       "CANCEL": "Huỷ đơn {code}?",
       "voucherNote": "Các suất được trả về tủ và khách nhận voucher bằng giá trị đơn. Không hoàn tác được.",
       "close": "Đóng"
-    }
+    },
+    "delivery": "Giao tận nơi",
+    "pickup": "Nhận tại tiệm"
   },
   "order": {
     "label": "Đơn hàng",
@@ -460,7 +496,15 @@
     "voucherCode": "Mã voucher",
     "voucherValue": "Giá trị",
     "voucherExpires": "Hạn dùng đến {date}",
-    "cancelledMessage": "Tiệm đã huỷ đơn này. Bù lại, tiệm gửi bạn một voucher bằng đúng giá trị đơn."
+    "cancelledMessage": "Tiệm đã huỷ đơn này. Bù lại, tiệm gửi bạn một voucher bằng đúng giá trị đơn.",
+    "subtotal": "Tiền bánh",
+    "shipping": "Phí giao",
+    "requestedPickup": "Hẹn đến lấy lúc {time}",
+    "requestedDelivery": "Hẹn nhận lúc {time}",
+    "deliverTo": "Giao đến",
+    "noteLabel": "Ghi chú",
+    "paidDeliveryMessage": "Đã nhận thanh toán. Tiệm sẽ giao khi bánh ra lò!",
+    "readyDelivery": "Sẵn sàng giao"
   },
   "guest": {
     "title": "Đặt hàng nhanh",

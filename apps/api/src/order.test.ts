@@ -3,7 +3,7 @@ import { orderListSchema, orderSchema } from '@scorns/shared/orders';
 import { describe, expect, it } from 'vitest';
 import { createApp } from './app';
 import type { NewOrder, OrderRepository } from './repositories/order-repository';
-import { createHoldSweep, createOrderService } from './services/order-service';
+import { createHoldSweep, createOrderService, type OrderExtras } from './services/order-service';
 import { AppError } from './utils/errors';
 
 const NOW = new Date('2026-12-16T07:40:00Z');
@@ -31,6 +31,9 @@ type StoredOrder = {
   totalVnd: number;
   holdExpiresAt: Date;
   createdAt: Date;
+  fulfillment: 'PICKUP' | 'DELIVERY';
+  requestedAt: Date | null;
+  delivery: NewOrder['delivery'];
 };
 
 /**
@@ -76,6 +79,7 @@ function fakeRepository(batches: Batch[]) {
           taken.push({ batch, quantity: line.quantity });
           priced.push({ unitPriceVnd: 58_000, quantity: line.quantity, bakeBatchId: batch.id });
         }
+        input.checkRequestedAt(new Date('2026-12-16T08:30:00Z'));
         const order: StoredOrder = {
           id: `o${orders.length + 1}`,
           code: input.code,
@@ -92,6 +96,9 @@ function fakeRepository(batches: Batch[]) {
           ...input.totals(priced),
           holdExpiresAt: input.holdExpiresAt,
           createdAt: input.now,
+          fulfillment: input.delivery ? 'DELIVERY' : 'PICKUP',
+          requestedAt: input.requestedAt,
+          delivery: input.delivery,
         };
         orders.push(order);
         return order;
@@ -135,13 +142,19 @@ const unavailable = async (): Promise<never> => {
 };
 
 let codeCounter = 0;
-function setup(batches: Batch[], clock: () => Date = () => NOW, jobSecret?: string) {
+function setup(
+  batches: Batch[],
+  clock: () => Date = () => NOW,
+  jobSecret?: string,
+  quoteDelivery?: OrderExtras['quoteDelivery'],
+) {
   const { repository, orders } = fakeRepository(batches);
   const expiredIds: string[] = [];
   const service = createOrderService(repository, clock, () => `CODE${++codeCounter}`, {
     payment: () => null,
     watchToken: () => null,
     onExpired: (id) => expiredIds.push(id),
+    quoteDelivery,
   });
   const app = createApp({
     currentUser: async (headers) => {
@@ -375,5 +388,72 @@ describe('POST /internal/jobs/sweep', () => {
     expect(await response.json()).toEqual({ expired: 2 });
     expect(app.batches[0]?.reservedQty).toBe(0);
     expect(app.expiredIds).toHaveLength(2);
+  });
+});
+
+describe('POST /orders with delivery or a time', () => {
+  const address = {
+    lat: 16.0611,
+    lng: 108.2278,
+    street: '12 Bach Dang',
+    ward: 'Phường Hải Châu',
+    contactName: 'Lan',
+    contactPhone: '0901 234 567',
+  };
+  const near = async () => ({
+    distanceKm: 2.8,
+    deliverable: true,
+    feeVnd: 15_000,
+    zone: { fromKm: 0, toKm: 3, feeVnd: 15_000 },
+    maxKm: 12,
+  });
+  const far = async () => ({
+    distanceKm: 24.2,
+    deliverable: false,
+    feeVnd: null,
+    zone: null,
+    maxKm: 12,
+  });
+  const order = async (body: object, quote: OrderExtras['quoteDelivery'] = near) => {
+    const world = setup([open('b1')], () => NOW, undefined, quote);
+    const response = await world.send('/orders', 'u1', 'POST', { ...want('b1', 2), ...body });
+    return { response, batches: world.batches };
+  };
+
+  it('adds the fee the server works out and saves the address', async () => {
+    const { response } = await order({ delivery: { ...address, feeVnd: 0 } });
+    expect(response.status).toBe(201);
+    expect(orderSchema.parse(await response.json())).toMatchObject({
+      fulfillment: 'DELIVERY',
+      subtotalVnd: 116_000,
+      shippingVnd: 15_000,
+      totalVnd: 131_000,
+      delivery: {
+        addressText: '12 Bach Dang, Phường Hải Châu, Đà Nẵng',
+        contactPhone: '+84901234567',
+      },
+    });
+  });
+
+  it('refuses an address too far away and holds nothing', async () => {
+    const { response, batches } = await order({ delivery: address }, far);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: { code: 'OUT_OF_RANGE' } });
+    expect(batches[0]?.reservedQty).toBe(0);
+  });
+
+  it('refuses a phone number that cannot be called', async () => {
+    const { response } = await order({ delivery: { ...address, contactPhone: '12345678' } });
+    expect(response.status).toBe(400);
+  });
+
+  it('takes a time after the batch is out, and refuses one before it or on another day', async () => {
+    const ok = await order({ requestedAt: '2026-12-16T11:00:00.000Z' });
+    expect(ok.response.status).toBe(201);
+    for (const requestedAt of ['2026-12-16T08:00:00.000Z', '2026-12-17T11:00:00.000Z']) {
+      const { response, batches } = await order({ requestedAt });
+      expect(response.status).toBe(400);
+      expect(batches[0]?.reservedQty).toBe(0);
+    }
   });
 });

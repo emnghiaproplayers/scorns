@@ -11,6 +11,15 @@ const include = {
     orderBy: { id: 'asc' },
   },
   voucher: { select: { code: true, valueVnd: true, expiresAt: true } },
+  delivery: {
+    select: {
+      addressText: true,
+      contactName: true,
+      contactPhone: true,
+      note: true,
+      distanceKm: true,
+    },
+  },
 } as const;
 
 export type NewOrder = {
@@ -22,6 +31,19 @@ export type NewOrder = {
   earlyAccess: boolean;
   now: Date;
   holdExpiresAt: Date;
+  requestedAt: Date | null;
+  /** Throws when the asked time does not fit the batches read inside the transaction. */
+  checkRequestedAt: (lastOut: Date) => void;
+  /** Where to take it; null when the customer collects it. */
+  delivery: {
+    addressText: string;
+    lat: number;
+    lng: number;
+    distanceKm: number;
+    contactName: string;
+    contactPhone: string;
+    note: string | null;
+  } | null;
   /** Works out money from the prices read inside the transaction. */
   totals: (lines: { unitPriceVnd: number; quantity: number }[]) => {
     subtotalVnd: number;
@@ -87,6 +109,9 @@ export function createOrderRepository(prisma: PrismaClient) {
             });
           }
 
+          input.checkRequestedAt(
+            new Date(Math.max(...batches.map((batch) => batch.scheduledOutAt.getTime()))),
+          );
           const totals = input.totals(priced);
           const order = await tx.order.create({
             data: {
@@ -94,6 +119,9 @@ export function createOrderRepository(prisma: PrismaClient) {
               branchId: batches[0]?.branchId ?? '',
               userId: input.userId,
               channel: 'WEB',
+              fulfillment: input.delivery ? 'DELIVERY' : 'PICKUP',
+              requestedAt: input.requestedAt,
+              ...(input.delivery ? { delivery: { create: input.delivery } } : {}),
               holdExpiresAt: input.holdExpiresAt,
               ...totals,
               items: {

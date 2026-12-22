@@ -1,5 +1,8 @@
 import { z } from 'zod';
 import { localizedTextSchema } from './catalog';
+import { deliveryAddressSchema, orderDeliverySchema } from './delivery';
+
+export const fulfillmentSchema = z.enum(['PICKUP', 'DELIVERY']);
 
 // Hand-written to match ORDER_STATUSES in @scorns/domain: shared holds only contracts, not rules.
 export const ORDER_STATUS_VALUES = [
@@ -29,6 +32,10 @@ export const orderInputSchema = z.object({
     )
     .min(1)
     .max(20),
+  /** Present when the customer wants it brought to them; otherwise they collect it. */
+  delivery: deliveryAddressSchema.optional(),
+  /** A later time the customer would like it (ISO 8601). */
+  requestedAt: z.iso.datetime().optional(),
 });
 
 export const orderItemSchema = z.object({
@@ -62,6 +69,9 @@ export const orderSchema = z.object({
   id: z.string(),
   code: z.string(),
   status: orderStatusSchema,
+  fulfillment: fulfillmentSchema,
+  requestedAt: z.string().nullable(),
+  delivery: orderDeliverySchema.nullable(),
   items: z.array(orderItemSchema),
   subtotalVnd: z.number().int(),
   shippingVnd: z.number().int(),
@@ -95,6 +105,9 @@ export const staffOrderSchema = z.object({
   id: z.string(),
   code: z.string(),
   status: orderStatusSchema,
+  fulfillment: fulfillmentSchema,
+  requestedAt: z.string().nullable(),
+  delivery: orderDeliverySchema.nullable(),
   items: z.array(orderItemSchema),
   totalVnd: z.number().int(),
   createdAt: z.string(),

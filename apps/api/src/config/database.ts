@@ -112,12 +112,17 @@ const onExpired = (orderId: string) => {
   publishOrder(orderId);
 };
 
+export const delivery: ApiSources['delivery'] = prisma
+  ? createDeliveryService(createDeliveryRepository(prisma))
+  : undefined;
+
 export const orders: ApiSources['orders'] = prisma
   ? createOrderService(createOrderRepository(prisma), undefined, undefined, {
       payment: (order) => paymentProvider?.intent(order) ?? null,
       watchToken: orderWatch.sign,
       onExpired,
       onCreated: publishOrder,
+      quoteDelivery: delivery?.quote,
     })
   : { create: unavailable, get: unavailable, list: unavailable };
 
@@ -132,10 +137,6 @@ export const adminOrders: ApiSources['adminOrders'] = prisma
       },
     )
   : { list: unavailable, get: unavailable, act: unavailable };
-
-export const delivery: ApiSources['delivery'] = prisma
-  ? createDeliveryService(createDeliveryRepository(prisma))
-  : undefined;
 
 export const sweepHolds = prisma
   ? createHoldSweep(createOrderRepository(prisma), undefined, onExpired)

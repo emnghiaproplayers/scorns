@@ -11,6 +11,15 @@ const include = {
     orderBy: { id: 'asc' },
   },
   user: { select: { name: true } },
+  delivery: {
+    select: {
+      addressText: true,
+      contactName: true,
+      contactPhone: true,
+      note: true,
+      distanceKm: true,
+    },
+  },
   history: { orderBy: { createdAt: 'asc' } },
 } as const;
 

@@ -18,10 +18,12 @@ const CONFIRM: StaffOrderAction[] = ['NO_SHOW', 'CANCEL'];
 export function OrderActions({
   code,
   status,
+  fulfillment,
   size = 'sm',
 }: {
   code: string;
   status: string;
+  fulfillment: 'PICKUP' | 'DELIVERY';
   size?: 'sm' | 'default';
 }) {
   const t = useTranslations('adminOrders');
@@ -36,7 +38,9 @@ export function OrderActions({
         failure instanceof ApiError && failure.status === 409 ? t('stepRefused') : t('stepFailed'),
       ),
   });
-  const available = ACTIONS.filter((action) => staffActionAllowed(action, status as OrderStatus));
+  const available = ACTIONS.filter((action) =>
+    staffActionAllowed(action, status as OrderStatus, fulfillment),
+  );
   const run = (action: StaffOrderAction) => {
     setProblem(null);
     setAsking(null);

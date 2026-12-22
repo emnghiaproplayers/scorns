@@ -41,7 +41,14 @@ import {
   type UploadSignature,
   uploadSignatureSchema,
 } from './catalog';
-import { type DeliveryQuote, deliveryQuoteSchema, type GeoPoint, geoPointSchema } from './delivery';
+import {
+  type DeliveryArea,
+  type DeliveryQuote,
+  deliveryAreaSchema,
+  deliveryQuoteSchema,
+  type GeoPoint,
+  geoPointSchema,
+} from './delivery';
 import { type OtpMessage, otpInboxSchema } from './dev';
 import { type Health, healthSchema } from './health';
 import {
@@ -77,7 +84,10 @@ export type ApiSources = {
   /** Today's batches for everyone to watch. Missing only in tests that do not need it. */
   oven?: { board: () => Promise<OvenBoard> };
   /** Price of delivering to a point on the map. */
-  delivery?: { quote: (point: GeoPoint) => Promise<DeliveryQuote> };
+  delivery?: {
+    area: () => Promise<DeliveryArea>;
+    quote: (point: GeoPoint) => Promise<DeliveryQuote>;
+  };
   /** A signed-in customer's own orders. `actor` is the person behind the session. */
   orders: {
     create: (actor: Me, input: OrderInput) => Promise<Order>;
@@ -206,6 +216,16 @@ const ovenRoute = createRoute({
   responses: {
     200: json(ovenBoardSchema, "Today's batches with the portions still free"),
     503: json(errorSchema, 'No database is configured'),
+  },
+});
+
+const deliveryAreaRoute = createRoute({
+  method: 'get',
+  path: '/delivery/area',
+  tags: ['Delivery'],
+  responses: {
+    200: json(deliveryAreaSchema, 'Where the shop is and its delivery rings'),
+    503: json(errorSchema, 'Delivery is not set up'),
   },
 });
 
@@ -611,6 +631,14 @@ export function createRoutes({
             503,
           );
     })
+    .openapi(deliveryAreaRoute, async (context) =>
+      delivery
+        ? context.json(await delivery.area(), 200)
+        : context.json(
+            { error: { code: 'DATABASE_UNAVAILABLE', message: 'No database is configured' } },
+            503,
+          ),
+    )
     .openapi(deliveryQuoteRoute, async (context) => {
       context.header('Cache-Control', 'no-store');
       return delivery

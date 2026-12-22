@@ -10,9 +10,6 @@ export const DEFAULT_DELIVERY_ZONES: readonly DeliveryZone[] = [
   { fromKm: 7, toKm: 12, feeVnd: 40_000 },
 ];
 
-/** Customers may ask for delivery only when the food is out, or comes out, within this many minutes. */
-export const DELIVERY_FRESH_MINUTES = 30;
-
 const EARTH_RADIUS_KM = 6371.0088;
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
 
@@ -55,15 +52,12 @@ export function quoteDelivery(
   };
 }
 
-/**
- * Delivery is offered only while the food is hot: every batch in the order must be out of the oven,
- * or come out within `DELIVERY_FRESH_MINUTES`.
- */
-export function canDeliverBatches(
-  scheduledOutAt: readonly Date[],
-  now: Date,
-  freshMinutes = DELIVERY_FRESH_MINUTES,
-): boolean {
-  const limit = now.getTime() + freshMinutes * 60_000;
-  return scheduledOutAt.every((at) => at.getTime() <= limit);
+/** The outline of a ring on the map: `[lng, lat]` points `radiusKm` away from the centre, closed. */
+export function circleRing(center: GeoPoint, radiusKm: number, steps = 64): [number, number][] {
+  const latStep = (radiusKm / EARTH_RADIUS_KM) * (180 / Math.PI);
+  const lngStep = latStep / Math.cos(toRadians(center.lat));
+  return Array.from({ length: steps + 1 }, (_, index) => {
+    const angle = ((index % steps) / steps) * 2 * Math.PI;
+    return [center.lng + lngStep * Math.cos(angle), center.lat + latStep * Math.sin(angle)];
+  });
 }

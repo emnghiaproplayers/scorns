@@ -373,7 +373,41 @@
       "closed": "A batch is closed or gone.",
       "limit": "At most {max} portions per batch.",
       "busy": "Many people are holding at once, please try again in a few seconds.",
-      "failed": "Could not hold the portions, please try again."
+      "failed": "Could not hold the portions, please try again.",
+      "outOfRange": "This address is outside our delivery area.",
+      "phone": "The recipient phone number is not valid.",
+      "time": "The time must be after the bake is out, on the same day and not in the past.",
+      "deliveryOff": "Delivery is not open yet.",
+      "address": "Fill in the ward, address, recipient and phone number.",
+      "point": "Choose the delivery point on the map."
+    },
+    "shipping": "Delivery fee",
+    "grandTotal": "Total",
+    "receive": "How to receive it",
+    "byPickup": "Pick up at the shop",
+    "byDelivery": "Deliver to me",
+    "timePickup": "When you will collect it (optional)",
+    "timeDelivery": "When you would like it (optional)",
+    "timeHintPickup": "Out of the oven at {time} on {date}. Leave empty to collect as soon as it is out.",
+    "timeHintDelivery": "Out of the oven at {time} on {date}. Leave empty and we deliver as soon as it is out.",
+    "delivery": {
+      "ward": "Ward (Da Nang)",
+      "wardChoose": "Choose a ward",
+      "wardLoading": "Loading the list…",
+      "street": "House number and street",
+      "contactName": "Recipient",
+      "contactPhone": "Recipient phone number",
+      "note": "Note for the shipper (optional)",
+      "mapHint": "Tap the map or drag the pin to the exact spot.",
+      "useMyLocation": "Use my location",
+      "locationFailed": "Could not get your location. Tap the map instead.",
+      "pickPoint": "No delivery point on the map yet.",
+      "quoting": "Working out the fee…",
+      "fee": "{km} km from the shop · delivery fee {fee}",
+      "tooFar": "{km} km from the shop: we only deliver within {max} km.",
+      "off": "Delivery is not open yet. Please choose pick up.",
+      "shop": "Scorns shop",
+      "yourPin": "Delivery point"
     }
   },
   "adminOrders": {
@@ -417,7 +451,9 @@
       "CANCEL": "Cancel order {code}?",
       "voucherNote": "The portions go back to the oven board and the customer gets a voucher for the order total. This cannot be undone.",
       "close": "Close"
-    }
+    },
+    "delivery": "Delivery",
+    "pickup": "Pick up"
   },
   "order": {
     "label": "Order",
@@ -460,7 +496,15 @@
     "voucherCode": "Voucher code",
     "voucherValue": "Value",
     "voucherExpires": "Valid until {date}",
-    "cancelledMessage": "The shop cancelled this order. To make up for it, you get a voucher for the full value of the order."
+    "cancelledMessage": "The shop cancelled this order. To make up for it, you get a voucher for the full value of the order.",
+    "subtotal": "Items",
+    "shipping": "Delivery fee",
+    "requestedPickup": "Collecting at {time}",
+    "requestedDelivery": "Wanted at {time}",
+    "deliverTo": "Deliver to",
+    "noteLabel": "Note",
+    "paidDeliveryMessage": "Payment received. We will deliver when it is out of the oven!",
+    "readyDelivery": "Ready to go"
   },
   "guest": {
     "title": "Quick order",

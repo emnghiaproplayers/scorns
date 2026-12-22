@@ -20,6 +20,9 @@ function toStaffOrder(row: Row) {
     id: row.id,
     code: row.code,
     status: row.status,
+    fulfillment: row.fulfillment,
+    requestedAt: row.requestedAt?.toISOString() ?? null,
+    delivery: row.delivery,
     items: row.items.map((item) => ({
       bakeBatchId: item.bakeBatchId,
       productSlug: item.product.slug,
@@ -81,7 +84,8 @@ export function createAdminOrderService(
       const from = existing.status as OrderStatus;
       // The order must be where this action starts: asking for READY on a PAID order is refused.
       try {
-        if (!staffActionAllowed(action, from)) throw new InvalidOrderTransition(from, step.to);
+        if (!staffActionAllowed(action, from, existing.fulfillment))
+          throw new InvalidOrderTransition(from, step.to);
         transitionOrder(from, step.to);
       } catch (error) {
         if (error instanceof InvalidOrderTransition) {

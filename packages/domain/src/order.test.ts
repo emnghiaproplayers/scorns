@@ -106,3 +106,12 @@ describe('counter actions', () => {
     expect(stockEffectOf('READY')).toBeNull();
   });
 });
+
+describe('counter actions on a delivery order', () => {
+  it('can be prepared and cancelled, but not handed over or marked a no-show', () => {
+    expect(staffActionAllowed('PREPARE', 'PAID', 'DELIVERY')).toBe(true);
+    expect(staffActionAllowed('CANCEL', 'READY', 'DELIVERY')).toBe(true);
+    expect(staffActionAllowed('PICKUP', 'READY', 'DELIVERY')).toBe(false);
+    expect(staffActionAllowed('NO_SHOW', 'READY', 'DELIVERY')).toBe(false);
+  });
+});

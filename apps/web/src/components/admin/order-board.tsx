@@ -11,6 +11,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { OrderActions } from '@/components/admin/order-actions';
+import { DeliveryInfo } from '@/components/shop/delivery-info';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ApiError } from '@/services/admin-catalog';
@@ -107,13 +108,23 @@ export function OrderBoard({ apiOrigin }: { apiOrigin: string }) {
           </li>
         ))}
       </ul>
+      {order.fulfillment === 'DELIVERY' && (
+        <Badge variant="secondary" className="self-start">
+          {t('delivery')}
+        </Badge>
+      )}
+      <DeliveryInfo
+        fulfillment={order.fulfillment}
+        requestedAt={order.requestedAt}
+        delivery={order.delivery}
+      />
       <div className="flex items-center justify-between gap-2">
         <strong>{formatVnd(order.totalVnd)}</strong>
         {['PICKED_UP', 'NO_SHOW', 'CANCELLED'].includes(order.status) ? (
           <Badge variant="secondary">{orderT(`status.${order.status}`)}</Badge>
         ) : null}
       </div>
-      <OrderActions code={order.code} status={order.status} />
+      <OrderActions code={order.code} status={order.status} fulfillment={order.fulfillment} />
     </li>
   );
 
@@ -179,8 +190,14 @@ export function OrderBoard({ apiOrigin }: { apiOrigin: string }) {
               <span>
                 <strong className="font-mono">{match.code}</strong> · {match.customerName} ·{' '}
                 {formatVnd(match.totalVnd)}
+                {match.fulfillment === 'DELIVERY' && ` · ${t('delivery')}`}
               </span>
-              <OrderActions code={match.code} status={match.status} size="default" />
+              <OrderActions
+                code={match.code}
+                status={match.status}
+                fulfillment={match.fulfillment}
+                size="default"
+              />
             </div>
           )}
         </div>
