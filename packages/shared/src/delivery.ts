@@ -49,5 +49,6 @@ export const deliveryAreaSchema = z.object({
 export type DeliveryAddress = z.infer<typeof deliveryAddressSchema>;
 export type DeliveryArea = z.infer<typeof deliveryAreaSchema>;
 export type OrderDelivery = z.infer<typeof orderDeliverySchema>;
+export type DeliveryZone = z.infer<typeof deliveryZoneSchema>;
 export type GeoPoint = z.infer<typeof geoPointSchema>;
 export type DeliveryQuote = z.infer<typeof deliveryQuoteSchema>;

@@ -100,6 +100,8 @@ describe('counter actions', () => {
 
   it('only sell or release portions when the food is handed over or missed', () => {
     expect(stockEffectOf('PICKED_UP')).toBe('SELL');
+    expect(stockEffectOf('OUT_FOR_DELIVERY')).toBe('SELL');
+    expect(stockEffectOf('DELIVERED')).toBeNull();
     expect(stockEffectOf('NO_SHOW')).toBe('RELEASE');
     expect(stockEffectOf('CANCELLED')).toBe('RELEASE');
     expect(stockEffectOf('PREPARING')).toBeNull();

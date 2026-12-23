@@ -486,6 +486,8 @@ model Delivery {
   contactName  String         @map("contact_name")
   contactPhone String         @map("contact_phone")
   note         String?
+  /// What the shipper wrote when handing it over.
+  deliveredNote String?       @map("delivered_note")
   assignedAt   DateTime?      @map("assigned_at")
   pickedUpAt   DateTime?      @map("picked_up_at")
   deliveredAt  DateTime?      @map("delivered_at")

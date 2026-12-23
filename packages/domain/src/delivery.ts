@@ -61,3 +61,43 @@ export function circleRing(center: GeoPoint, radiusKm: number, steps = 64): [num
     return [center.lng + lngStep * Math.cos(angle), center.lat + latStep * Math.sin(angle)];
   });
 }
+
+export type DeliveryStatus = 'PENDING' | 'ASSIGNED' | 'ON_THE_WAY' | 'DELIVERED';
+
+/** A shipper can be chosen, or changed, any time before the food leaves the shop. */
+export const ASSIGNABLE_DELIVERY: readonly DeliveryStatus[] = ['PENDING', 'ASSIGNED'];
+export const ASSIGNABLE_ORDER = ['PAID', 'PREPARING', 'READY'] as const;
+
+/** What a shipper does. Each action moves the order and the delivery one step together. */
+export const SHIPPER_ACTIONS = {
+  PICK_UP: {
+    order: { from: 'READY', to: 'OUT_FOR_DELIVERY' },
+    delivery: { from: 'ASSIGNED', to: 'ON_THE_WAY' },
+  },
+  DELIVER: {
+    order: { from: 'OUT_FOR_DELIVERY', to: 'DELIVERED' },
+    delivery: { from: 'ON_THE_WAY', to: 'DELIVERED' },
+  },
+} as const;
+export type ShipperAction = keyof typeof SHIPPER_ACTIONS;
+
+/** The furthest a ring may reach; a guard against a typo that would deliver across the country. */
+export const MAX_DELIVERY_KM = 30;
+
+/**
+ * Turns "up to X km costs Y" lines into rings with no gap or overlap: each starts where the one before
+ * ends. Returns null when the distances do not grow or a number makes no sense.
+ */
+export function buildZones(
+  lines: readonly { toKm: number; feeVnd: number }[],
+): DeliveryZone[] | null {
+  let fromKm = 0;
+  const zones: DeliveryZone[] = [];
+  for (const { toKm, feeVnd } of lines) {
+    if (!(toKm > fromKm && toKm <= MAX_DELIVERY_KM)) return null;
+    if (!Number.isInteger(feeVnd) || feeVnd < 0) return null;
+    zones.push({ fromKm, toKm, feeVnd });
+    fromKm = toKm;
+  }
+  return zones.length > 0 ? zones : null;
+}

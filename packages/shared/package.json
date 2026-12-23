@@ -14,7 +14,8 @@
     "./orders": "./src/orders.ts",
     "./delivery": "./src/delivery.ts",
     "./client": "./src/client.ts",
-    "./dev": "./src/dev.ts"
+    "./dev": "./src/dev.ts",
+    "./shipping": "./src/shipping.ts"
   },
   "scripts": {
     "typecheck": "tsc"

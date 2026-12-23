@@ -44,8 +44,10 @@ import {
 import {
   type DeliveryArea,
   type DeliveryQuote,
+  type DeliveryZone,
   deliveryAreaSchema,
   deliveryQuoteSchema,
+  deliveryZoneSchema,
   type GeoPoint,
   geoPointSchema,
 } from './delivery';
@@ -64,9 +66,37 @@ import {
   staffOrderDetailSchema,
   staffOrderListSchema,
 } from './orders';
+import {
+  assignShipperSchema,
+  type DeliveryBoard,
+  type DeliveryJob,
+  deliveryBoardSchema,
+  deliveryJobSchema,
+  type MyDeliveries,
+  myDeliveriesSchema,
+  type NewShipper,
+  newShipperSchema,
+  type Shipper,
+  type ShipperActionInput,
+  shipperActionSchema,
+  shipperSchema,
+  type ZonesInput,
+  zonesInputSchema,
+} from './shipping';
 
 /** What the API application has to provide for the routes to work. */
 export type ApiSources = {
+  /** Deliveries for the counter, the shipper and the admin. */
+  shipping?: {
+    board: (actor: Me) => Promise<DeliveryBoard>;
+    assign: (actor: Me, code: string, shipperId: string) => Promise<DeliveryJob>;
+    setZones: (actor: Me, input: ZonesInput) => Promise<{ zones: DeliveryZone[] }>;
+    mine: (actor: Me) => Promise<MyDeliveries>;
+    get: (actor: Me, code: string) => Promise<DeliveryJob>;
+    act: (actor: Me, code: string, input: ShipperActionInput) => Promise<DeliveryJob>;
+  };
+  /** Makes a shipper's sign-in; the admin gives them the password. */
+  createShipper?: (actor: Me, input: NewShipper) => Promise<Shipper>;
   checkDatabase: () => Promise<Health['database']>;
   appVersion: () => string;
   uptimeSeconds: () => number;
@@ -405,6 +435,79 @@ const staffOrderActionRoute = createRoute({
   },
 });
 
+const deliveryBoardRoute = createRoute({
+  method: 'get',
+  path: '/admin/delivery',
+  tags: ['Delivery'],
+  responses: {
+    200: json(deliveryBoardSchema, "Deliveries to hand out, today's shippers and the fee rings"),
+    ...counterErrors,
+  },
+});
+const assignRoute = createRoute({
+  method: 'post',
+  path: '/admin/delivery/{code}/assign',
+  tags: ['Delivery'],
+  request: { params: codeParam, body: body(assignShipperSchema) },
+  responses: {
+    200: json(deliveryJobSchema, 'The delivery with its shipper'),
+    ...counterErrors,
+    404: json(errorSchema, 'Unknown delivery or shipper'),
+    409: json(errorSchema, 'It already left the shop or ended'),
+  },
+});
+const zonesRoute = createRoute({
+  method: 'put',
+  path: '/admin/delivery/zones',
+  tags: ['Delivery'],
+  request: { body: body(zonesInputSchema) },
+  responses: {
+    200: json(z.object({ zones: z.array(deliveryZoneSchema) }), 'The new rings'),
+    ...counterErrors,
+    400: json(errorSchema, 'The rings do not make sense'),
+  },
+});
+const newShipperRoute = createRoute({
+  method: 'post',
+  path: '/admin/shippers',
+  tags: ['Delivery'],
+  request: { body: body(newShipperSchema) },
+  responses: {
+    201: json(shipperSchema, 'The new shipper'),
+    ...counterErrors,
+    409: json(errorSchema, 'That email is taken'),
+  },
+});
+const myDeliveriesRoute = createRoute({
+  method: 'get',
+  path: '/shipper/deliveries',
+  tags: ['Shipper'],
+  responses: { 200: json(myDeliveriesSchema, 'My deliveries'), ...counterErrors },
+});
+const myDeliveryRoute = createRoute({
+  method: 'get',
+  path: '/shipper/deliveries/{code}',
+  tags: ['Shipper'],
+  request: { params: codeParam },
+  responses: {
+    200: json(deliveryJobSchema, 'One of my deliveries'),
+    ...counterErrors,
+    404: json(errorSchema, 'Not found, or not mine'),
+  },
+});
+const shipperActionRoute = createRoute({
+  method: 'post',
+  path: '/shipper/deliveries/{code}/action',
+  tags: ['Shipper'],
+  request: { params: codeParam, body: body(shipperActionSchema) },
+  responses: {
+    200: json(deliveryJobSchema, 'The delivery after the step'),
+    ...counterErrors,
+    404: json(errorSchema, 'Not found, or not mine'),
+    409: json(errorSchema, 'That step is not allowed now'),
+  },
+});
+
 const orderErrors = {
   400: json(errorSchema, 'Invalid input'),
   401: json(errorSchema, 'Not signed in'),
@@ -470,6 +573,8 @@ export function createRoutes({
   orders,
   oven,
   delivery,
+  shipping,
+  createShipper,
 }: ApiSources) {
   const app = new OpenAPIHono({
     // Invalid input never reaches a handler.
@@ -589,6 +694,47 @@ export function createRoutes({
       const { code } = context.req.valid('param');
       const { action } = context.req.valid('json');
       return context.json(await adminOrders.act(user, code, action), 200);
+    })
+    .openapi(deliveryBoardRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user || !shipping) return context.json(notSignedIn, 401);
+      context.header('Cache-Control', 'no-store');
+      return context.json(await shipping.board(user), 200);
+    })
+    .openapi(assignRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user || !shipping) return context.json(notSignedIn, 401);
+      const { code } = context.req.valid('param');
+      const { shipperId } = context.req.valid('json');
+      return context.json(await shipping.assign(user, code, shipperId), 200);
+    })
+    .openapi(zonesRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user || !shipping) return context.json(notSignedIn, 401);
+      return context.json(await shipping.setZones(user, context.req.valid('json')), 200);
+    })
+    .openapi(newShipperRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user || !createShipper) return context.json(notSignedIn, 401);
+      return context.json(await createShipper(user, context.req.valid('json')), 201);
+    })
+    .openapi(myDeliveriesRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user || !shipping) return context.json(notSignedIn, 401);
+      context.header('Cache-Control', 'no-store');
+      return context.json(await shipping.mine(user), 200);
+    })
+    .openapi(myDeliveryRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user || !shipping) return context.json(notSignedIn, 401);
+      context.header('Cache-Control', 'no-store');
+      return context.json(await shipping.get(user, context.req.valid('param').code), 200);
+    })
+    .openapi(shipperActionRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user || !shipping) return context.json(notSignedIn, 401);
+      const { code } = context.req.valid('param');
+      return context.json(await shipping.act(user, code, context.req.valid('json')), 200);
     })
     .openapi(createOrderRoute, async (context) => {
       const user = await currentUser(context.req.raw.headers);

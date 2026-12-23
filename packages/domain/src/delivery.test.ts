@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildZones,
   circleRing,
   DEFAULT_DELIVERY_ZONES,
   haversineKm,
@@ -66,5 +67,35 @@ describe('circleRing', () => {
     expect(ring).toHaveLength(17);
     expect(ring[0]).toEqual(ring[16]);
     for (const [lng, lat] of ring) expect(haversineKm(centre, { lat, lng })).toBeCloseTo(7, 1);
+  });
+});
+
+describe('buildZones', () => {
+  it('turns "up to" lines into rings with no gap', () => {
+    expect(
+      buildZones([
+        { toKm: 4, feeVnd: 10_000 },
+        { toKm: 9, feeVnd: 30_000 },
+      ]),
+    ).toEqual([
+      { fromKm: 0, toKm: 4, feeVnd: 10_000 },
+      { fromKm: 4, toKm: 9, feeVnd: 30_000 },
+    ]);
+  });
+
+  it.each([
+    [[]],
+    [[{ toKm: 0, feeVnd: 1 }]],
+    [
+      [
+        { toKm: 5, feeVnd: 1 },
+        { toKm: 5, feeVnd: 2 },
+      ],
+    ],
+    [[{ toKm: 500, feeVnd: 1 }]],
+    [[{ toKm: 3, feeVnd: -1 }]],
+    [[{ toKm: 3, feeVnd: 10.5 }]],
+  ])('refuses %j', (lines) => {
+    expect(buildZones(lines)).toBeNull();
   });
 });

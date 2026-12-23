@@ -1,7 +1,7 @@
 import type { Server as HttpServer } from 'node:http';
 import { serve } from '@hono/node-server';
 import { createApp } from './app';
-import { authHandler, currentUser, devTools, updateProfile } from './config/auth';
+import { authHandler, createShipper, currentUser, devTools, updateProfile } from './config/auth';
 import {
   adminBakes,
   adminCatalog,
@@ -14,6 +14,7 @@ import {
   orders,
   orderWatch,
   oven,
+  shipping,
   sweepHolds,
 } from './config/database';
 import { env } from './config/env';
@@ -34,6 +35,8 @@ const app = createApp({
   orders,
   oven,
   delivery,
+  shipping,
+  createShipper,
   currentUser,
   updateProfile,
   authHandler,

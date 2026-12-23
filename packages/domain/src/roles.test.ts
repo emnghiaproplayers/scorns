@@ -5,7 +5,11 @@ describe('homePathForRole', () => {
   it('sends customers to the shop', () => {
     expect(homePathForRole('CUSTOMER')).toBe('/');
   });
-  it.each(['ADMIN', 'COUNTER_STAFF', 'BAKER', 'SHIPPER'])('sends %s to the back office', (role) => {
+  it('sends a shipper to their own pages', () => {
+    expect(homePathForRole('SHIPPER')).toBe('/shipper');
+  });
+
+  it.each(['ADMIN', 'COUNTER_STAFF', 'BAKER'])('sends %s to the back office', (role) => {
     expect(homePathForRole(role)).toBe('/admin');
     expect(canEnterBackOffice(role)).toBe(true);
   });

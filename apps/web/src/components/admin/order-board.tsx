@@ -21,8 +21,8 @@ import { ringBell } from '@/utils/bell';
 const COLUMNS = [
   { key: 'PAID', statuses: ['PAID'] },
   { key: 'PREPARING', statuses: ['PREPARING'] },
-  { key: 'READY', statuses: ['READY'] },
-  { key: 'DONE', statuses: ['PICKED_UP', 'NO_SHOW', 'CANCELLED'] },
+  { key: 'READY', statuses: ['READY', 'OUT_FOR_DELIVERY'] },
+  { key: 'DONE', statuses: ['PICKED_UP', 'DELIVERED', 'NO_SHOW', 'CANCELLED'] },
 ] as const;
 
 /** Today's orders as columns. The API pushes changes over a socket; polling is only the fallback. */
@@ -120,7 +120,9 @@ export function OrderBoard({ apiOrigin }: { apiOrigin: string }) {
       />
       <div className="flex items-center justify-between gap-2">
         <strong>{formatVnd(order.totalVnd)}</strong>
-        {['PICKED_UP', 'NO_SHOW', 'CANCELLED'].includes(order.status) ? (
+        {['OUT_FOR_DELIVERY', 'DELIVERED', 'PICKED_UP', 'NO_SHOW', 'CANCELLED'].includes(
+          order.status,
+        ) ? (
           <Badge variant="secondary">{orderT(`status.${order.status}`)}</Badge>
         ) : null}
       </div>

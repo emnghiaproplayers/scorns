@@ -20,6 +20,8 @@ export type AppDependencies = Pick<
   | 'orders'
   | 'oven'
   | 'delivery'
+  | 'shipping'
+  | 'createShipper'
   | 'currentUser'
   | 'updateProfile'
 > & {
@@ -44,6 +46,8 @@ export function createApp({
   orders,
   oven,
   delivery,
+  shipping,
+  createShipper,
   currentUser,
   updateProfile,
   authHandler,
@@ -127,6 +131,10 @@ export function createApp({
   // The order board is for the counter and the admin.
   const counter = requireRole(currentUser, ['ADMIN', 'COUNTER_STAFF']);
   for (const path of ['/admin/orders', '/admin/orders/*']) app.use(path, counter);
+  // Handing out deliveries is the counter's job too; prices and shipper accounts are the admin's.
+  for (const path of ['/admin/delivery', '/admin/delivery/*']) app.use(path, counter);
+  for (const path of ['/admin/delivery/zones', '/admin/shippers']) app.use(path, adminOnly);
+  app.use('/shipper/*', requireRole(currentUser, ['SHIPPER', 'ADMIN']));
   if (!devTools?.openToAll) {
     app.use('/dev/*', (context, next) => {
       if (!devTools) throw new AppError('NOT_FOUND', 404, 'Route not found');
@@ -145,6 +153,8 @@ export function createApp({
       orders,
       oven,
       delivery,
+      shipping,
+      createShipper,
       currentUser,
       updateProfile,
       otpInbox: devTools?.otpInbox,

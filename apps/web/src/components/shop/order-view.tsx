@@ -110,6 +110,11 @@ export function OrderView({ id, apiOrigin }: { id: string; apiOrigin: string }) 
           {t(data.fulfillment === 'DELIVERY' ? 'paidDeliveryMessage' : 'paidMessage')}
         </p>
       )}
+      {(data.status === 'OUT_FOR_DELIVERY' || data.status === 'DELIVERED') && (
+        <p role="status" className="text-success text-xl">
+          {t(data.status === 'DELIVERED' ? 'deliveredMessage' : 'onTheWayMessage')}
+        </p>
+      )}
       {data.status === 'EXPIRED' && (
         <div className="flex flex-col items-start gap-2">
           <p role="status" className="text-muted-foreground">

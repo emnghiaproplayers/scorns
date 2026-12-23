@@ -97,7 +97,8 @@ export const staffActionAllowed = (
  * sold ones; a no-show or a cancellation lets them go back to the batch.
  */
 export function stockEffectOf(to: OrderStatus): 'SELL' | 'RELEASE' | null {
-  if (to === 'PICKED_UP') return 'SELL';
+  // Handed over at the counter, or carried out of the shop by a shipper.
+  if (to === 'PICKED_UP' || to === 'OUT_FOR_DELIVERY') return 'SELL';
   if (to === 'NO_SHOW' || to === 'CANCELLED') return 'RELEASE';
   return null;
 }
