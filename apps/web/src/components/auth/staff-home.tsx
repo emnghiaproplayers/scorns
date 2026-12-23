@@ -63,6 +63,16 @@ export function StaffHome() {
           {t('orders')}
         </Link>
       )}
+      {(user.role === 'ADMIN' || user.role === 'COUNTER_STAFF') && (
+        <Link href="/admin/delivery" className="underline underline-offset-4">
+          {t('delivery')}
+        </Link>
+      )}
+      {(user.role === 'ADMIN' || user.role === 'SHIPPER') && (
+        <Link href="/shipper" className="underline underline-offset-4">
+          {t('shipperPages')}
+        </Link>
+      )}
       {user.role === 'ADMIN' && (
         <Link href="/admin/products" className="underline underline-offset-4">
           {t('products')}

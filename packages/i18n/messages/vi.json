@@ -100,7 +100,9 @@
     "products": "Quản lý sản phẩm",
     "bakes": "Lịch mẻ nướng",
     "orders": "Bảng đơn hàng",
-    "kitchen": "Màn hình bếp"
+    "kitchen": "Màn hình bếp",
+    "delivery": "Giao hàng",
+    "shipperPages": "Đơn tôi giao"
   },
   "profile": {
     "welcomeTitle": "Chào mừng đến Scorns",
@@ -504,7 +506,9 @@
     "deliverTo": "Giao đến",
     "noteLabel": "Ghi chú",
     "paidDeliveryMessage": "Đã nhận thanh toán. Tiệm sẽ giao khi bánh ra lò!",
-    "readyDelivery": "Sẵn sàng giao"
+    "readyDelivery": "Sẵn sàng giao",
+    "deliveredMessage": "Đơn đã được giao. Chúc bạn ngon miệng!",
+    "onTheWayMessage": "Shipper đang trên đường giao đến bạn."
   },
   "guest": {
     "title": "Đặt hàng nhanh",
@@ -569,5 +573,53 @@
       "START": "Bắt đầu nướng",
       "OUT": "Ra lò"
     }
+  },
+  "delivery": {
+    "adminTitle": "Giao hàng",
+    "mine": "Đơn của tôi",
+    "back": "← Trang quản trị",
+    "backToList": "← Đơn của tôi",
+    "account": "Tài khoản và đăng xuất",
+    "loading": "Đang tải…",
+    "nothing": "Chưa có đơn giao nào.",
+    "noneForMe": "Bạn chưa được giao đơn nào.",
+    "notFound": "Không tìm thấy đơn này.",
+    "status": {
+      "PENDING": "Chưa phân shipper",
+      "ASSIGNED": "Đã phân",
+      "ON_THE_WAY": "Đang đi giao",
+      "DELIVERED": "Đã giao xong"
+    },
+    "km": "{km} km",
+    "readyAt": "Bánh ra lò lúc {time}",
+    "deliveredNote": "Ghi chú khi giao",
+    "shipper": "Shipper",
+    "chooseShipper": "Chọn shipper",
+    "assignFailed": "Không phân được: đơn có thể đã rời tiệm hoặc đã huỷ.",
+    "carriedBy": "Người giao: {name}",
+    "zones": "Vùng và phí giao",
+    "upToKm": "Đến (km)",
+    "feeVnd": "Phí (đồng)",
+    "addZone": "Thêm vùng",
+    "removeZone": "Bỏ",
+    "saveZones": "Lưu phí",
+    "zonesSaved": "Đã lưu phí giao.",
+    "zonesFailed": "Không lưu được: khoảng cách của vùng sau phải xa hơn vùng trước, tối đa 30 km.",
+    "newShipper": "Thêm shipper",
+    "shipperName": "Tên",
+    "shipperEmail": "Email đăng nhập",
+    "shipperPassword": "Mật khẩu (ít nhất 10 ký tự)",
+    "createShipper": "Tạo tài khoản",
+    "shipperCreated": "Đã tạo tài khoản. Bạn đưa email và mật khẩu cho shipper.",
+    "emailTaken": "Email này đã có người dùng.",
+    "shipperFailed": "Không tạo được tài khoản.",
+    "call": "Gọi khách",
+    "openMaps": "Mở Google Maps",
+    "prepaid": "Đơn đã trả trước: không thu tiền của khách.",
+    "notReady": "Bếp chưa báo sẵn sàng.",
+    "pickUp": "Đã lấy hàng",
+    "noteOptional": "Ghi chú (không bắt buộc)",
+    "deliver": "Đã giao",
+    "stepFailed": "Không làm được bước này: đơn có thể vừa thay đổi."
   }
 }

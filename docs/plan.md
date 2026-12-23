@@ -605,7 +605,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 - [x] **3.3 Giữ suất trọn vòng + không đến lấy**
   - Làm: cửa sổ giữ chung/giữ sớm, `pickupDeadline` (chỉ để tham khảo), nhân viên đánh dấu không đến hoặc huỷ đơn sinh voucher hoàn, nhận hàng bằng mã.
   - Kiểm tra: test API cho 4 tình huống: lấy đúng hạn, không đến, tiền về muộn khi còn hàng, tiền về muộn khi hết hàng (thành `NEEDS_REFUND`).
-- [ ] **3.6 Giao hàng tự giao** (A15, S01–S02)
+- [x] **3.6 Giao hàng tự giao** (A15, S01–S02)
   - Làm: bản đồ chọn địa chỉ, tính vùng và phí, phân shipper, trang shipper cập nhật trạng thái.
   - Kiểm tra: unit test Haversine với 3 điểm mẫu quanh Đà Nẵng (ví dụ Hội An ngoài 12 km thì không giao); E2E giao một đơn từ đầu tới `DELIVERED`.
 

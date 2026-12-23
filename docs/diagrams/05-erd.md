@@ -32,7 +32,6 @@ erDiagram
   Order ||--o{ OrderStatusHistory : logs
   Order ||--o{ Payment : "paid by"
   Order ||--o| Delivery : "delivered via"
-  DeliveryZone ||--o{ Order : prices
   User ||--o{ Delivery : "ships (shipper)"
 
   Branch {
@@ -157,14 +156,13 @@ erDiagram
     String fulfillment "PICKUP|DELIVERY"
     String status
     Int subtotalVnd
-    Int deliveryFeeVnd
+    Int shippingVnd "delivery fee, 0 for pick up"
     Int discountVnd
     Int totalVnd
     String voucherId FK
-    String deliveryZoneId FK
-    Json addressSnapshot
+    DateTime requestedAt "nullable, time the customer asked for"
     DateTime holdExpiresAt
-    DateTime pickupDeadline
+    DateTime pickupDeadline "null for delivery"
     String pickupCode
   }
   OrderItem {
@@ -204,16 +202,25 @@ erDiagram
   DeliveryZone {
     String id PK
     String branchId FK
-    String name
-    Float minKm
-    Float maxKm
+    Float fromKm
+    Float toKm
     Int feeVnd
   }
   Delivery {
     String id PK
     String orderId FK, UK
-    String shipperId FK
-    String status "ASSIGNED|PICKED_UP|DELIVERED|FAILED"
+    String shipperId FK "nullable until assigned"
+    String status "PENDING|ASSIGNED|ON_THE_WAY|DELIVERED"
+    String addressText
+    Float lat
+    Float lng
+    Float distanceKm
+    String contactName
+    String contactPhone
+    String note "nullable, from the customer"
+    String deliveredNote "nullable, from the shipper"
+    DateTime assignedAt
+    DateTime pickedUpAt
     DateTime deliveredAt
   }
 ```

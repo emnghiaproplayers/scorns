@@ -44,6 +44,6 @@ stateDiagram-v2
 |---|---|
 | → PAID | create `Payment`, set `pickupDeadline`, `EARN` points, notify staff room + order room |
 | → EXPIRED / CANCELLED | `reservedQty −n`, emit `oven:batch-updated`; a paid order cancelled by staff also gets a `NO_SHOW_REFUND`-style voucher |
-| → PICKED_UP / DELIVERED | `reservedQty −n`, `soldQty +n` |
+| → PICKED_UP / OUT_FOR_DELIVERY | `reservedQty −n`, `soldQty +n` (the food has left the shop) |
 | → NO_SHOW | `reservedQty −n` (back to shelf), issue `NO_SHOW_REFUND` voucher |
 | → NEEDS_REFUND / REFUNDED | open HIGH ticket; on REFUNDED write `REVERSAL` points |

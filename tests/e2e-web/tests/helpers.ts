@@ -45,3 +45,34 @@ export async function confirmPhone(page: Page, phone: string) {
   await dialog.getByLabel('Mã 6 số').fill(sent[0]?.code ?? '');
   await dialog.getByRole('button', { name: 'Xác nhận' }).click();
 }
+
+const lastJson = (text: string) => JSON.parse(text.trim().split('\n').at(-1) ?? '{}');
+
+export const SHIPPER_EMAIL = 'e2e-shipper@test.invalid';
+export const createAdmin = (): { email: string; password: string } => lastJson(script('admin'));
+export const cleanAdmin = () => script('clean-admin');
+
+/** Pays an order the way SePay would: a signed delivery to the local API. */
+export function payOrder(code: string, amountVnd: number) {
+  execFileSync(
+    process.execPath,
+    [
+      '--env-file=../../.env',
+      '--import',
+      'tsx',
+      'scripts/webhook-simulate.ts',
+      code,
+      String(amountVnd),
+    ],
+    { cwd: apiDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+  );
+}
+
+export async function signInStaff(page: Page, account: { email: string; password: string }) {
+  await page.goto('/login');
+  await page.getByRole('button', { name: 'Tôi là nhân viên' }).click();
+  await page.getByLabel('Email').fill(account.email);
+  await page.getByLabel('Mật khẩu').fill(account.password);
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  await expect(page).not.toHaveURL(/\/(login|after-login)/, { timeout: 60_000 });
+}

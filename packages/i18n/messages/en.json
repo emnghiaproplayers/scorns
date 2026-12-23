@@ -100,7 +100,9 @@
     "products": "Manage products",
     "bakes": "Bake schedule",
     "orders": "Orders board",
-    "kitchen": "Kitchen screen"
+    "kitchen": "Kitchen screen",
+    "delivery": "Delivery",
+    "shipperPages": "My deliveries"
   },
   "profile": {
     "welcomeTitle": "Welcome to Scorns",
@@ -504,7 +506,9 @@
     "deliverTo": "Deliver to",
     "noteLabel": "Note",
     "paidDeliveryMessage": "Payment received. We will deliver when it is out of the oven!",
-    "readyDelivery": "Ready to go"
+    "readyDelivery": "Ready to go",
+    "deliveredMessage": "Your order has been delivered. Enjoy!",
+    "onTheWayMessage": "The shipper is on the way to you."
   },
   "guest": {
     "title": "Quick order",
@@ -569,5 +573,53 @@
       "START": "Start baking",
       "OUT": "Out of the oven"
     }
+  },
+  "delivery": {
+    "adminTitle": "Delivery",
+    "mine": "My deliveries",
+    "back": "← Back office",
+    "backToList": "← My deliveries",
+    "account": "Account and sign out",
+    "loading": "Loading…",
+    "nothing": "No deliveries yet.",
+    "noneForMe": "Nothing assigned to you yet.",
+    "notFound": "Delivery not found.",
+    "status": {
+      "PENDING": "No shipper yet",
+      "ASSIGNED": "Assigned",
+      "ON_THE_WAY": "On the way",
+      "DELIVERED": "Done"
+    },
+    "km": "{km} km",
+    "readyAt": "Out of the oven at {time}",
+    "deliveredNote": "Handover note",
+    "shipper": "Shipper",
+    "chooseShipper": "Choose a shipper",
+    "assignFailed": "Could not assign: the order may have left the shop or been cancelled.",
+    "carriedBy": "Carried by: {name}",
+    "zones": "Delivery rings and fees",
+    "upToKm": "Up to (km)",
+    "feeVnd": "Fee (VND)",
+    "addZone": "Add a ring",
+    "removeZone": "Remove",
+    "saveZones": "Save fees",
+    "zonesSaved": "Fees saved.",
+    "zonesFailed": "Could not save: each ring must reach further than the one before, at most 30 km.",
+    "newShipper": "Add a shipper",
+    "shipperName": "Name",
+    "shipperEmail": "Sign-in email",
+    "shipperPassword": "Password (at least 10 characters)",
+    "createShipper": "Create account",
+    "shipperCreated": "Account created. Give the shipper the email and password.",
+    "emailTaken": "That email is already in use.",
+    "shipperFailed": "Could not create the account.",
+    "call": "Call the customer",
+    "openMaps": "Open Google Maps",
+    "prepaid": "Already paid: collect no money.",
+    "notReady": "The kitchen has not marked it ready.",
+    "pickUp": "Picked up",
+    "noteOptional": "Note (optional)",
+    "deliver": "Delivered",
+    "stepFailed": "Could not do that: the order may have just changed."
   }
 }

@@ -4,6 +4,8 @@
 //   clean <batchId> [+84phone]   remove it, its orders and the phone account
 //   baker                      a throwaway baker account; prints its email and password
 //   clean-baker                remove it
+//   admin                      a throwaway admin account; prints its email and password
+//   clean-admin                remove it and the throwaway shipper the test made with it
 
 import { randomBytes } from 'node:crypto';
 import { createPrismaClient } from '@scorns/db';
@@ -17,26 +19,38 @@ const prisma = createPrismaClient(url);
 const [action, batchId = '', phone = ''] = process.argv.slice(2);
 
 const BAKER_EMAIL = 'e2e-baker@test.invalid';
+const ADMIN_EMAIL = 'e2e-admin@test.invalid';
+const SHIPPER_EMAIL = 'e2e-shipper@test.invalid';
 
-if (action === 'baker') {
+/** Replaces any leftover account with a fresh one and prints how to sign in to it. */
+async function makeStaff(email: string, name: string, role: 'BAKER' | 'ADMIN') {
   const auth = createAuth({
     database: prismaAdapter(prisma, { provider: 'postgresql' }),
     secret: process.env.BETTER_AUTH_SECRET ?? '',
     baseURL: process.env.BETTER_AUTH_URL ?? 'http://localhost:3000',
   });
-  await prisma.user.deleteMany({ where: { email: BAKER_EMAIL } });
+  await prisma.user.deleteMany({ where: { email } });
   const branch = await prisma.branch.findFirstOrThrow({ orderBy: { createdAt: 'asc' } });
   const password = randomBytes(12).toString('base64url');
   await auth.api.createUser({
     body: {
-      email: BAKER_EMAIL,
+      email,
       password,
-      name: 'Thợ bếp thử',
-      role: 'BAKER',
+      name,
+      role,
       data: { branchId: branch.id, emailVerified: true },
     },
   });
-  console.log(JSON.stringify({ email: BAKER_EMAIL, password }));
+  console.log(JSON.stringify({ email, password }));
+}
+
+if (action === 'baker') {
+  await makeStaff(BAKER_EMAIL, 'Thợ bếp thử', 'BAKER');
+} else if (action === 'admin') {
+  await prisma.user.deleteMany({ where: { email: SHIPPER_EMAIL } });
+  await makeStaff(ADMIN_EMAIL, 'Quản trị thử', 'ADMIN');
+} else if (action === 'clean-admin') {
+  await prisma.user.deleteMany({ where: { email: { in: [ADMIN_EMAIL, SHIPPER_EMAIL] } } });
 } else if (action === 'clean-baker') {
   await prisma.user.deleteMany({ where: { email: BAKER_EMAIL } });
 } else if (action === 'create') {
@@ -60,7 +74,11 @@ if (action === 'baker') {
   const time = formatVnTime(batch.scheduledOutAt);
   console.log(JSON.stringify({ batchId: batch.id, time }));
 } else if (action === 'clean' && batchId) {
-  await prisma.order.deleteMany({ where: { items: { some: { bakeBatchId: batchId } } } });
+  const orders = { items: { some: { bakeBatchId: batchId } } };
+  // A paid order keeps its payment and any voucher from being removed by accident: remove them first.
+  await prisma.payment.deleteMany({ where: { order: orders } });
+  await prisma.voucher.deleteMany({ where: { sourceOrder: orders } });
+  await prisma.order.deleteMany({ where: orders });
   await prisma.bakeBatch.deleteMany({ where: { id: batchId } });
   if (phone) await prisma.user.deleteMany({ where: { phoneNumber: phone } });
 } else {

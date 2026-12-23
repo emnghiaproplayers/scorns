@@ -30,8 +30,9 @@ export async function fetchWards(): Promise<string[]> {
   const response = await fetch(WARDS_URL);
   if (!response.ok) throw new Error('Ward list unavailable');
   const body = (await response.json()) as { wards?: { name?: unknown }[] };
+  // "Đặc khu" entries are offshore island zones: the shop cannot deliver there.
   const names = (body.wards ?? []).flatMap((ward) =>
-    typeof ward.name === 'string' ? [ward.name] : [],
+    typeof ward.name === 'string' && !ward.name.startsWith('Đặc khu') ? [ward.name] : [],
   );
   if (names.length === 0) throw new Error('Ward list unavailable');
   return names.sort((a, b) => a.localeCompare(b, 'vi'));
