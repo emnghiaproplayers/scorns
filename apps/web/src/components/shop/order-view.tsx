@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
+import { DeliveryInfo } from '@/components/shop/delivery-info';
 import { Badge } from '@/components/ui/badge';
 import { fetchOrder } from '@/services/orders';
 
@@ -64,7 +65,11 @@ export function OrderView({ id, apiOrigin }: { id: string; apiOrigin: string }) 
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-4xl">{t('title', { code: data.code })}</h1>
-        <Badge>{t(`status.${data.status}`)}</Badge>
+        <Badge>
+          {data.status === 'READY' && data.fulfillment === 'DELIVERY'
+            ? t('readyDelivery')
+            : t(`status.${data.status}`)}
+        </Badge>
       </div>
 
       {waiting && left !== null && (
@@ -86,12 +91,28 @@ export function OrderView({ id, apiOrigin }: { id: string; apiOrigin: string }) 
           </li>
         ))}
       </ul>
+      <DeliveryInfo
+        fulfillment={data.fulfillment}
+        requestedAt={data.requestedAt}
+        delivery={data.delivery}
+      />
+      {data.shippingVnd > 0 && (
+        <p className="text-muted-foreground">
+          {t('subtotal')}: {formatVnd(data.subtotalVnd)} · {t('shipping')}:{' '}
+          {formatVnd(data.shippingVnd)}
+        </p>
+      )}
       <p className="text-xl">
         {t('total')}: <strong>{formatVnd(data.totalVnd)}</strong>
       </p>
       {data.status === 'PAID' && (
         <p role="status" className="text-success text-xl">
-          {t('paidMessage')}
+          {t(data.fulfillment === 'DELIVERY' ? 'paidDeliveryMessage' : 'paidMessage')}
+        </p>
+      )}
+      {(data.status === 'OUT_FOR_DELIVERY' || data.status === 'DELIVERED') && (
+        <p role="status" className="text-success text-xl">
+          {t(data.status === 'DELIVERED' ? 'deliveredMessage' : 'onTheWayMessage')}
         </p>
       )}
       {data.status === 'EXPIRED' && (

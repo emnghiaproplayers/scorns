@@ -11,13 +11,22 @@ const include = {
     orderBy: { id: 'asc' },
   },
   user: { select: { name: true } },
+  delivery: {
+    select: {
+      addressText: true,
+      contactName: true,
+      contactPhone: true,
+      note: true,
+      distanceKm: true,
+    },
+  },
   history: { orderBy: { createdAt: 'asc' } },
 } as const;
 
 /** Orders the kitchen and the counter still have to deal with. */
-const ACTIVE: OrderStatus[] = ['PAID', 'PREPARING', 'READY'];
+const ACTIVE: OrderStatus[] = ['PAID', 'PREPARING', 'READY', 'OUT_FOR_DELIVERY'];
 /** Finished today: shown in the last column until the day ends. */
-const FINISHED: OrderStatus[] = ['PICKED_UP', 'NO_SHOW', 'CANCELLED'];
+const FINISHED: OrderStatus[] = ['PICKED_UP', 'DELIVERED', 'NO_SHOW', 'CANCELLED'];
 
 /** Database access for the counter board. Status changes are conditional, so two people can not both win. */
 export function createAdminOrderRepository(prisma: PrismaClient) {

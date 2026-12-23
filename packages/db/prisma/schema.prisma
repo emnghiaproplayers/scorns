@@ -346,6 +346,8 @@ model Order {
   /// Portions are held until this moment while the customer pays.
   holdExpiresAt  DateTime?    @map("hold_expires_at")
   pickupDeadline DateTime?    @map("pickup_deadline")
+  /// When the customer asked to collect or receive it; empty means as soon as it is out.
+  requestedAt    DateTime?    @map("requested_at")
   createdAt      DateTime     @default(now()) @map("created_at")
   updatedAt      DateTime     @updatedAt @map("updated_at")
 
@@ -484,6 +486,8 @@ model Delivery {
   contactName  String         @map("contact_name")
   contactPhone String         @map("contact_phone")
   note         String?
+  /// What the shipper wrote when handing it over.
+  deliveredNote String?       @map("delivered_note")
   assignedAt   DateTime?      @map("assigned_at")
   pickedUpAt   DateTime?      @map("picked_up_at")
   deliveredAt  DateTime?      @map("delivered_at")

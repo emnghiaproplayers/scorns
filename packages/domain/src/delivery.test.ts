@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  canDeliverBatches,
+  buildZones,
+  circleRing,
   DEFAULT_DELIVERY_ZONES,
   haversineKm,
   quoteDelivery,
@@ -59,14 +60,42 @@ describe('quoteDelivery', () => {
   });
 });
 
-describe('canDeliverBatches', () => {
-  const now = new Date('2026-12-21T10:00:00Z');
-  const at = (minutes: number) => new Date(now.getTime() + minutes * 60_000);
-
-  it('allows batches that are out or out within 30 minutes', () => {
-    expect(canDeliverBatches([at(-20), at(30)], now)).toBe(true);
+describe('circleRing', () => {
+  it('draws a closed outline at the asked distance', () => {
+    const centre = { lat: 16.0544, lng: 108.2022 };
+    const ring = circleRing(centre, 7, 16);
+    expect(ring).toHaveLength(17);
+    expect(ring[0]).toEqual(ring[16]);
+    for (const [lng, lat] of ring) expect(haversineKm(centre, { lat, lng })).toBeCloseTo(7, 1);
   });
-  it('refuses when any batch is still further away', () => {
-    expect(canDeliverBatches([at(10), at(31)], now)).toBe(false);
+});
+
+describe('buildZones', () => {
+  it('turns "up to" lines into rings with no gap', () => {
+    expect(
+      buildZones([
+        { toKm: 4, feeVnd: 10_000 },
+        { toKm: 9, feeVnd: 30_000 },
+      ]),
+    ).toEqual([
+      { fromKm: 0, toKm: 4, feeVnd: 10_000 },
+      { fromKm: 4, toKm: 9, feeVnd: 30_000 },
+    ]);
+  });
+
+  it.each([
+    [[]],
+    [[{ toKm: 0, feeVnd: 1 }]],
+    [
+      [
+        { toKm: 5, feeVnd: 1 },
+        { toKm: 5, feeVnd: 2 },
+      ],
+    ],
+    [[{ toKm: 500, feeVnd: 1 }]],
+    [[{ toKm: 3, feeVnd: -1 }]],
+    [[{ toKm: 3, feeVnd: 10.5 }]],
+  ])('refuses %j', (lines) => {
+    expect(buildZones(lines)).toBeNull();
   });
 });

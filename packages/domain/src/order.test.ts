@@ -100,9 +100,20 @@ describe('counter actions', () => {
 
   it('only sell or release portions when the food is handed over or missed', () => {
     expect(stockEffectOf('PICKED_UP')).toBe('SELL');
+    expect(stockEffectOf('OUT_FOR_DELIVERY')).toBe('SELL');
+    expect(stockEffectOf('DELIVERED')).toBeNull();
     expect(stockEffectOf('NO_SHOW')).toBe('RELEASE');
     expect(stockEffectOf('CANCELLED')).toBe('RELEASE');
     expect(stockEffectOf('PREPARING')).toBeNull();
     expect(stockEffectOf('READY')).toBeNull();
+  });
+});
+
+describe('counter actions on a delivery order', () => {
+  it('can be prepared and cancelled, but not handed over or marked a no-show', () => {
+    expect(staffActionAllowed('PREPARE', 'PAID', 'DELIVERY')).toBe(true);
+    expect(staffActionAllowed('CANCEL', 'READY', 'DELIVERY')).toBe(true);
+    expect(staffActionAllowed('PICKUP', 'READY', 'DELIVERY')).toBe(false);
+    expect(staffActionAllowed('NO_SHOW', 'READY', 'DELIVERY')).toBe(false);
   });
 });

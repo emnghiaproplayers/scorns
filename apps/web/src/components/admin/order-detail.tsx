@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { OrderActions } from '@/components/admin/order-actions';
+import { DeliveryInfo } from '@/components/shop/delivery-info';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ApiError } from '@/services/admin-catalog';
@@ -53,6 +54,9 @@ export function OrderDetail({ code }: { code: string }) {
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-mono text-4xl">{data.code}</h1>
           <Badge>{orderT(`status.${data.status}`)}</Badge>
+          <Badge variant="secondary">
+            {t(data.fulfillment === 'DELIVERY' ? 'delivery' : 'pickup')}
+          </Badge>
         </div>
         <p>
           {t('customer')}: <strong>{data.customerName}</strong>
@@ -67,6 +71,11 @@ export function OrderDetail({ code }: { code: string }) {
             </li>
           ))}
         </ul>
+        <DeliveryInfo
+          fulfillment={data.fulfillment}
+          requestedAt={data.requestedAt}
+          delivery={data.delivery}
+        />
         <p className="text-xl">
           {orderT('total')}: <strong>{formatVnd(data.totalVnd)}</strong>
         </p>
@@ -76,7 +85,12 @@ export function OrderDetail({ code }: { code: string }) {
       </section>
 
       <div className="print:hidden">
-        <OrderActions code={data.code} status={data.status} size="default" />
+        <OrderActions
+          code={data.code}
+          status={data.status}
+          fulfillment={data.fulfillment}
+          size="default"
+        />
       </div>
 
       <section aria-labelledby="history" className="flex flex-col gap-2 print:hidden">

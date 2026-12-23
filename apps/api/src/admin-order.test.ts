@@ -20,6 +20,7 @@ type Status =
   | 'CANCELLED'
   | 'PENDING_PAYMENT';
 type StoredOrder = {
+  fulfillment?: 'PICKUP' | 'DELIVERY';
   id: string;
   code: string;
   status: Status;
@@ -39,6 +40,9 @@ function fakeRepository(orders: StoredOrder[], batch: Batch) {
     totalVnd: 58_000 * order.quantity,
     createdAt: NOW,
     pickupDeadline: null,
+    fulfillment: order.fulfillment ?? 'PICKUP',
+    requestedAt: null,
+    delivery: null,
     items: [
       {
         bakeBatchId: order.batchId,
@@ -245,6 +249,14 @@ describe('moving an order along', () => {
     expect(
       (await send('/admin/orders/ZZZZZZ/action', 'ADMIN', 'POST', act('PREPARE'))).status,
     ).toBe(404);
+  });
+
+  it('does not hand over or write off a delivery order at the counter', async () => {
+    const { send } = setup([{ ...order('AAAAAA', 'READY'), fulfillment: 'DELIVERY' }]);
+    for (const action of ['PICKUP', 'NO_SHOW']) {
+      const response = await send('/admin/orders/AAAAAA/action', 'ADMIN', 'POST', { action });
+      expect(response.status).toBe(409);
+    }
   });
 
   it('gives the portions back on a no-show', async () => {

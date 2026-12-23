@@ -91,7 +91,11 @@ export function createPaymentRepository(prisma: PrismaClient) {
               data: {
                 status: next,
                 holdExpiresAt: null,
-                pickupDeadline: new Date(due + PICKUP_GRACE_MINUTES * 60_000),
+                // Only an order the customer collects has a time to collect it by.
+                pickupDeadline:
+                  order.fulfillment === 'DELIVERY'
+                    ? null
+                    : new Date(due + PICKUP_GRACE_MINUTES * 60_000),
               },
             });
             if (moved.count === 0) return done('already-settled');

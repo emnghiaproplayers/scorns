@@ -77,16 +77,28 @@ export const STAFF_ORDER_ACTIONS = {
 } as const satisfies Record<string, { from: readonly OrderStatus[]; to: OrderStatus }>;
 export type StaffOrderAction = keyof typeof STAFF_ORDER_ACTIONS;
 
+/** How an order reaches the customer. */
+export type Fulfillment = 'PICKUP' | 'DELIVERY';
+
+/** Handing over at the counter and not showing up only make sense when the customer comes to us. */
+const COUNTER_ONLY: readonly StaffOrderAction[] = ['PICKUP', 'NO_SHOW'];
+
 /** True when the counter may take this action on an order in this status. */
-export const staffActionAllowed = (action: StaffOrderAction, status: OrderStatus): boolean =>
-  (STAFF_ORDER_ACTIONS[action].from as readonly OrderStatus[]).includes(status);
+export const staffActionAllowed = (
+  action: StaffOrderAction,
+  status: OrderStatus,
+  fulfillment: Fulfillment = 'PICKUP',
+): boolean =>
+  (STAFF_ORDER_ACTIONS[action].from as readonly OrderStatus[]).includes(status) &&
+  !(fulfillment === 'DELIVERY' && COUNTER_ONLY.includes(action));
 
 /**
  * What a status change does to the batch numbers: handing the food over turns the held portions into
  * sold ones; a no-show or a cancellation lets them go back to the batch.
  */
 export function stockEffectOf(to: OrderStatus): 'SELL' | 'RELEASE' | null {
-  if (to === 'PICKED_UP') return 'SELL';
+  // Handed over at the counter, or carried out of the shop by a shipper.
+  if (to === 'PICKED_UP' || to === 'OUT_FOR_DELIVERY') return 'SELL';
   if (to === 'NO_SHOW' || to === 'CANCELLED') return 'RELEASE';
   return null;
 }

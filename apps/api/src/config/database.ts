@@ -13,6 +13,7 @@ import { createCatalogRepository } from '../repositories/catalog-repository';
 import { createDeliveryRepository } from '../repositories/delivery-repository';
 import { createOrderRepository } from '../repositories/order-repository';
 import { createPaymentRepository } from '../repositories/payment-repository';
+import { createShippingRepository } from '../repositories/shipping-repository';
 import { createAdminCatalogService } from '../services/admin-catalog-service';
 import { createAdminOrderService } from '../services/admin-order-service';
 import { createBakeService } from '../services/bake-service';
@@ -21,6 +22,7 @@ import { createDeliveryService } from '../services/delivery-service';
 import { createHoldSweep, createOrderService } from '../services/order-service';
 import { createOvenService } from '../services/oven-service';
 import { createPaymentWebhook } from '../services/payment-service';
+import { createShippingService } from '../services/shipping-service';
 import { AppError } from '../utils/errors';
 import { logger } from '../utils/logger';
 import { env } from './env';
@@ -112,12 +114,17 @@ const onExpired = (orderId: string) => {
   publishOrder(orderId);
 };
 
+export const delivery: ApiSources['delivery'] = prisma
+  ? createDeliveryService(createDeliveryRepository(prisma))
+  : undefined;
+
 export const orders: ApiSources['orders'] = prisma
   ? createOrderService(createOrderRepository(prisma), undefined, undefined, {
       payment: (order) => paymentProvider?.intent(order) ?? null,
       watchToken: orderWatch.sign,
       onExpired,
       onCreated: publishOrder,
+      quoteDelivery: delivery?.quote,
     })
   : { create: unavailable, get: unavailable, list: unavailable };
 
@@ -133,8 +140,14 @@ export const adminOrders: ApiSources['adminOrders'] = prisma
     )
   : { list: unavailable, get: unavailable, act: unavailable };
 
-export const delivery: ApiSources['delivery'] = prisma
-  ? createDeliveryService(createDeliveryRepository(prisma))
+export const shipping: ApiSources['shipping'] = prisma
+  ? createShippingService(createShippingRepository(prisma), undefined, {
+      watchToken: () => orderWatch.signStaff(),
+      notify: (orderId, status) => {
+        hooks.onStaffChange(orderId, status);
+        publishOrder(orderId);
+      },
+    })
   : undefined;
 
 export const sweepHolds = prisma

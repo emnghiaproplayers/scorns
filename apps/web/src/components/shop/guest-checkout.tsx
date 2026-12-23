@@ -13,14 +13,17 @@ import { fetchMe, rememberWelcomeDone, saveProfile } from '@/services/me';
  * code creates the account behind the scenes, so nothing else about ordering changes.
  */
 export function GuestCheckout({
+  initialName = '',
   onClose,
   onSignedIn,
 }: {
+  /** What the customer already typed as the person to call, so they do not type it twice. */
+  initialName?: string;
   onClose: () => void;
   onSignedIn: () => void;
 }) {
   const t = useTranslations('guest');
-  const [name, setName] = useState('');
+  const [name, setName] = useState(initialName);
 
   async function finish() {
     try {

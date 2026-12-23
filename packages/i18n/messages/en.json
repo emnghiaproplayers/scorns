@@ -100,7 +100,9 @@
     "products": "Manage products",
     "bakes": "Bake schedule",
     "orders": "Orders board",
-    "kitchen": "Kitchen screen"
+    "kitchen": "Kitchen screen",
+    "delivery": "Delivery",
+    "shipperPages": "My deliveries"
   },
   "profile": {
     "welcomeTitle": "Welcome to Scorns",
@@ -373,7 +375,41 @@
       "closed": "A batch is closed or gone.",
       "limit": "At most {max} portions per batch.",
       "busy": "Many people are holding at once, please try again in a few seconds.",
-      "failed": "Could not hold the portions, please try again."
+      "failed": "Could not hold the portions, please try again.",
+      "outOfRange": "This address is outside our delivery area.",
+      "phone": "The recipient phone number is not valid.",
+      "time": "The time must be after the bake is out, on the same day and not in the past.",
+      "deliveryOff": "Delivery is not open yet.",
+      "address": "Fill in the ward, address, recipient and phone number.",
+      "point": "Choose the delivery point on the map."
+    },
+    "shipping": "Delivery fee",
+    "grandTotal": "Total",
+    "receive": "How to receive it",
+    "byPickup": "Pick up at the shop",
+    "byDelivery": "Deliver to me",
+    "timePickup": "When you will collect it (optional)",
+    "timeDelivery": "When you would like it (optional)",
+    "timeHintPickup": "Out of the oven at {time} on {date}. Leave empty to collect as soon as it is out.",
+    "timeHintDelivery": "Out of the oven at {time} on {date}. Leave empty and we deliver as soon as it is out.",
+    "delivery": {
+      "ward": "Ward (Da Nang)",
+      "wardChoose": "Choose a ward",
+      "wardLoading": "Loading the list…",
+      "street": "House number and street",
+      "contactName": "Recipient",
+      "contactPhone": "Recipient phone number",
+      "note": "Note for the shipper (optional)",
+      "mapHint": "Tap the map or drag the pin to the exact spot.",
+      "useMyLocation": "Use my location",
+      "locationFailed": "Could not get your location. Tap the map instead.",
+      "pickPoint": "No delivery point on the map yet.",
+      "quoting": "Working out the fee…",
+      "fee": "{km} km from the shop · delivery fee {fee}",
+      "tooFar": "{km} km from the shop: we only deliver within {max} km.",
+      "off": "Delivery is not open yet. Please choose pick up.",
+      "shop": "Scorns shop",
+      "yourPin": "Delivery point"
     }
   },
   "adminOrders": {
@@ -417,7 +453,9 @@
       "CANCEL": "Cancel order {code}?",
       "voucherNote": "The portions go back to the oven board and the customer gets a voucher for the order total. This cannot be undone.",
       "close": "Close"
-    }
+    },
+    "delivery": "Delivery",
+    "pickup": "Pick up"
   },
   "order": {
     "label": "Order",
@@ -460,7 +498,17 @@
     "voucherCode": "Voucher code",
     "voucherValue": "Value",
     "voucherExpires": "Valid until {date}",
-    "cancelledMessage": "The shop cancelled this order. To make up for it, you get a voucher for the full value of the order."
+    "cancelledMessage": "The shop cancelled this order. To make up for it, you get a voucher for the full value of the order.",
+    "subtotal": "Items",
+    "shipping": "Delivery fee",
+    "requestedPickup": "Collecting at {time}",
+    "requestedDelivery": "Wanted at {time}",
+    "deliverTo": "Deliver to",
+    "noteLabel": "Note",
+    "paidDeliveryMessage": "Payment received. We will deliver when it is out of the oven!",
+    "readyDelivery": "Ready to go",
+    "deliveredMessage": "Your order has been delivered. Enjoy!",
+    "onTheWayMessage": "The shipper is on the way to you."
   },
   "guest": {
     "title": "Quick order",
@@ -525,5 +573,53 @@
       "START": "Start baking",
       "OUT": "Out of the oven"
     }
+  },
+  "delivery": {
+    "adminTitle": "Delivery",
+    "mine": "My deliveries",
+    "back": "← Back office",
+    "backToList": "← My deliveries",
+    "account": "Account and sign out",
+    "loading": "Loading…",
+    "nothing": "No deliveries yet.",
+    "noneForMe": "Nothing assigned to you yet.",
+    "notFound": "Delivery not found.",
+    "status": {
+      "PENDING": "No shipper yet",
+      "ASSIGNED": "Assigned",
+      "ON_THE_WAY": "On the way",
+      "DELIVERED": "Done"
+    },
+    "km": "{km} km",
+    "readyAt": "Out of the oven at {time}",
+    "deliveredNote": "Handover note",
+    "shipper": "Shipper",
+    "chooseShipper": "Choose a shipper",
+    "assignFailed": "Could not assign: the order may have left the shop or been cancelled.",
+    "carriedBy": "Carried by: {name}",
+    "zones": "Delivery rings and fees",
+    "upToKm": "Up to (km)",
+    "feeVnd": "Fee (VND)",
+    "addZone": "Add a ring",
+    "removeZone": "Remove",
+    "saveZones": "Save fees",
+    "zonesSaved": "Fees saved.",
+    "zonesFailed": "Could not save: each ring must reach further than the one before, at most 30 km.",
+    "newShipper": "Add a shipper",
+    "shipperName": "Name",
+    "shipperEmail": "Sign-in email",
+    "shipperPassword": "Password (at least 10 characters)",
+    "createShipper": "Create account",
+    "shipperCreated": "Account created. Give the shipper the email and password.",
+    "emailTaken": "That email is already in use.",
+    "shipperFailed": "Could not create the account.",
+    "call": "Call the customer",
+    "openMaps": "Open Google Maps",
+    "prepaid": "Already paid: collect no money.",
+    "notReady": "The kitchen has not marked it ready.",
+    "pickUp": "Picked up",
+    "noteOptional": "Note (optional)",
+    "deliver": "Delivered",
+    "stepFailed": "Could not do that: the order may have just changed."
   }
 }

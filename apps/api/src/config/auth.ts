@@ -64,6 +64,33 @@ export const updateProfile: ApiSources['updateProfile'] = async (userId, input) 
   await prisma.user.update({ where: { id: userId }, data: input });
 };
 
+/** Makes a shipper's sign-in with the password the admin chose. */
+function shipperCreator(
+  signIn: NonNullable<typeof auth>,
+  db: NonNullable<typeof prisma>,
+): NonNullable<ApiSources['createShipper']> {
+  return async (actor, input) => {
+    const email = input.email.toLowerCase();
+    if (await db.user.findUnique({ where: { email }, select: { id: true } })) {
+      throw new AppError('CONFLICT', 409, 'That email is already in use');
+    }
+    const branchId =
+      actor.branchId ?? (await db.branch.findFirst({ orderBy: { createdAt: 'asc' } }))?.id;
+    const { user } = await signIn.api.createUser({
+      body: {
+        email,
+        password: input.password,
+        name: input.name,
+        role: 'SHIPPER',
+        data: { branchId, emailVerified: true },
+      },
+    });
+    return { id: user.id, name: user.name };
+  };
+}
+
+export const createShipper = auth && prisma ? shipperCreator(auth, prisma) : undefined;
+
 // Anyone can read a code in the inbox and sign in with that number, so only a site running on the
 // developer's own machine shows it to everybody.
 const localSite = baseURL ? ['localhost', '127.0.0.1'].includes(new URL(baseURL).hostname) : false;

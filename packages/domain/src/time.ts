@@ -21,6 +21,17 @@ export function vnDateKey(instant: Date): string {
   return new Date(instant.getTime() + VN_OFFSET_MS).toISOString().slice(0, 10);
 }
 
+/**
+ * A customer may name a later time to collect or receive an order: not in the past, not before the
+ * last batch is out, and on the same Vietnam day as that batch.
+ */
+export function isRequestedTimeAllowed(requested: Date, lastOut: Date, now: Date): boolean {
+  return (
+    requested.getTime() >= Math.max(lastOut.getTime(), now.getTime()) &&
+    vnDateKey(requested) === vnDateKey(lastOut)
+  );
+}
+
 /** The instant for a Vietnam wall-clock date (`YYYY-MM-DD`) and time (`HH:mm`), or null if malformed. */
 export function fromVnLocal(date: string, time: string): Date | null {
   const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
