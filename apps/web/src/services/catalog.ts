@@ -37,16 +37,25 @@ export async function fetchCategories(): Promise<Category[]> {
   return categoryListSchema.parse(await response.json()).items;
 }
 
+/** Every product that matches, following the API's pages to the end. */
 export async function fetchProducts(filter: {
   category?: string;
   exclude?: string[];
 }): Promise<ProductList['items']> {
-  const query = new URLSearchParams({ limit: '50' });
-  if (filter.category) query.set('category', filter.category);
-  if (filter.exclude?.length) query.set('exclude', filter.exclude.join(','));
-  const response = await get(`/products?${query}`);
-  if (!response.ok) throw new Error(`/products answered ${response.status}`);
-  return productListSchema.parse(await response.json()).items;
+  const items: ProductList['items'] = [];
+  let cursor: string | null = null;
+  do {
+    const query = new URLSearchParams({ limit: '50' });
+    if (filter.category) query.set('category', filter.category);
+    if (filter.exclude?.length) query.set('exclude', filter.exclude.join(','));
+    if (cursor) query.set('cursor', cursor);
+    const response = await get(`/products?${query}`);
+    if (!response.ok) throw new Error(`/products answered ${response.status}`);
+    const page = productListSchema.parse(await response.json());
+    items.push(...page.items);
+    cursor = page.nextCursor;
+  } while (cursor);
+  return items;
 }
 
 /** Null when no product on sale has this slug. */

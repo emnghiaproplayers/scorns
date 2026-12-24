@@ -6,6 +6,16 @@ import { formatVnTime } from '@scorns/domain/time';
 import type { OvenBoard as Board, OvenBatch } from '@scorns/shared/bakes';
 import type { ClientToServerEvents, ServerToClientEvents } from '@scorns/shared/realtime';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  CalendarClock,
+  CircleCheck,
+  CircleSlash,
+  Clock,
+  Flame,
+  Hourglass,
+  type LucideIcon,
+  Sparkles,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -15,6 +25,21 @@ import { ProductPhoto } from '@/components/shop/product-photo';
 import { Badge } from '@/components/ui/badge';
 import { LoadingBlock } from '@/components/ui/skeleton';
 import { fetchOvenBoard } from '@/services/oven';
+
+type Status = 'FRESH' | 'OUT' | 'BAKING' | 'PLANNED' | 'SOLD_OUT';
+
+const STATUS_ORDER: Status[] = ['FRESH', 'OUT', 'BAKING', 'PLANNED', 'SOLD_OUT'];
+
+const STATUS_STYLE: Record<Status, { icon: LucideIcon; tone: string }> = {
+  FRESH: { icon: Sparkles, tone: 'border-mustard bg-mustard text-espresso' },
+  OUT: { icon: CircleCheck, tone: 'border-success bg-success text-card' },
+  BAKING: { icon: Flame, tone: 'border-primary bg-primary text-primary-foreground' },
+  PLANNED: { icon: CalendarClock, tone: 'bg-secondary text-secondary-foreground' },
+  SOLD_OUT: { icon: CircleSlash, tone: 'border-dashed bg-muted text-foreground' },
+};
+
+/** From this many portions down, the card says so. */
+const LOW_STOCK = 3;
 
 /** The clock, ticking often enough for minute countdowns. */
 function useNow(): number {
@@ -86,30 +111,76 @@ export function OvenBoard({ apiOrigin }: { apiOrigin: string }) {
     );
   }
 
+  const statusOf = (batch: OvenBatch): Status => {
+    const fresh = isFreshlyOut(
+      { status: batch.status, outAt: batch.outAt ? new Date(batch.outAt) : null },
+      new Date(),
+    );
+    if (batch.status === 'SOLD_OUT' || batch.available < 1) return 'SOLD_OUT';
+    if (fresh) return 'FRESH';
+    return batch.status === 'OUT' ? 'OUT' : batch.status === 'BAKING' ? 'BAKING' : 'PLANNED';
+  };
+  const batches = board.data.batches;
+
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {board.data.batches.map((batch) => {
-        const minutes = Math.ceil((new Date(batch.scheduledOutAt).getTime() - now) / 60_000);
-        const out = batch.status === 'OUT' || batch.status === 'SOLD_OUT';
-        const fresh = isFreshlyOut(
-          { status: batch.status, outAt: batch.outAt ? new Date(batch.outAt) : null },
-          new Date(),
-        );
-        const soldOut = batch.status === 'SOLD_OUT' || batch.available < 1;
-        return (
-          <li
-            key={batch.id}
-            className="flex flex-col gap-3 rounded-lg border bg-card p-3"
-            data-testid="oven-card"
-            data-batch={batch.id}
-          >
-            <ProductPhoto
-              url={batch.imageUrl ?? undefined}
-              alt=""
-              width={480}
-              missing={t('noPhoto')}
-            />
-            <div className="flex items-start justify-between gap-2">
+    <div className="flex flex-col gap-5">
+      {/* How the day looks, at a glance. */}
+      <ul className="flex flex-wrap gap-2">
+        {STATUS_ORDER.map((status) => {
+          const count = batches.filter((batch) => statusOf(batch) === status).length;
+          if (count === 0) return null;
+          const { icon: Icon, tone } = STATUS_STYLE[status];
+          return (
+            <li
+              key={status}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-semibold text-sm ${tone}`}
+            >
+              <Icon className="size-4" aria-hidden="true" />
+              {status === 'FRESH' ? t('fresh') : t(`status.${status}`)}
+              <span className="rounded-full bg-card px-2 text-foreground text-xs tabular-nums">
+                {count}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+
+      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {batches.map((batch) => {
+          const status = statusOf(batch);
+          const { icon: Icon, tone } = STATUS_STYLE[status];
+          const minutes = Math.ceil((new Date(batch.scheduledOutAt).getTime() - now) / 60_000);
+          const waiting = batch.status === 'PLANNED' || batch.status === 'BAKING';
+          const soldOut = status === 'SOLD_OUT';
+          return (
+            <li
+              key={batch.id}
+              className={`flex flex-col gap-3 rounded-2xl border-2 bg-card p-3 shadow-soft ${
+                status === 'FRESH' ? 'animate-puff border-mustard' : ''
+              } ${status === 'BAKING' ? 'border-ring' : ''} ${soldOut ? 'border-dashed' : ''}`}
+              data-testid="oven-card"
+              data-batch={batch.id}
+            >
+              <div className="relative">
+                <div className={soldOut ? 'opacity-55 grayscale' : ''}>
+                  <ProductPhoto
+                    url={batch.imageUrl ?? undefined}
+                    alt=""
+                    width={480}
+                    missing={t('noPhoto')}
+                  />
+                </div>
+                <span
+                  className={`absolute top-2 left-2 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-bold text-xs uppercase tracking-wide shadow-soft ${tone}`}
+                >
+                  <Icon className="size-3.5" aria-hidden="true" />
+                  {status === 'FRESH' ? t('fresh') : t(`status.${status}`)}
+                </span>
+                <span className="absolute right-2 bottom-2 rounded-full bg-card px-3 py-1 font-semibold text-sm tabular-nums shadow-soft">
+                  {formatVnd(batch.unitPriceVnd)}
+                </span>
+              </div>
+
               <h2 className="text-xl">
                 <Link
                   href={`/menu/${batch.productSlug}`}
@@ -118,34 +189,49 @@ export function OvenBoard({ apiOrigin }: { apiOrigin: string }) {
                   {batch.productName[locale]}
                 </Link>
               </h2>
-              <Badge variant={fresh ? 'fresh' : out ? 'default' : 'secondary'}>
-                {fresh ? t('fresh') : t(`status.${batch.status}`)}
-              </Badge>
-            </div>
-            <p className="text-muted-foreground text-sm">
-              {t('outAt', { time: formatVnTime(new Date(batch.scheduledOutAt)) })}
-              {!out && minutes > 0 ? ` · ${t('inMinutes', { minutes })}` : ''}
-            </p>
-            <p className="text-2xl tabular-nums" data-testid="oven-left" aria-live="polite">
-              {soldOut ? t('soldOut') : t('left', { count: batch.available })}
-            </p>
-            <div className="mt-auto flex items-center justify-between gap-2">
-              <strong>{formatVnd(batch.unitPriceVnd)}</strong>
-              {!soldOut && (
-                <HoldButton
-                  bakeBatchId={batch.id}
-                  productSlug={batch.productSlug}
-                  productName={batch.productName}
-                  unitPriceVnd={batch.unitPriceVnd}
-                  scheduledOutAt={batch.scheduledOutAt}
-                  available={batch.available}
-                  opensAt={batch.publicReserveFrom}
-                />
-              )}
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+
+              <p className="flex flex-wrap gap-2 text-sm">
+                <span className="inline-flex items-center gap-1.5 rounded-md border bg-muted/40 px-2 py-1">
+                  <Clock className="size-3.5 text-ring" aria-hidden="true" />
+                  {t('outAt', { time: formatVnTime(new Date(batch.scheduledOutAt)) })}
+                </span>
+                {waiting && minutes > 0 && (
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-dashed px-2 py-1">
+                    <Hourglass className="size-3.5 text-ring" aria-hidden="true" />
+                    {t('inMinutes', { minutes })}
+                  </span>
+                )}
+                {!soldOut && batch.available <= LOW_STOCK && (
+                  <Badge variant="destructive">{t('lastFew')}</Badge>
+                )}
+              </p>
+
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-dashed pt-3">
+                <p
+                  className={`rounded-lg border-[1.5px] px-3 py-1 font-heading text-xl tabular-nums ${
+                    soldOut ? 'border-dashed text-muted-foreground' : 'border-ring'
+                  }`}
+                  data-testid="oven-left"
+                  aria-live="polite"
+                >
+                  {soldOut ? t('soldOut') : t('left', { count: batch.available })}
+                </p>
+                {!soldOut && (
+                  <HoldButton
+                    bakeBatchId={batch.id}
+                    productSlug={batch.productSlug}
+                    productName={batch.productName}
+                    unitPriceVnd={batch.unitPriceVnd}
+                    scheduledOutAt={batch.scheduledOutAt}
+                    available={batch.available}
+                    opensAt={batch.publicReserveFrom}
+                  />
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

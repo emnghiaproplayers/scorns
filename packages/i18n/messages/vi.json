@@ -100,7 +100,14 @@
     "locked": "Nhập sai quá nhiều lần. Số này tạm khóa 15 phút.",
     "otpFailed": "Chưa đăng nhập được. Bạn thử lại sau nhé.",
     "demoCode": "Bản demo không gửi SMS: mã nằm ở hộp thư mã, hoặc tới Telegram nếu số đã được cấu hình.",
-    "openInbox": "Xem hộp thư mã"
+    "openInbox": "Xem hộp thư mã",
+    "welcome": "Chào mừng trở lại",
+    "welcomeLead": "Đăng nhập để xem đơn và tích điểm.",
+    "customerTab": "Khách hàng",
+    "tabs": "Ai đăng nhập",
+    "quote": "Bánh ngon cần thời gian. Chúng tôi cho nó trọn một đêm.",
+    "quoteBy": "Bếp Scorns",
+    "photoAlt": "Đôi tay nhào bột trên bàn rắc bột"
   },
   "admin": {
     "title": "Khu quản trị",
@@ -239,7 +246,8 @@
       "addSoon": "Đặt hàng sẽ mở ở bước sau",
       "contains": "Chứa",
       "containsNothing": "Không có chất gây dị ứng thường gặp",
-      "count": "{count} món"
+      "count": "{count} món",
+      "filters": "Bộ lọc"
     },
     "product": {
       "back": "← Thực đơn",
@@ -284,23 +292,132 @@
     },
     "home": {
       "eyebrow": "Tiệm bánh thủ công · Đà Nẵng",
-      "heroTitle": "Bánh nướng từng mẻ nhỏ",
-      "heroLead": "Bơ thật, bột ủ lâu, ra lò mỗi ngày. Ghé quầy lấy bánh còn ấm, hoặc để tiệm giao tới.",
+      "heroTitle": "Giữ bánh nóng trước khi ra lò",
+      "heroLead": "Chọn món bạn thích khi bánh còn đang nở. Tiệm để dành cho bạn, bạn ghé lấy khi cả tiệm thơm mùi bơ.",
+      "seeOven": "Xem tủ bánh đang nướng",
       "browse": "Xem thực đơn",
-      "featured": "Món được yêu thích",
-      "featuredLead": "Một vài món bạn nên thử trước.",
-      "viewAll": "Xem tất cả",
+      "heroNote": "Nướng tại Đà Nẵng. Ghé quầy nhận bánh, hoặc để tiệm giao tới.",
+      "perks": {
+        "hold": {
+          "title": "Giữ suất sớm",
+          "text": "Đặt trước khi mẻ bánh còn trong lò."
+        },
+        "collect": {
+          "title": "Tại quầy hoặc tận nhà",
+          "text": "Lấy bánh còn ấm, hoặc giao tận nơi."
+        },
+        "waste": {
+          "title": "Không lo mất tiền",
+          "text": "Lỡ hẹn lấy bánh? Tiền thành voucher."
+        }
+      },
       "ovenSoon": "Sắp ra lò",
       "ovenSoonLead": "Giữ suất trước khi bánh ra lò.",
-      "chatSoon": "Trợ lý AI sẽ có ở bước sau.",
-      "ovenOpen": "Mở tủ bánh trực tiếp"
+      "ovenNone": "Hiện chưa có mẻ nào đang chờ. Tủ bánh hôm nay tự cập nhật.",
+      "ovenOpen": "Mở tủ bánh trực tiếp",
+      "featured": "Những gì ra khỏi lò",
+      "featuredLead": "Những món được yêu thích, nướng từng mẻ nhỏ. Chọn trước kẻo hết.",
+      "viewAll": "Xem tất cả",
+      "story": {
+        "title": "Gấp bằng tay, giữ đúng tên bạn",
+        "lead": "Từ lần gấp bột đầu tiên đến bàn ăn nhà bạn, chiếc bánh đi qua những bước này.",
+        "fold": {
+          "title": "Lớp chồng lớp",
+          "text": "Mỗi lần gấp ba, số lớp bơ lại nhân ba.",
+          "alt": "Bánh sừng bò đã tạo hình, chờ vào lò"
+        },
+        "bake": {
+          "title": "Nướng theo mẻ",
+          "text": "Nhiều mẻ nhỏ trong ngày, hiện trực tiếp trên tủ bánh.",
+          "alt": "Khay bánh quế vừa ra lò"
+        },
+        "yours": {
+          "title": "Trả tiền là của bạn",
+          "text": "Không ai lấy được phần bạn đã giữ.",
+          "alt": "Bàn bánh ngọt và cà phê"
+        }
+      },
+      "reviews": {
+        "title": "Khách quen nói gì",
+        "lead": "Những người biết nên chờ mẻ nào.",
+        "sampleNote": "Đánh giá minh họa: tiệm chưa mở bán thật.",
+        "stars": "{count} trên 5 sao",
+        "one": {
+          "quote": "Trên đường đi làm mình giữ sẵn hai bánh sừng bò, tới nơi bánh vẫn còn ấm.",
+          "name": "Minh Anh",
+          "order": "Sừng bò bơ, sáng trong tuần"
+        },
+        "two": {
+          "quote": "Hết cảnh xếp hàng rồi mới biết khay đã trống. Nhìn tủ bánh là biết còn gì.",
+          "name": "Quốc Bảo",
+          "order": "Cuộn quế, cuối tuần"
+        },
+        "three": {
+          "quote": "Thành phần dị ứng ghi rõ từ đầu nên chọn bánh cho con rất yên tâm.",
+          "name": "Thu Hà",
+          "order": "Bánh men chua và tart trái cây"
+        }
+      },
+      "faq": {
+        "title": "Điều nên biết",
+        "lead": "Trả lời ngắn về giữ suất, thanh toán và nhận bánh.",
+        "hold": {
+          "q": "Đơn chưa trả tiền được giữ bao lâu?",
+          "a": "{minutes} phút. Sau đó suất bánh trở lại tủ cho người khác."
+        },
+        "early": {
+          "q": "Khi nào giữ được suất của một mẻ?",
+          "a": "Từ {minutes} phút trước giờ bánh ra lò."
+        },
+        "miss": {
+          "q": "Nếu tôi không đến lấy được thì sao?",
+          "a": "Bạn gọi cho tiệm. Đơn không đến lấy được đổi thành voucher cùng giá trị, dùng trong {days} ngày."
+        },
+        "deliver": {
+          "q": "Tiệm có giao bánh không?",
+          "a": "Có, trong khu vực giao hàng ở Đà Nẵng. Bạn thấy phí giao trước khi trả tiền."
+        }
+      },
+      "closing": {
+        "title": "Mẻ tiếp theo đang nở",
+        "text": "Chọn một món trên tủ bánh, tới nơi là có phần của bạn.",
+        "alt": "Bánh sừng bò hạnh nhân trên khay gỗ"
+      },
+      "heroAlt": "Bánh ngọt và cà phê bày trên bàn đá",
+      "chatSoon": "Trợ lý AI sẽ có ở bước sau."
     },
     "about": {
       "title": "Giới thiệu",
       "metaDescription": "Scorns là tiệm bánh thủ công ở Đà Nẵng.",
       "lead": "Scorns là tiệm bánh nhỏ ở Đà Nẵng. Mỗi ngày bánh được nướng thành từng mẻ nhỏ, để bạn luôn nhận được món còn ấm.",
       "p1": "Chúng mình làm bánh bằng bơ thật, bột ủ chậm và những nguyên liệu đọc được tên. Mỗi món ghi rõ chất gây dị ứng để bạn yên tâm chọn.",
-      "p2": "Đây là nội dung mẫu cho dự án học tập; câu chuyện thật của tiệm sẽ được thay vào sau."
+      "p2": "Đây là nội dung mẫu cho dự án học tập; câu chuyện thật của tiệm sẽ được thay vào sau.",
+      "eyebrow": "Tiệm của chúng tôi",
+      "quote": "Thà hết bánh còn hơn bán bánh của hôm qua.",
+      "quoteBy": "Bếp Scorns",
+      "handTitle": "Tạo hình bằng tay",
+      "handText": "Bột được gấp, nghỉ và tạo hình từng ít một, để khay nào cũng được thợ chăm chút.",
+      "timeTitle": "Cho bột thời gian",
+      "timeText": "Ủ chậm cho bánh dậy mùi và ruột xốp. Vội một chút là cắn miếng đầu đã biết.",
+      "values": {
+        "real": {
+          "title": "Nguyên liệu thật",
+          "text": "Bơ, bột, trứng: toàn những cái tên đọc lên là hiểu."
+        },
+        "small": {
+          "title": "Mẻ nhỏ",
+          "text": "Nhiều mẻ trong ngày thay vì một mẻ lớn lúc tờ mờ sáng."
+        },
+        "open": {
+          "title": "Nói rõ dị ứng",
+          "text": "Món nào cũng ghi rõ thành phần dị ứng trước khi đặt."
+        }
+      },
+      "counterAlt": "Quầy bánh đầy bánh ngọt",
+      "handsAlt": "Đôi tay nhào bột trên bàn rắc bột",
+      "breadAlt": "Ổ bánh men chua vỏ giòn trên khăn lanh",
+      "cta": "Xem thực đơn",
+      "photo": "Ảnh"
     },
     "policies": {
       "title": "Chính sách",
@@ -320,7 +437,14 @@
       "hours": "Giờ mở cửa",
       "hoursValue": "Hằng ngày, {open} – {close}",
       "map": "Mở bản đồ",
-      "sample": "Địa chỉ và giờ mở cửa là dữ liệu mẫu."
+      "sample": "Địa chỉ và giờ mở cửa là dữ liệu mẫu.",
+      "lead": "Ghé quầy, hoặc tra cứu đơn bạn đã đặt.",
+      "trackTitle": "Đã đặt rồi?",
+      "track": "Tra cứu đơn hàng",
+      "quote": "Ghé khi bụng đói, về với chiếc bánh còn ấm.",
+      "seatsAlt": "Bàn cà phê nhỏ bên cửa kính",
+      "tartAlt": "Tart trái cây với dâu và việt quất",
+      "photo": "Ảnh"
     },
     "notFound": {
       "title": "Không tìm thấy trang",
@@ -563,7 +687,8 @@
       "SOLD_OUT": "Hết suất",
       "CANCELLED": "Đã hủy"
     },
-    "fresh": "Mới ra lò"
+    "fresh": "Mới ra lò",
+    "lastFew": "Sắp hết"
   },
   "kitchen": {
     "title": "Màn hình bếp",

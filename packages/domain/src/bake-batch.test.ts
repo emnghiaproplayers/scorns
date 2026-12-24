@@ -7,6 +7,7 @@ import {
   isBatchEditable,
   isBatchOnSale,
   isFreshlyOut,
+  isOverdue,
   isReserveOpen,
   sortForKitchen,
 } from './bake-batch';
@@ -71,6 +72,22 @@ describe('isReserveOpen', () => {
   it('opens ten minutes sooner for members with early access', () => {
     expect(isReserveOpen(batch, new Date('2026-12-16T07:25:00Z'), true)).toBe(true);
     expect(isReserveOpen(batch, new Date('2026-12-16T07:25:00Z'), false)).toBe(false);
+  });
+});
+
+describe('isOverdue', () => {
+  const due = new Date('2026-12-20T03:00:00Z');
+  const before = new Date(due.getTime() - 1000);
+
+  it('takes a batch that never went into the oven off sale once its time comes', () => {
+    expect(isOverdue({ status: 'PLANNED', scheduledOutAt: due }, before)).toBe(false);
+    expect(isOverdue({ status: 'PLANNED', scheduledOutAt: due }, due)).toBe(true);
+  });
+
+  it('keeps a batch that is in the oven or out of it, however late', () => {
+    for (const status of ['BAKING', 'OUT', 'SOLD_OUT'] as const) {
+      expect(isOverdue({ status, scheduledOutAt: due }, due)).toBe(false);
+    }
   });
 });
 

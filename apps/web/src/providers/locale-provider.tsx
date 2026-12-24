@@ -43,7 +43,11 @@ export function LocaleProvider({ initial, children }: { initial: Locale; childre
 
   return (
     <ChangeLocale.Provider value={change}>
-      <NextIntlClientProvider locale={locale} messages={messages[locale]}>
+      <NextIntlClientProvider
+        locale={locale}
+        messages={messages[locale]}
+        timeZone="Asia/Ho_Chi_Minh"
+      >
         {children}
       </NextIntlClientProvider>
     </ChangeLocale.Provider>

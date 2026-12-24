@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function OvenPage() {
   const t = await getTranslations('oven');
   return (
-    <main id="content" className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
+    <main id="content" className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
       <div>
         <h1 className="text-4xl">{t('title')}</h1>
         <p className="text-muted-foreground">{t('lead')}</p>

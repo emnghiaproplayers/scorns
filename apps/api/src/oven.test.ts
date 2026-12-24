@@ -50,6 +50,21 @@ describe('the oven board', () => {
     // Nothing about who holds the portions leaves the server.
     expect(Object.keys(board.batches[0] ?? {})).not.toContain('reservedQty');
   });
+
+  it('leaves out a batch that is past its time and was never started', async () => {
+    const late = { ...row, id: 'late', status: 'PLANNED', scheduledOutAt: at(-1) };
+    const lateInTheOven = { ...row, id: 'slow', scheduledOutAt: at(-1) };
+    const repository = {
+      defaultBranchId: async () => 'branch-1',
+      board: async () => [late, lateInTheOven],
+    } as unknown as BakeRepository;
+    const board = await createOvenService(
+      repository,
+      async () => 0,
+      () => NOW,
+    ).board();
+    expect(board.batches.map((batch) => batch.id)).toEqual(['slow']);
+  });
 });
 
 describe('announcing batch changes', () => {

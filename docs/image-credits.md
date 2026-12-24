@@ -37,3 +37,20 @@ Open the file page for the author and the exact licence text.
 
 Products not listed here have no photo yet. These are demo photos; replace them with the shop's own
 pictures in the admin (`/admin/products`).
+
+## Page photos (`scorns/site` on Cloudinary)
+
+Used on the home, about, contact and sign-in pages (`apps/web/src/utils/site-photos.ts`).
+
+| Name | Source | Licence |
+|---|---|---|
+| pastry-table | Unsplash, Marcus Loke | Unsplash licence |
+| kneading-hands | Unsplash, Nadya Spetnitskaya | Unsplash licence |
+| folded-dough | Unsplash, Amirali Mirhashemian | Unsplash licence |
+| cinnamon-buns | Unsplash, Kamilla Isalieva | Unsplash licence |
+| sourdough | Unsplash, Monika Grabkowska | Unsplash licence |
+| almond-croissants | Unsplash, Ngo Ngoc Khai Huyen | Unsplash licence |
+| rye-breads | Unsplash, Wesual Click | Unsplash licence |
+| berry-tart | Unsplash, Josephina Kolpachnikof | Unsplash licence |
+| shop-counter | [L'Épi de Marly - Intérieur 3](https://commons.wikimedia.org/wiki/File:L%27%C3%89pi_de_Marly_-_Int%C3%A9rieur_3.jpg), Sn-wp78 | CC BY-SA 4.0 (credited under the photo) |
+| shop-seats | [L'Épi de Marly - Intérieur 2](https://commons.wikimedia.org/wiki/File:L%27%C3%89pi_de_Marly_-_Int%C3%A9rieur_2.jpg), Sn-wp78 | CC BY-SA 4.0 (credited under the photo) |

@@ -1,4 +1,4 @@
-import { availableQty } from '@scorns/domain/bake-batch';
+import { availableQty, isOverdue } from '@scorns/domain/bake-batch';
 import { type Clock, now } from '@scorns/domain/clock';
 import { vnDayRange } from '@scorns/domain/time';
 import type { ApiSources } from '@scorns/shared/api';
@@ -24,18 +24,20 @@ export function createOvenService(
       return ovenBoardSchema.parse({
         branchId,
         serverTime: at.toISOString(),
-        batches: rows.map((row) => ({
-          id: row.id,
-          productSlug: row.product.slug,
-          productName: localizedTextSchema.parse(row.product.name),
-          imageUrl: row.product.images[0]?.url ?? null,
-          unitPriceVnd: row.product.priceVnd,
-          scheduledOutAt: row.scheduledOutAt.toISOString(),
-          outAt: row.outAt?.toISOString() ?? null,
-          publicReserveFrom: row.publicReserveFrom.toISOString(),
-          status: row.status,
-          available: availableQty(row),
-        })),
+        batches: rows
+          .filter((row) => !isOverdue(row, at))
+          .map((row) => ({
+            id: row.id,
+            productSlug: row.product.slug,
+            productName: localizedTextSchema.parse(row.product.name),
+            imageUrl: row.product.images[0]?.url ?? null,
+            unitPriceVnd: row.product.priceVnd,
+            scheduledOutAt: row.scheduledOutAt.toISOString(),
+            outAt: row.outAt?.toISOString() ?? null,
+            publicReserveFrom: row.publicReserveFrom.toISOString(),
+            status: row.status,
+            available: availableQty(row),
+          })),
       });
     },
   };
