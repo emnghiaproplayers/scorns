@@ -3,10 +3,12 @@
 import { formatVnd } from '@scorns/domain/money';
 import type { DeliveryQuote, GeoPoint } from '@scorns/shared/delivery';
 import { useQuery } from '@tanstack/react-query';
+import { LocateFixed } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { fieldClass } from '@/components/ui/field';
 import { fetchDeliveryArea, fetchWards } from '@/services/delivery';
 
 // The map needs a browser and is heavy: load it only when someone chooses delivery.
@@ -32,8 +34,6 @@ export const emptyAddress: AddressDraft = {
   contactPhone: '',
   note: '',
 };
-
-const field = 'h-11 w-full rounded-md border bg-card px-3';
 
 export function DeliveryFields({
   value,
@@ -77,7 +77,7 @@ export function DeliveryFields({
             // The public list is down: let the customer type the ward instead.
             <input
               id="delivery-ward"
-              className={field}
+              className={fieldClass}
               value={value.ward}
               maxLength={80}
               onChange={(event) => set({ ward: event.target.value })}
@@ -85,7 +85,7 @@ export function DeliveryFields({
           ) : (
             <select
               id="delivery-ward"
-              className={field}
+              className={fieldClass}
               value={value.ward}
               onChange={(event) => set({ ward: event.target.value })}
             >
@@ -101,7 +101,7 @@ export function DeliveryFields({
         <label className="flex flex-col gap-1">
           {t('street')}
           <input
-            className={field}
+            className={fieldClass}
             value={value.street}
             maxLength={120}
             autoComplete="street-address"
@@ -111,7 +111,7 @@ export function DeliveryFields({
         <label className="flex flex-col gap-1">
           {t('contactName')}
           <input
-            className={field}
+            className={fieldClass}
             value={value.contactName}
             maxLength={60}
             autoComplete="name"
@@ -121,7 +121,7 @@ export function DeliveryFields({
         <label className="flex flex-col gap-1">
           {t('contactPhone')}
           <input
-            className={field}
+            className={fieldClass}
             value={value.contactPhone}
             maxLength={20}
             type="tel"
@@ -133,7 +133,7 @@ export function DeliveryFields({
       <label className="flex flex-col gap-1">
         {t('note')}
         <input
-          className={field}
+          className={fieldClass}
           value={value.note}
           maxLength={200}
           onChange={(event) => set({ note: event.target.value })}
@@ -143,6 +143,7 @@ export function DeliveryFields({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-muted-foreground text-sm">{t('mapHint')}</p>
         <Button type="button" size="sm" variant="outline" onClick={locate}>
+          <LocateFixed aria-hidden="true" />
           {t('useMyLocation')}
         </Button>
       </div>

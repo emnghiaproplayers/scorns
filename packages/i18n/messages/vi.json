@@ -19,7 +19,15 @@
   "common": {
     "comingSoon": "Sắp ra mắt",
     "switchLanguage": "Chuyển sang tiếng Anh",
-    "switchTheme": "Đổi giao diện sáng/tối"
+    "switchTheme": "Đổi giao diện sáng/tối",
+    "loading": "Đang tải…",
+    "close": "Đóng",
+    "skipIntro": "Bấm để bỏ qua",
+    "pagination": {
+      "nav": "Phân trang",
+      "previous": "Trang trước",
+      "next": "Trang sau"
+    }
   },
   "styleguide": {
     "title": "Bảng phong cách",
@@ -36,7 +44,16 @@
     "inStock": "Còn hàng",
     "soldOut": "Hết hàng",
     "preparing": "Đang chuẩn bị",
-    "productName": "Bánh sừng bò bơ"
+    "productName": "Bánh sừng bò bơ",
+    "kit": {
+      "field": "Tên bánh",
+      "list": "Danh mục",
+      "showToast": "Hiện thông báo",
+      "toast": "Đã lưu thay đổi.",
+      "price": "Giá",
+      "quantity": "Số lượng",
+      "loading": "Đang tải"
+    }
   },
   "realtime": {
     "title": "Kiểm tra realtime",

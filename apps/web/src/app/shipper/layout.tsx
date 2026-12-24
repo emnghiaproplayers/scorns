@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { PageControls } from '@/components/layout/page-controls';
+import { PageMotion } from '@/components/layout/page-motion';
 import { ThemeScript } from '@/components/layout/theme-script';
 import { LocaleProvider } from '@/providers/locale-provider';
 import { QueryProvider } from '@/providers/query-provider';
@@ -24,7 +25,9 @@ export default async function ShipperLayout({ children }: { children: ReactNode 
       <body>
         <LocaleProvider initial={locale}>
           <PageControls />
-          <QueryProvider>{children}</QueryProvider>
+          <QueryProvider>
+            <PageMotion>{children}</PageMotion>
+          </QueryProvider>
         </LocaleProvider>
       </body>
     </html>

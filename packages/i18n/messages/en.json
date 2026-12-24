@@ -19,7 +19,15 @@
   "common": {
     "comingSoon": "Coming soon",
     "switchLanguage": "Switch to Vietnamese",
-    "switchTheme": "Switch light or dark theme"
+    "switchTheme": "Switch light or dark theme",
+    "loading": "Loading…",
+    "close": "Close",
+    "skipIntro": "Click to skip",
+    "pagination": {
+      "nav": "Pages",
+      "previous": "Previous page",
+      "next": "Next page"
+    }
   },
   "styleguide": {
     "title": "Style guide",
@@ -36,7 +44,16 @@
     "inStock": "In stock",
     "soldOut": "Sold out",
     "preparing": "Preparing",
-    "productName": "Butter croissant"
+    "productName": "Butter croissant",
+    "kit": {
+      "field": "Product name",
+      "list": "Category",
+      "showToast": "Show a note",
+      "toast": "Changes saved.",
+      "price": "Price",
+      "quantity": "Quantity",
+      "loading": "Loading"
+    }
   },
   "realtime": {
     "title": "Realtime check",

@@ -4,11 +4,13 @@ import { Slot } from 'radix-ui';
 import type * as React from 'react';
 
 const badgeVariants = cva(
-  'inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 [&>svg]:pointer-events-none [&>svg]:size-3',
+  'inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2.5 py-1 text-xs font-semibold whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 [&>svg]:pointer-events-none [&>svg]:size-3',
   {
     variants: {
       variant: {
         fresh: 'bg-mustard text-espresso',
+        // A paper label with a border and a dot.
+        soft: 'border-border bg-muted/40 text-foreground before:size-1.5 before:rounded-full before:bg-current',
         success: 'bg-success text-card',
         info: 'bg-info text-card',
         default: 'bg-primary text-primary-foreground [a&]:hover:bg-primary/90',

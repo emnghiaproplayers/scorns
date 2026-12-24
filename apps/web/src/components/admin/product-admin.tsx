@@ -3,6 +3,7 @@
 import { formatVnd } from '@scorns/domain/money';
 import type { AdminProduct } from '@scorns/shared/catalog';
 import { useQuery } from '@tanstack/react-query';
+import { Pencil, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -10,6 +11,7 @@ import { useEffect, useState } from 'react';
 import { ProductForm } from '@/components/admin/product-form';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { LoadingBlock } from '@/components/ui/skeleton';
 import { ApiError, fetchAdminProducts } from '@/services/admin-catalog';
 
 /** The admin's list of products. The form opens over it as a dialog, so the page never reloads. */
@@ -28,7 +30,7 @@ export function ProductAdmin() {
   }, [status, router]);
 
   if (products.isPending || status === 401) {
-    return <p className="text-muted-foreground">{t('loading')}</p>;
+    return <LoadingBlock label={t('loading')} />;
   }
   if (status === 403) return <p className="text-destructive">{t('adminOnly')}</p>;
   if (products.isError) return <p className="text-destructive">{common('error')}</p>;
@@ -39,7 +41,10 @@ export function ProductAdmin() {
         <Link href="/admin" className="text-muted-foreground underline underline-offset-4">
           {t('back')}
         </Link>
-        <Button onClick={() => setEditing('new')}>{t('add')}</Button>
+        <Button onClick={() => setEditing('new')}>
+          <Plus aria-hidden="true" />
+          {t('add')}
+        </Button>
       </div>
 
       {products.data.length === 0 && <p className="text-muted-foreground">{t('empty')}</p>}
@@ -64,6 +69,7 @@ export function ProductAdmin() {
             </div>
             {!product.isActive && <Badge variant="secondary">{t('hidden')}</Badge>}
             <Button variant="outline" size="sm" onClick={() => setEditing(product)}>
+              <Pencil aria-hidden="true" />
               {t('edit')}
             </Button>
           </li>

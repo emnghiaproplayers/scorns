@@ -2,11 +2,13 @@
 
 import { meSchema } from '@scorns/shared/auth';
 import { useQuery } from '@tanstack/react-query';
+import { LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import { LoadingBlock } from '@/components/ui/skeleton';
 import { authClient } from '@/services/auth-client';
 
 /** Asks the API who is here. The API decides; this page only shows the answer. */
@@ -38,7 +40,7 @@ export function StaffHome() {
   }, [state, router]);
 
   if (me.isPending || state === 'anonymous' || state === 'forbidden') {
-    return <p className="text-muted-foreground">{auth('loading')}</p>;
+    return <LoadingBlock label={auth('loading')} />;
   }
   if (me.isError) return <p className="text-destructive">{t('error')}</p>;
 
@@ -79,6 +81,7 @@ export function StaffHome() {
         </Link>
       )}
       <Button variant="outline" onClick={signOut}>
+        <LogOut aria-hidden="true" />
         {auth('signOut')}
       </Button>
     </div>

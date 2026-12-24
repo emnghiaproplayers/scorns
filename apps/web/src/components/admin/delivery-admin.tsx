@@ -3,16 +3,18 @@
 import type { DeliveryZone } from '@scorns/shared/delivery';
 import type { DeliveryJob, Shipper } from '@scorns/shared/shipping';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Check, Plus, Trash2, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 import { DeliverySummary } from '@/components/shipper/delivery-summary';
 import { Button } from '@/components/ui/button';
+import { fieldClass } from '@/components/ui/field';
+import { LoadingBlock } from '@/components/ui/skeleton';
 import { ApiError } from '@/services/admin-catalog';
 import { addShipper, assignShipper, fetchDeliveryBoard, saveZones } from '@/services/shipping';
 import { useStaffSignal } from '@/services/staff-signal';
 
-const field = 'h-11 w-full rounded-md border bg-card px-3';
 const KEY = 'admin-delivery';
 
 function AssignForm({ job, shippers }: { job: DeliveryJob; shippers: Shipper[] }) {
@@ -29,7 +31,7 @@ function AssignForm({ job, shippers }: { job: DeliveryJob; shippers: Shipper[] }
     <label className="flex flex-col gap-1 text-sm">
       {t('shipper')}
       <select
-        className={field}
+        className={fieldClass}
         value={job.shipper?.id ?? ''}
         disabled={assign.isPending}
         onChange={(event) => event.target.value && assign.mutate(event.target.value)}
@@ -83,7 +85,7 @@ function ZonesForm({ zones }: { zones: DeliveryZone[] }) {
           <label className="flex flex-col gap-1 text-sm">
             {t('upToKm')}
             <input
-              className={field}
+              className={fieldClass}
               type="number"
               step="0.5"
               min="0.5"
@@ -96,7 +98,7 @@ function ZonesForm({ zones }: { zones: DeliveryZone[] }) {
           <label className="flex flex-col gap-1 text-sm">
             {t('feeVnd')}
             <input
-              className={field}
+              className={fieldClass}
               type="number"
               step="1000"
               min="0"
@@ -111,6 +113,7 @@ function ZonesForm({ zones }: { zones: DeliveryZone[] }) {
             disabled={lines.length === 1}
             onClick={() => setLines(lines.filter((_, i) => i !== index))}
           >
+            <Trash2 aria-hidden="true" />
             {t('removeZone')}
           </Button>
         </div>
@@ -122,9 +125,11 @@ function ZonesForm({ zones }: { zones: DeliveryZone[] }) {
           disabled={lines.length >= 6}
           onClick={() => setLines([...lines, { key: Date.now(), toKm: '', fee: '' }])}
         >
+          <Plus aria-hidden="true" />
           {t('addZone')}
         </Button>
         <Button type="submit" disabled={save.isPending}>
+          <Check aria-hidden="true" />
           {t('saveZones')}
         </Button>
       </div>
@@ -170,16 +175,16 @@ function ShipperForm() {
       <h2 className="text-2xl">{t('newShipper')}</h2>
       <label className="flex flex-col gap-1 text-sm">
         {t('shipperName')}
-        <input className={field} name="name" maxLength={60} required />
+        <input className={fieldClass} name="name" maxLength={60} required />
       </label>
       <label className="flex flex-col gap-1 text-sm">
         {t('shipperEmail')}
-        <input className={field} name="email" type="email" autoComplete="off" required />
+        <input className={fieldClass} name="email" type="email" autoComplete="off" required />
       </label>
       <label className="flex flex-col gap-1 text-sm">
         {t('shipperPassword')}
         <input
-          className={field}
+          className={fieldClass}
           name="password"
           type="password"
           autoComplete="new-password"
@@ -189,6 +194,7 @@ function ShipperForm() {
       </label>
       <div>
         <Button type="submit" disabled={create.isPending}>
+          <UserPlus aria-hidden="true" />
           {t('createShipper')}
         </Button>
       </div>
@@ -214,7 +220,7 @@ export function DeliveryAdmin({ apiOrigin, isAdmin }: { apiOrigin: string; isAdm
   });
   useStaffSignal(apiOrigin, board.data?.watchToken ?? null, KEY);
 
-  if (board.isPending) return <p className="text-muted-foreground">{t('loading')}</p>;
+  if (board.isPending) return <LoadingBlock label={t('loading')} />;
   if (board.isError) return <p className="text-destructive">{common('error')}</p>;
   const { items, shippers, zones } = board.data;
 

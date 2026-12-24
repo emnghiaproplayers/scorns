@@ -3,6 +3,7 @@
 import { MAX_PER_BATCH } from '@scorns/domain/order';
 import { formatVnTime } from '@scorns/domain/time';
 import type { LocalizedText } from '@scorns/shared/catalog';
+import { ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -44,6 +45,7 @@ export function HoldButton({ available, opensAt, ...line }: Props) {
           setState(addToCart(line, Math.min(MAX_PER_BATCH, available)) ? 'added' : 'max')
         }
       >
+        <ShoppingBag aria-hidden="true" />
         {t('hold')}
       </Button>
       {state === 'added' && (

@@ -37,6 +37,9 @@ Dark mode (required, web and app): the colour of each role per theme is in `pack
 - Product card = vintage label: dashed inner border and a round "stamp" showing the batch time in `mustard`.
 - Optional subtle paper texture (SVG noise ≤ 4% opacity). Disable it with `prefers-reduced-motion` / `prefers-reduced-data`.
 - Motion: gentle (150–250 ms, ease-out); a "puff" scale on fresh batches; no bouncing.
+- Kit: `apps/web/src/components/ui` (shadcn/ui base, restyled; effects adapted from Joly UI with its MIT notice). Use these components instead of styling raw elements again.
+- Library: `motion` (`motion/react`). CSS animations for anything that must work before scripts load. Everything stops under `prefers-reduced-motion`.
+- Default language: English; Vietnamese through the switch.
 - Icons: Lucide, stroke 1.5, colour cocoa.
 - Countdown and stock: big tabular numbers. Sold out = brick text plus a strikethrough price; low stock (≤ 3) = mustard badge.
 - Accessibility: body text contrast ≥ 4.5:1 (all token pairs above are pre-checked); focus ring 2px crust; touch targets ≥ 44px.

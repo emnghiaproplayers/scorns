@@ -13,6 +13,7 @@ import { io, type Socket } from 'socket.io-client';
 import { HoldButton } from '@/components/shop/hold-button';
 import { ProductPhoto } from '@/components/shop/product-photo';
 import { Badge } from '@/components/ui/badge';
+import { LoadingBlock } from '@/components/ui/skeleton';
 import { fetchOvenBoard } from '@/services/oven';
 
 /** The clock, ticking often enough for minute countdowns. */
@@ -72,7 +73,7 @@ export function OvenBoard({ apiOrigin }: { apiOrigin: string }) {
   });
   useStockUpdates(apiOrigin, board.data?.branchId);
 
-  if (board.isPending) return <p className="text-muted-foreground">{t('loading')}</p>;
+  if (board.isPending) return <LoadingBlock label={t('loading')} />;
   if (board.isError) return <p role="alert">{t('failed')}</p>;
   if (board.data.batches.length === 0) {
     return (

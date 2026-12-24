@@ -35,6 +35,108 @@
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
+
+  /* Warm brown shadows, never grey. */
+  --shadow-soft:
+    0 1px 2px color-mix(in srgb, var(--color-espresso) 8%, transparent),
+    0 6px 16px -10px color-mix(in srgb, var(--color-espresso) 28%, transparent);
+  --shadow-lift:
+    0 2px 4px color-mix(in srgb, var(--color-espresso) 10%, transparent),
+    0 16px 32px -16px color-mix(in srgb, var(--color-espresso) 40%, transparent);
+
+  --animate-rise: rise 0.35s ease-out backwards;
+  --animate-pop: pop 0.2s ease-out backwards;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+}
+
+/* The opening of a first visit; utils/splash.ts decides whether it shows. */
+.splash {
+  display: none;
+}
+
+[data-splash="on"] .splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  cursor: pointer;
+  background: var(--background);
+  animation: splash-leave 0.55s cubic-bezier(0.7, 0, 0.3, 1) 1.6s forwards;
+}
+
+.splash-mark path {
+  stroke-dasharray: 70;
+  animation: splash-draw 1s ease-out backwards;
+}
+
+.splash-letter {
+  animation: rise 0.45s ease-out backwards;
+}
+
+.splash-tagline {
+  animation: rise 0.5s ease-out 0.85s backwards;
+}
+
+@keyframes splash-draw {
+  from {
+    stroke-dashoffset: 70;
+  }
+}
+
+@keyframes splash-leave {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+
+/* A light sweeping across a button on hover, in the colour of its own text. */
+@utility btn-shine {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      color-mix(in srgb, currentColor 22%, transparent) 50%,
+      transparent 65%
+    );
+    transform: translateX(-110%);
+  }
+
+  &:hover::after {
+    transform: translateX(110%);
+    transition: transform 0.6s ease-out;
+  }
 }
 
 @layer base {
@@ -50,6 +152,44 @@
   h2,
   h3 {
     @apply font-heading;
+  }
+
+  /* Kraft paper grain, faint enough to leave text contrast alone. */
+  body {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .18 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  @media (prefers-reduced-data: reduce) {
+    body {
+      background-image: none;
+    }
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--primary);
+  }
+
+  select,
+  input:not([type="checkbox"], [type="radio"]),
+  textarea {
+    transition:
+      border-color 0.15s ease-out,
+      box-shadow 0.15s ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* !important is the point: it has to beat every utility that sets a duration. */
+    *,
+    *::before,
+    *::after {
+      /* biome-ignore lint/complexity/noImportantStyles: see above. */
+      animation-duration: 0.01ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: see above. */
+      animation-iteration-count: 1 !important;
+      /* biome-ignore lint/complexity/noImportantStyles: see above. */
+      transition-duration: 0.01ms !important;
+    }
   }
 
   :focus-visible {

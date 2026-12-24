@@ -5,6 +5,7 @@ import { homePathForRole } from '@scorns/domain/roles';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { LoadingBlock } from '@/components/ui/skeleton';
 import { fetchMe, welcomeDone } from '@/services/me';
 
 /** Every sign-in method ends here; the role decides where the person goes next. */
@@ -29,6 +30,6 @@ export function AfterLogin() {
       {t('otpFailed')}
     </p>
   ) : (
-    <p className="text-muted-foreground">{t('loading')}</p>
+    <LoadingBlock label={t('loading')} />
   );
 }

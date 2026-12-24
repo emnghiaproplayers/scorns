@@ -3,6 +3,7 @@
 import { formatVnd } from '@scorns/domain/money';
 import { formatVnTime } from '@scorns/domain/time';
 import { useQuery } from '@tanstack/react-query';
+import { Printer } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -11,6 +12,7 @@ import { OrderActions } from '@/components/admin/order-actions';
 import { DeliveryInfo } from '@/components/shop/delivery-info';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { LoadingBlock } from '@/components/ui/skeleton';
 import { ApiError } from '@/services/admin-catalog';
 import { fetchStaffOrder } from '@/services/admin-orders';
 
@@ -32,8 +34,7 @@ export function OrderDetail({ code }: { code: string }) {
     if (status === 401) router.replace('/login');
   }, [status, router]);
 
-  if (order.isPending || status === 401)
-    return <p className="text-muted-foreground">{t('loading')}</p>;
+  if (order.isPending || status === 401) return <LoadingBlock label={t('loading')} />;
   if (status === 403) return <p className="text-destructive">{t('noAccess')}</p>;
   if (status === 404) return <p role="alert">{t('notFound')}</p>;
   if (order.isError) return <p className="text-destructive">{common('error')}</p>;
@@ -46,6 +47,7 @@ export function OrderDetail({ code }: { code: string }) {
           {t('backToBoard')}
         </Link>
         <Button variant="outline" onClick={() => window.print()}>
+          <Printer aria-hidden="true" />
           {t('print')}
         </Button>
       </div>

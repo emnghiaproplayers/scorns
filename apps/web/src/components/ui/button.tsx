@@ -3,27 +3,31 @@ import { cn } from 'cn';
 import { Slot } from 'radix-ui';
 import type * as React from 'react';
 
+// Letterpress buttons: a solid edge underneath that goes down when pressed, and a light sweeping
+// across on hover (after the shimmer button of Joly UI, MIT, see ./joly-ui.LICENSE).
+const raised =
+  'btn-shine hover:-translate-y-px active:translate-y-[3px] active:shadow-none motion-reduce:hover:translate-y-0';
+
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-lg text-sm font-semibold whitespace-nowrap transition-all duration-150 ease-out outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-default disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        destructive:
-          'bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive/20',
-        outline: 'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
-        ghost: 'hover:bg-accent hover:text-accent-foreground',
+        default: `${raised} bg-primary text-primary-foreground shadow-[0_3px_0_color-mix(in_srgb,var(--primary)_55%,var(--color-espresso))]`,
+        destructive: `${raised} bg-destructive text-destructive-foreground shadow-[0_3px_0_color-mix(in_srgb,var(--destructive)_55%,var(--color-espresso))]`,
+        secondary: `${raised} bg-secondary text-secondary-foreground shadow-[0_3px_0_color-mix(in_srgb,var(--secondary)_60%,var(--color-crust))]`,
+        outline: `${raised} border-[1.5px] bg-card text-foreground shadow-[0_3px_0_var(--border)] hover:border-ring`,
+        ghost: 'hover:bg-accent hover:text-accent-foreground active:scale-95',
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
-        default: 'h-11 px-4 py-2 has-[>svg]:px-3',
+        default: 'h-11 px-5 py-2 has-[>svg]:px-4',
         xs: "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: 'h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5',
-        lg: 'h-12 rounded-md px-6 has-[>svg]:px-4',
+        sm: 'h-9 gap-1.5 px-3 has-[>svg]:px-2.5',
+        lg: 'h-12 px-7 text-base has-[>svg]:px-5',
         icon: 'size-11',
         'icon-xs': "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
-        'icon-sm': 'size-8',
+        'icon-sm': 'size-9',
         'icon-lg': 'size-10',
       },
     },

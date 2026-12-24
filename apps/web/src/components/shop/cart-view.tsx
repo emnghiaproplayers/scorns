@@ -5,6 +5,7 @@ import { MAX_PER_BATCH } from '@scorns/domain/order';
 import { formatVnTime, fromVnLocal, isRequestedTimeAllowed, vnDateKey } from '@scorns/domain/time';
 import type { OrderInput } from '@scorns/shared/orders';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { Croissant, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -109,7 +110,10 @@ export function CartView({ phoneEnabled }: { phoneEnabled: boolean }) {
       <div className="flex flex-col items-start gap-3">
         <p className="text-muted-foreground">{t('empty')}</p>
         <Button asChild>
-          <Link href="/menu">{t('browse')}</Link>
+          <Link href="/menu">
+            <Croissant aria-hidden="true" />
+            {t('browse')}
+          </Link>
         </Button>
       </div>
     );
@@ -138,7 +142,7 @@ export function CartView({ phoneEnabled }: { phoneEnabled: boolean }) {
                 aria-label={t('less')}
                 onClick={() => setCartQuantity(line.bakeBatchId, line.quantity - 1)}
               >
-                −
+                <Minus aria-hidden="true" />
               </Button>
               <span className="w-6 text-center tabular-nums" aria-live="polite">
                 {line.quantity}
@@ -151,16 +155,18 @@ export function CartView({ phoneEnabled }: { phoneEnabled: boolean }) {
                 disabled={line.quantity >= MAX_PER_BATCH}
                 onClick={() => setCartQuantity(line.bakeBatchId, line.quantity + 1)}
               >
-                +
+                <Plus aria-hidden="true" />
               </Button>
             </div>
             <Button
               type="button"
-              size="sm"
+              size="icon-sm"
               variant="ghost"
+              aria-label={t('remove')}
+              title={t('remove')}
               onClick={() => setCartQuantity(line.bakeBatchId, 0)}
             >
-              {t('remove')}
+              <Trash2 aria-hidden="true" />
             </Button>
           </li>
         ))}
@@ -236,6 +242,7 @@ export function CartView({ phoneEnabled }: { phoneEnabled: boolean }) {
       )}
       <div>
         <Button type="button" disabled={hold.isPending} onClick={submit}>
+          <ShoppingBag aria-hidden="true" />
           {hold.isPending ? t('holding') : t('hold')}
         </Button>
       </div>

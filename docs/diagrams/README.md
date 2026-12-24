@@ -43,3 +43,4 @@ draw.io version to the diagrams.net viewer.
 | 34 | [sequence-kitchen-fresh-badge](34-sequence-kitchen-fresh-badge.md) | Sequence | Kitchen screen buttons and the Just out badge on the customer board |
 | 35 | [sequence-no-show-voucher](35-sequence-no-show-voucher.md) | Sequence, decision | Uncollected ready order becomes a no-show with a refund voucher; late payment rules |
 | 36 | [sequence-delivery](36-sequence-delivery.md) | Sequence | Delivery: quote, order, assign a shipper, picked up, delivered |
+| 37 | [activity-first-visit](37-activity-first-visit.md) | Activity | First visit: language, theme, opening, page transitions and loading |
