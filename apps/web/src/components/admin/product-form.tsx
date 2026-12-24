@@ -8,12 +8,13 @@ import {
   productInputSchema,
   REHEAT_DEVICES,
 } from '@scorns/shared/catalog';
-
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Check, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { RichTextField } from '@/components/admin/rich-text-field';
 import { Button } from '@/components/ui/button';
+import { fieldClass } from '@/components/ui/field';
 import {
   ApiError,
   createProduct,
@@ -23,7 +24,6 @@ import {
   uploadImage,
 } from '@/services/admin-catalog';
 
-const field = 'h-11 w-full rounded-md border bg-card px-3';
 const area = 'min-h-20 w-full rounded-md border bg-card px-3 py-2';
 
 type Device = (typeof REHEAT_DEVICES)[number];
@@ -263,7 +263,7 @@ export function ProductForm({
         <label className="flex flex-col gap-1">
           {t('name')} ({lang})
           <input
-            className={field}
+            className={fieldClass}
             value={state.name[lang]}
             maxLength={120}
             onChange={(e) => setText('name', e.target.value)}
@@ -289,7 +289,7 @@ export function ProductForm({
           <label className="flex flex-col gap-1">
             {t('slug')}
             <input
-              className={field}
+              className={fieldClass}
               value={state.slug}
               maxLength={64}
               onChange={(e) => {
@@ -301,7 +301,7 @@ export function ProductForm({
           <label className="flex flex-col gap-1">
             {t('category')}
             <select
-              className={field}
+              className={fieldClass}
               value={state.categorySlug}
               onChange={(e) => set('categorySlug', e.target.value)}
             >
@@ -316,7 +316,7 @@ export function ProductForm({
           <label className="flex flex-col gap-1">
             {t('price')}
             <input
-              className={field}
+              className={fieldClass}
               inputMode="numeric"
               value={state.price}
               onChange={(e) => set('price', e.target.value.replace(/\D/g, ''))}
@@ -341,7 +341,7 @@ export function ProductForm({
           <label className="flex flex-col gap-1">
             {t('bakeMinutes')}
             <input
-              className={field}
+              className={fieldClass}
               inputMode="numeric"
               value={state.bakeMinutes}
               onChange={(e) => set('bakeMinutes', e.target.value.replace(/\D/g, ''))}
@@ -350,7 +350,7 @@ export function ProductForm({
           <label className="flex flex-col gap-1">
             {t('shelfLifeHours')}
             <input
-              className={field}
+              className={fieldClass}
               inputMode="numeric"
               value={state.shelfLifeHours}
               onChange={(e) => set('shelfLifeHours', e.target.value.replace(/\D/g, ''))}
@@ -431,7 +431,7 @@ export function ProductForm({
                       <label className="flex flex-col gap-1">
                         {t('temperature')}
                         <input
-                          className={field}
+                          className={fieldClass}
                           inputMode="numeric"
                           value={item.temperatureC}
                           onChange={(e) =>
@@ -442,7 +442,7 @@ export function ProductForm({
                       <label className="flex flex-col gap-1">
                         {t('minutes')}
                         <input
-                          className={field}
+                          className={fieldClass}
                           inputMode="decimal"
                           value={item.minutes}
                           onChange={(e) =>
@@ -482,9 +482,11 @@ export function ProductForm({
         )}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={() => dialog.current?.close()}>
+            <X aria-hidden="true" />
             {t('cancel')}
           </Button>
           <Button type="submit" disabled={save.isPending || uploading}>
+            <Check aria-hidden="true" />
             {t('save')}
           </Button>
         </div>

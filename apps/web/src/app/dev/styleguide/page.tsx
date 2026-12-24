@@ -5,8 +5,10 @@ import { colors } from '@scorns/ui-tokens';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { KitDemo } from './kit-demo';
 
 const t = messages[DEFAULT_LOCALE].styleguide;
+const common = messages[DEFAULT_LOCALE].common;
 
 export default function StyleguidePage() {
   return (
@@ -45,12 +47,14 @@ export default function StyleguidePage() {
           <Button variant="secondary">{t.secondary}</Button>
           <Button variant="outline">{t.outline}</Button>
           <Button variant="destructive">{t.destructive}</Button>
+          <Button variant="ghost">{t.outline}</Button>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Badge variant="fresh">{t.fresh}</Badge>
           <Badge variant="success">{t.inStock}</Badge>
           <Badge variant="destructive">{t.soldOut}</Badge>
           <Badge variant="info">{t.preparing}</Badge>
+          <Badge variant="soft">{t.preparing}</Badge>
         </div>
         <Card className="max-w-xs">
           <CardHeader>
@@ -61,6 +65,7 @@ export default function StyleguidePage() {
             <Badge variant="fresh">{t.fresh}</Badge>
           </CardContent>
         </Card>
+        <KitDemo t={t} common={common} />
       </section>
     </main>
   );

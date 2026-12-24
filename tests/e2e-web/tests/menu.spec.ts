@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-// These rely on the seed data: the Basque cheesecake is the only product without gluten.
+// These rely on the seed data: only the cheesecake and the three popcorns are free of gluten,
+// and every croissant contains it.
 test.describe('menu', () => {
   test('lists the products with their allergens', async ({ page }) => {
     await page.goto('/menu');
@@ -19,7 +20,7 @@ test.describe('menu', () => {
     });
     await page.getByRole('link', { name: 'Gluten', exact: true }).click();
     await expect(page).toHaveURL(/exclude=GLUTEN/);
-    await expect(page.getByTestId('product-card')).toHaveCount(1);
+    await expect(page.getByTestId('product-card')).toHaveCount(4);
     await expect(page.getByRole('heading', { name: 'Phô mai nướng Basque' })).toBeVisible();
     // The same page is still running: this was an in-app navigation, not a reload.
     expect(await page.evaluate(() => (window as unknown as { alive?: boolean }).alive)).toBe(true);
@@ -36,7 +37,7 @@ test.describe('menu', () => {
   });
 
   test('a filter with no match says so', async ({ page }) => {
-    await page.goto('/menu?exclude=GLUTEN,DAIRY,EGG,NUTS');
+    await page.goto('/menu?category=croissant&exclude=GLUTEN');
     await expect(page.getByText('Không có món nào khớp bộ lọc này.')).toBeVisible();
   });
 

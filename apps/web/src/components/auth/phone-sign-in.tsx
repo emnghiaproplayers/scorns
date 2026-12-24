@@ -1,13 +1,13 @@
 'use client';
 
+import { Check, Send } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { fieldClass } from '@/components/ui/field';
 import { authClient } from '@/services/auth-client';
-
-const field = 'h-11 w-full rounded-md border bg-card px-3';
 
 type Failure = { code?: string; status: number };
 
@@ -77,7 +77,7 @@ export function PhoneSignIn({
             {t('code')}
             <input
               key="code"
-              className={field}
+              className={fieldClass}
               name="code"
               inputMode="numeric"
               autoComplete="one-time-code"
@@ -87,6 +87,7 @@ export function PhoneSignIn({
             />
           </label>
           <Button type="submit" disabled={busy}>
+            <Check aria-hidden="true" />
             {t('confirmCode')}
           </Button>
           <div className="flex justify-between">
@@ -111,7 +112,7 @@ export function PhoneSignIn({
             {t('phone')}
             <input
               key="phone"
-              className={field}
+              className={fieldClass}
               type="tel"
               name="phone"
               autoComplete="tel"
@@ -122,6 +123,7 @@ export function PhoneSignIn({
             />
           </label>
           <Button type="submit" variant="secondary" disabled={busy || !canSend}>
+            <Send aria-hidden="true" />
             {t('sendCode')}
           </Button>
         </form>

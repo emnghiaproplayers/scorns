@@ -1,5 +1,6 @@
 'use client';
 
+import { X } from 'lucide-react';
 import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 
@@ -28,15 +29,22 @@ export function Modal({
       ref={ref}
       aria-labelledby={heading}
       onClose={onClose}
-      className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-lg border bg-background p-5 text-foreground backdrop:bg-black/60"
+      className="m-auto w-[min(24rem,calc(100vw-2rem))] animate-pop rounded-2xl border bg-background p-6 text-foreground shadow-lift backdrop:bg-black/55 backdrop:backdrop-blur-sm"
     >
       <div className="flex flex-col gap-4 text-left">
         <div className="flex items-center justify-between gap-3">
           <h2 id={heading} className="text-2xl">
             {title}
           </h2>
-          <Button type="button" variant="ghost" size="sm" onClick={() => ref.current?.close()}>
-            {closeLabel}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={closeLabel}
+            title={closeLabel}
+            onClick={() => ref.current?.close()}
+          >
+            <X aria-hidden="true" />
           </Button>
         </div>
         {children}

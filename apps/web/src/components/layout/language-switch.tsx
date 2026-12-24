@@ -1,6 +1,7 @@
 'use client';
 
 import type { Locale } from '@scorns/shared/locales';
+import { Globe } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { useChangeLocale } from '@/providers/locale-provider';
@@ -22,6 +23,7 @@ export function LanguageSwitch() {
       lang={other}
       onClick={() => changeLocale(other)}
     >
+      <Globe aria-hidden="true" />
       {other.toUpperCase()}
     </Button>
   );

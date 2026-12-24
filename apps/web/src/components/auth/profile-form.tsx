@@ -3,16 +3,18 @@
 import { hasPlaceholderName } from '@scorns/domain/phone';
 import { LOCALES, type Locale } from '@scorns/shared/locales';
 import { useQuery } from '@tanstack/react-query';
+import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { fieldClass } from '@/components/ui/field';
+import { LoadingBlock } from '@/components/ui/skeleton';
 import { useChangeLocale } from '@/providers/locale-provider';
 import { authClient } from '@/services/auth-client';
 import { fetchMe, rememberWelcomeDone, saveProfile } from '@/services/me';
 
-const field = 'h-11 w-full rounded-md border bg-card px-3';
 const languageNames: Record<Locale, string> = { vi: 'Tiếng Việt', en: 'English' };
 
 /** The welcome page asks once, after sign-up; the account page is the same form to edit later. */
@@ -63,7 +65,7 @@ export function ProfileForm({ variant }: { variant: 'welcome' | 'account' }) {
     router.push('/');
   }
 
-  if (me.isPending || !user) return <p className="text-muted-foreground">{auth('loading')}</p>;
+  if (me.isPending || !user) return <LoadingBlock label={auth('loading')} />;
 
   return (
     <form onSubmit={save} className="flex flex-col gap-5 text-left">
@@ -75,7 +77,7 @@ export function ProfileForm({ variant }: { variant: 'welcome' | 'account' }) {
       <label className="flex flex-col gap-1">
         {t('name')}
         <input
-          className={field}
+          className={fieldClass}
           name="name"
           value={name}
           maxLength={60}
@@ -113,6 +115,7 @@ export function ProfileForm({ variant }: { variant: 'welcome' | 'account' }) {
       {state === 'saved' && <p role="status">{t('saved')}</p>}
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={state === 'saving'}>
+          <Check aria-hidden="true" />
           {t('save')}
         </Button>
         {variant === 'welcome' ? (

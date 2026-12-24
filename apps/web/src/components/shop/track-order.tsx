@@ -1,5 +1,6 @@
 'use client';
 
+import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -64,6 +65,7 @@ export function TrackOrder({ phoneEnabled }: { phoneEnabled: boolean }) {
           />
         </label>
         <Button type="submit" disabled={busy}>
+          <Search aria-hidden="true" />
           {t('find')}
         </Button>
       </form>

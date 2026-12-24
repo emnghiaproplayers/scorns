@@ -1,11 +1,13 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CheckCheck, Navigation, PackageCheck, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { DeliverySummary } from '@/components/shipper/delivery-summary';
 import { Button } from '@/components/ui/button';
+import { LoadingBlock } from '@/components/ui/skeleton';
 import { actOnDelivery, fetchMyDeliveries, fetchMyDelivery } from '@/services/shipping';
 import { useStaffSignal } from '@/services/staff-signal';
 
@@ -32,7 +34,7 @@ export function DeliveryDetail({ code, apiOrigin }: { code: string; apiOrigin: s
     onSettled: () => queryClient.invalidateQueries({ queryKey: [KEY] }),
   });
 
-  if (job.isPending) return <p className="text-muted-foreground">{t('loading')}</p>;
+  if (job.isPending) return <LoadingBlock label={t('loading')} />;
   if (job.isError) return <p role="alert">{t('notFound')}</p>;
   const data = job.data;
   // Coordinates from the pin are more exact than the typed address.
@@ -48,10 +50,14 @@ export function DeliveryDetail({ code, apiOrigin }: { code: string; apiOrigin: s
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Button asChild variant="outline">
-          <a href={`tel:${data.contactPhone}`}>{t('call')}</a>
+          <a href={`tel:${data.contactPhone}`}>
+            <Phone aria-hidden="true" />
+            {t('call')}
+          </a>
         </Button>
         <Button asChild variant="outline">
           <a href={directions} target="_blank" rel="noreferrer">
+            <Navigation aria-hidden="true" />
             {t('openMaps')}
           </a>
         </Button>
@@ -65,6 +71,7 @@ export function DeliveryDetail({ code, apiOrigin }: { code: string; apiOrigin: s
             disabled={data.orderStatus !== 'READY' || step.isPending}
             onClick={() => step.mutate('PICK_UP')}
           >
+            <PackageCheck aria-hidden="true" />
             {t('pickUp')}
           </Button>
         </>
@@ -81,6 +88,7 @@ export function DeliveryDetail({ code, apiOrigin }: { code: string; apiOrigin: s
             />
           </label>
           <Button disabled={step.isPending} onClick={() => step.mutate('DELIVER')}>
+            <CheckCheck aria-hidden="true" />
             {t('deliver')}
           </Button>
         </>

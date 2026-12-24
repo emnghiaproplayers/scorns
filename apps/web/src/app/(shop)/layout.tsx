@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { PageControls } from '@/components/layout/page-controls';
-import { ThemeScript } from '@/components/layout/theme-script';
+import { PageMotion } from '@/components/layout/page-motion';
+import { Splash } from '@/components/layout/splash';
+import { SplashScript, ThemeScript } from '@/components/layout/theme-script';
 import { SiteFooter } from '@/components/shop/site-footer';
 import { SiteHeader } from '@/components/shop/site-header';
 import { LocaleProvider } from '@/providers/locale-provider';
@@ -24,13 +26,15 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
     <html lang={locale} className={fontVariables} suppressHydrationWarning>
       <head>
         <ThemeScript />
+        <SplashScript />
       </head>
       <body>
         <LocaleProvider initial={locale}>
+          <Splash />
           <PageControls />
           <QueryProvider>
             <SiteHeader />
-            {children}
+            <PageMotion>{children}</PageMotion>
             <SiteFooter />
           </QueryProvider>
         </LocaleProvider>

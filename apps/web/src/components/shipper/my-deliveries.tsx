@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { DeliverySummary } from '@/components/shipper/delivery-summary';
+import { LoadingBlock } from '@/components/ui/skeleton';
 import { fetchMyDeliveries } from '@/services/shipping';
 import { useStaffSignal } from '@/services/staff-signal';
 
@@ -20,7 +21,7 @@ export function MyDeliveries({ apiOrigin }: { apiOrigin: string }) {
   });
   useStaffSignal(apiOrigin, mine.data?.watchToken ?? null, KEY);
 
-  if (mine.isPending) return <p className="text-muted-foreground">{t('loading')}</p>;
+  if (mine.isPending) return <LoadingBlock label={t('loading')} />;
   if (mine.isError) return <p className="text-destructive">{common('error')}</p>;
   if (mine.data.items.length === 0) {
     return <p className="text-muted-foreground">{t('noneForMe')}</p>;

@@ -1,3 +1,4 @@
+import { PackageSearch, Phone, ScrollText } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { shopInfo } from '@/utils/shop-info';
@@ -10,13 +11,25 @@ export async function SiteFooter() {
         <span>
           © {new Date().getFullYear()} {shopInfo.name}
         </span>
-        <Link href="/policies" className="underline-offset-4 hover:underline">
+        <Link
+          href="/policies"
+          className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline"
+        >
+          <ScrollText className="size-4" aria-hidden="true" />
           {t('policies')}
         </Link>
-        <Link href="/orders/track" className="underline-offset-4 hover:underline">
+        <Link
+          href="/orders/track"
+          className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline"
+        >
+          <PackageSearch className="size-4" aria-hidden="true" />
           {t('trackOrder')}
         </Link>
-        <Link href="/contact" className="underline-offset-4 hover:underline">
+        <Link
+          href="/contact"
+          className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline"
+        >
+          <Phone className="size-4" aria-hidden="true" />
           {t('contact')}
         </Link>
       </div>

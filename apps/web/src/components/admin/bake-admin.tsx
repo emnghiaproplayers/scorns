@@ -4,6 +4,7 @@ import { applyBatchAction } from '@scorns/domain/bake-batch';
 import { formatVnTime, vnDateKey } from '@scorns/domain/time';
 import type { BakeBatch, BatchAction } from '@scorns/shared/bakes';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Pencil, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -11,6 +12,7 @@ import { useEffect, useState } from 'react';
 import { BakeForm } from '@/components/admin/bake-form';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { LoadingBlock } from '@/components/ui/skeleton';
 import { actOnBake, fetchBakes } from '@/services/admin-bakes';
 import { ApiError } from '@/services/admin-catalog';
 
@@ -50,7 +52,7 @@ export function BakeAdmin() {
   }, [status, router]);
 
   if (bakes.isPending || status === 401) {
-    return <p className="text-muted-foreground">{t('loading')}</p>;
+    return <LoadingBlock label={t('loading')} />;
   }
   if (status === 403) return <p className="text-destructive">{t('noAccess')}</p>;
   if (bakes.isError) return <p className="text-destructive">{common('error')}</p>;
@@ -70,7 +72,10 @@ export function BakeAdmin() {
             className="h-11 rounded-md border bg-card px-3"
           />
         </label>
-        <Button onClick={() => setEditing('new')}>{t('add')}</Button>
+        <Button onClick={() => setEditing('new')}>
+          <Plus aria-hidden="true" />
+          {t('add')}
+        </Button>
       </div>
 
       {problem && (
@@ -127,6 +132,7 @@ export function BakeAdmin() {
               )}
               {(batch.status === 'PLANNED' || batch.status === 'BAKING') && (
                 <Button size="sm" variant="outline" onClick={() => setEditing(batch)}>
+                  <Pencil aria-hidden="true" />
                   {t('edit')}
                 </Button>
               )}

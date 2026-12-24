@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { DeliveryInfo } from '@/components/shop/delivery-info';
 import { Badge } from '@/components/ui/badge';
+import { LoadingBlock } from '@/components/ui/skeleton';
 import { fetchOrder } from '@/services/orders';
 
 /** Seconds left until `iso`, counting down once a second. */
@@ -56,7 +57,7 @@ export function OrderView({ id, apiOrigin }: { id: string; apiOrigin: string }) 
   const left = useCountdown(order.data?.holdExpiresAt ?? null);
   usePaymentSignal(apiOrigin, id, order.data?.watchToken ?? null);
 
-  if (order.isPending) return <p>{t('loading')}</p>;
+  if (order.isPending) return <LoadingBlock label={t('loading')} />;
   if (order.isError || !order.data) return <p role="alert">{t('notFound')}</p>;
   const data = order.data;
   const waiting = data.status === 'PENDING_PAYMENT';

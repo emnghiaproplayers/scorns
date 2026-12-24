@@ -1,12 +1,12 @@
 'use client';
 
+import { LogIn } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { fieldClass } from '@/components/ui/field';
 import { authClient } from '@/services/auth-client';
-
-const field = 'h-11 w-full rounded-md border bg-card px-3';
 
 export function StaffSignIn() {
   const t = useTranslations('auth');
@@ -36,12 +36,12 @@ export function StaffSignIn() {
     <form method="post" onSubmit={submit} className="flex flex-col gap-4 text-left">
       <label className="flex flex-col gap-1">
         {t('email')}
-        <input className={field} type="email" name="email" autoComplete="username" required />
+        <input className={fieldClass} type="email" name="email" autoComplete="username" required />
       </label>
       <label className="flex flex-col gap-1">
         {t('password')}
         <input
-          className={field}
+          className={fieldClass}
           type="password"
           name="password"
           autoComplete="current-password"
@@ -54,6 +54,7 @@ export function StaffSignIn() {
         </p>
       )}
       <Button type="submit" disabled={busy}>
+        <LogIn aria-hidden="true" />
         {busy ? t('signingIn') : t('signIn')}
       </Button>
     </form>

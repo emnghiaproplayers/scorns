@@ -1,6 +1,7 @@
 import { formatVnd } from '@scorns/domain/money';
 import type { Product } from '@scorns/shared/catalog';
 import type { Locale } from '@scorns/shared/locales';
+import { Eye, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { ProductPhoto } from '@/components/shop/product-photo';
@@ -47,9 +48,13 @@ export async function ProductCard({
       </div>
       <div className="flex gap-2">
         <Button asChild variant="outline" size="sm" className="flex-1">
-          <Link href={`/menu/${product.slug}`}>{t('menu.details')}</Link>
+          <Link href={`/menu/${product.slug}`}>
+            <Eye aria-hidden="true" />
+            {t('menu.details')}
+          </Link>
         </Button>
         <Button size="sm" className="flex-1" disabled title={t('menu.addSoon')}>
+          <Plus aria-hidden="true" />
           {t('menu.add')}
         </Button>
       </div>

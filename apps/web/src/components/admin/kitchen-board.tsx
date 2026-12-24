@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { LoadingBlock } from '@/components/ui/skeleton';
 import { actOnBake, fetchBakes } from '@/services/admin-bakes';
 import { ApiError } from '@/services/admin-catalog';
 import { fetchOvenBoard } from '@/services/oven';
@@ -79,8 +80,7 @@ export function KitchenBoard({ apiOrigin }: { apiOrigin: string }) {
     if (status === 401) router.replace('/login');
   }, [status, router]);
 
-  if (bakes.isPending || status === 401)
-    return <p className="text-muted-foreground">{t('loading')}</p>;
+  if (bakes.isPending || status === 401) return <LoadingBlock label={t('loading')} />;
   if (status === 403) return <p className="text-destructive">{t('noAccess')}</p>;
   if (bakes.isError) return <p className="text-destructive">{common('error')}</p>;
 

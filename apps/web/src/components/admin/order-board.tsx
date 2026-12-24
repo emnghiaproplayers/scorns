@@ -5,6 +5,7 @@ import { formatVnTime } from '@scorns/domain/time';
 import type { StaffOrder } from '@scorns/shared/orders';
 import type { ClientToServerEvents, ServerToClientEvents } from '@scorns/shared/realtime';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -14,6 +15,7 @@ import { OrderActions } from '@/components/admin/order-actions';
 import { DeliveryInfo } from '@/components/shop/delivery-info';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { LoadingBlock } from '@/components/ui/skeleton';
 import { ApiError } from '@/services/admin-catalog';
 import { fetchStaffOrders } from '@/services/admin-orders';
 import { ringBell } from '@/utils/bell';
@@ -74,7 +76,7 @@ export function OrderBoard({ apiOrigin }: { apiOrigin: string }) {
   }, [status, router]);
 
   if (orders.isPending || status === 401) {
-    return <p className="text-muted-foreground">{t('loading')}</p>;
+    return <LoadingBlock label={t('loading')} />;
   }
   if (status === 403) return <p className="text-destructive">{t('noAccess')}</p>;
   if (orders.isError) return <p className="text-destructive">{common('error')}</p>;
@@ -157,6 +159,7 @@ export function OrderBoard({ apiOrigin }: { apiOrigin: string }) {
             />
           </label>
           <Button type="submit" variant="outline">
+            <Search aria-hidden="true" />
             {t('find')}
           </Button>
         </form>

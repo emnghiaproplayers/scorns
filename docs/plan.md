@@ -609,9 +609,16 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
   - Làm: bản đồ chọn địa chỉ, tính vùng và phí, phân shipper, trang shipper cập nhật trạng thái.
   - Kiểm tra: unit test Haversine với 3 điểm mẫu quanh Đà Nẵng (ví dụ Hội An ngoài 12 km thì không giao); E2E giao một đơn từ đầu tới `DELIVERED`.
 
-- [ ] **3.7 Trau chuốt giao diện và hiệu ứng**
-  - Làm: bám mockup (§11) cho các màn đã có (menu, sản phẩm, giỏ, đơn, lịch lò, bảng đơn); hiệu ứng chuyển trang; hiệu ứng khi thêm sản phẩm vào giỏ; trạng thái đang tải; thẻ bánh "phồng" khi ra lò; texture giấy. Dùng Motion (§4, chưa cài: xin duyệt khi tới bước này).
-  - Kiểm tra: đủ vi + en và cả hai theme (đạt độ tương phản); bật `prefers-reduced-motion` thì không còn chuyển động; chuyển trang và thêm vào giỏ không làm tải lại trang.
+- [ ] **3.7 Trau chuốt giao diện và hiệu ứng** (chia 6 đợt, mỗi đợt một PR; làm lần lượt)
+  - Dùng Motion (đã duyệt) và một phần Joly UI (mã MIT chép vào `components/ui`, chỉnh theo token). shadcn/ui vẫn là lõi vì Joly UI không có card, input, modal, bảng, phân trang.
+  - Kiểm tra chung: đủ vi + en và cả hai theme (đạt độ tương phản); bật `prefers-reduced-motion` thì không còn chuyển động; chuyển trang và thêm vào giỏ không làm tải lại trang.
+  - [x] **3.7a Nền:** tiếng Anh mặc định; bộ component mới (nút, thẻ, nhãn, ô nhập, modal, tab, bảng, phân trang, thông báo, skeleton); icon cho header và nút; hiệu ứng chuyển trang; trạng thái đang tải; màn mở đầu một lần mỗi phiên; texture giấy.
+  - [ ] **3.7b Trang khách:** trang chủ (cuộn tới đâu hiện tới đó, đánh giá minh họa), thực đơn lọc bên trái và 9 món mỗi trang, tủ bánh có nhãn/viền và thẻ "phồng" khi ra lò, giới thiệu, liên hệ, đăng nhập 70/30. Ảnh từ Unsplash của chủ dự án qua Cloudinary.
+  - [ ] **3.7c Giỏ hàng:** bảng món 75% và thanh toán bên phải; chọn voucher dùng được thật (lấy trước một phần của 5.2); hiệu ứng thêm vào giỏ.
+  - [ ] **3.7d Khu nhân viên:** khung admin khác khung nhân viên; đơn hàng thành 4 bảng gọn; nút thêm shipper mở modal; bếp chia tab; nút lịch mẻ bằng nhau; trang shipper.
+  - [ ] **3.7e Phân trang** cho mọi danh sách dài (cả API).
+  - [ ] **3.7f Màn chưa có bước:** Đơn của tôi (W11), Tổng quan (A02), Nhân viên (A16), Cài đặt cửa hàng (A17).
+  - Sửa kèm: ngày ISO trong giỏ; lịch sử đơn ghi "bởi nhân viên" cho đơn khách đặt; mẻ quá giờ chưa nướng vẫn giữ suất được.
 
 ### Giai đoạn 4: Cost & Batch Scaler (Tuần 4)
 

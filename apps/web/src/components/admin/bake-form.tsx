@@ -3,13 +3,13 @@
 import { formatVnTime, fromVnLocal, vnDateKey } from '@scorns/domain/time';
 import type { BakeBatch } from '@scorns/shared/bakes';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Check, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { fieldClass } from '@/components/ui/field';
 import { createBake, updateBake } from '@/services/admin-bakes';
 import { ApiError, fetchAdminProducts } from '@/services/admin-catalog';
-
-const field = 'h-11 w-full rounded-md border bg-card px-3';
 
 /** Plan a new batch or change one that is not out yet. Times are typed in Vietnam time. */
 export function BakeForm({
@@ -83,7 +83,7 @@ export function BakeForm({
         <label className="flex flex-col gap-1">
           {t('product')}
           <select
-            className={field}
+            className={fieldClass}
             value={productId}
             disabled={Boolean(batch)}
             onChange={(event) => setProductId(event.target.value)}
@@ -104,7 +104,7 @@ export function BakeForm({
         <label className="flex flex-col gap-1">
           {t('quantity')}
           <input
-            className={field}
+            className={fieldClass}
             inputMode="numeric"
             value={quantity}
             onChange={(event) => setQuantity(event.target.value.replace(/\D/g, ''))}
@@ -115,7 +115,7 @@ export function BakeForm({
             {t('day')}
             <input
               type="date"
-              className={field}
+              className={fieldClass}
               value={date}
               onChange={(event) => setDate(event.target.value)}
             />
@@ -124,7 +124,7 @@ export function BakeForm({
             {t('outTime')}
             <input
               type="time"
-              className={field}
+              className={fieldClass}
               value={time}
               onChange={(event) => setTime(event.target.value)}
             />
@@ -138,9 +138,11 @@ export function BakeForm({
         )}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={() => dialog.current?.close()}>
+            <X aria-hidden="true" />
             {t('cancel')}
           </Button>
           <Button type="submit" disabled={save.isPending}>
+            <Check aria-hidden="true" />
             {t('save')}
           </Button>
         </div>

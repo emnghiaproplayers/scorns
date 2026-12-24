@@ -1,5 +1,6 @@
 'use client';
 
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { ProductPhoto } from '@/components/shop/product-photo';
@@ -80,8 +81,15 @@ export function ProductGallery({
               <p aria-live="polite" className="text-sm">
                 {t('counter', { number: index + 1, total: count })}
               </p>
-              <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
-                {t('close')}
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                aria-label={t('close')}
+                title={t('close')}
+                onClick={() => setOpen(false)}
+              >
+                <X aria-hidden="true" />
               </Button>
             </div>
             <div
@@ -104,7 +112,7 @@ export function ProductGallery({
                   aria-label={t('previous')}
                   onClick={() => go(-1)}
                 >
-                  ‹
+                  <ChevronLeft aria-hidden="true" />
                 </Button>
               )}
               {/* biome-ignore lint/performance/noImgElement: Cloudinary already resizes and converts the photo */}
@@ -120,7 +128,7 @@ export function ProductGallery({
                   aria-label={t('next')}
                   onClick={() => go(1)}
                 >
-                  ›
+                  <ChevronRight aria-hidden="true" />
                 </Button>
               )}
             </div>
