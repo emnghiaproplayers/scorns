@@ -100,7 +100,14 @@
     "locked": "Too many wrong codes. This number is locked for 15 minutes.",
     "otpFailed": "Sign-in did not work. Please try again later.",
     "demoCode": "This demo sends no SMS: codes go to the code inbox, or to Telegram for configured numbers.",
-    "openInbox": "Open the code inbox"
+    "openInbox": "Open the code inbox",
+    "welcome": "Welcome back",
+    "welcomeLead": "Sign in to see your orders and collect points.",
+    "customerTab": "Customer",
+    "tabs": "Who is signing in",
+    "quote": "Good bread asks for time. We give it a whole night.",
+    "quoteBy": "The Scorns kitchen",
+    "photoAlt": "Hands kneading dough on a floured table"
   },
   "admin": {
     "title": "Back office",
@@ -239,7 +246,8 @@
       "addSoon": "Ordering opens in a later step",
       "contains": "Contains",
       "containsNothing": "No common allergens",
-      "count": "{count} items"
+      "count": "{count} items",
+      "filters": "Filters"
     },
     "product": {
       "back": "← Menu",
@@ -284,23 +292,132 @@
     },
     "home": {
       "eyebrow": "Artisan bakery · Da Nang",
-      "heroTitle": "Baked in small rounds",
-      "heroLead": "Real butter, slow-proofed dough, out of the oven every day. Collect it still warm at the counter, or let us bring it round.",
+      "heroTitle": "Claim it before it leaves the oven",
+      "heroLead": "Catch your favourite while it is still rising. We set it aside, you stroll in when the whole shop smells of butter.",
+      "seeOven": "See what is baking",
       "browse": "Browse the menu",
-      "featured": "Favourites",
-      "featuredLead": "A few things to try first.",
-      "viewAll": "See everything",
+      "heroNote": "Baked in Da Nang. Pick it up at our counter, or let us bring it round.",
+      "perks": {
+        "hold": {
+          "title": "Hold it early",
+          "text": "Reserve while the batch is still in the oven."
+        },
+        "collect": {
+          "title": "Counter or door",
+          "text": "Collect it warm, or have it delivered."
+        },
+        "waste": {
+          "title": "Nothing goes to waste",
+          "text": "Miss a pickup? It becomes a voucher."
+        }
+      },
       "ovenSoon": "Coming out soon",
       "ovenSoonLead": "Hold a portion before it leaves the oven.",
-      "chatSoon": "The AI helper arrives in a later step.",
-      "ovenOpen": "Open the live oven board"
+      "ovenNone": "No batch is waiting right now. Today’s board updates by itself.",
+      "ovenOpen": "Open the live oven board",
+      "featured": "What we pull from the oven",
+      "featuredLead": "Favourites we bake in small rounds. Save yours before someone else does.",
+      "viewAll": "See everything",
+      "story": {
+        "title": "Folded by hand, saved by name",
+        "lead": "From the first fold to your kitchen table, here is what happens to your pastry.",
+        "fold": {
+          "title": "Layer upon layer",
+          "text": "Each fold in thirds triples the butter layers.",
+          "alt": "Shaped croissants resting before baking"
+        },
+        "bake": {
+          "title": "Baked in rounds",
+          "text": "Small batches through the day, shown live on the oven board.",
+          "alt": "A tray of cinnamon buns just out of the oven"
+        },
+        "yours": {
+          "title": "Yours once paid",
+          "text": "Nobody else can take the one you saved.",
+          "alt": "A table of pastries and coffee"
+        }
+      },
+      "reviews": {
+        "title": "From our regulars",
+        "lead": "The people who know which batch to wait for.",
+        "sampleNote": "Illustrative reviews: the shop has not opened yet.",
+        "stars": "{count} out of 5 stars",
+        "one": {
+          "quote": "I hold two croissants on the way to work and they are still warm when I get there.",
+          "name": "Minh Anh",
+          "order": "Butter croissant, weekday mornings"
+        },
+        "two": {
+          "quote": "No more queueing only to find the tray empty. The board tells me what is left.",
+          "name": "Quốc Bảo",
+          "order": "Cinnamon roll, weekends"
+        },
+        "three": {
+          "quote": "The allergens are written up front, so choosing for my child is easy.",
+          "name": "Thu Hà",
+          "order": "Sourdough and fruit tart"
+        }
+      },
+      "faq": {
+        "title": "Good to know",
+        "lead": "Short answers about holding, paying and picking up.",
+        "hold": {
+          "q": "How long do you hold an unpaid order?",
+          "a": "{minutes} minutes. After that the portions go back on the board for the next person."
+        },
+        "early": {
+          "q": "When can I reserve from a batch?",
+          "a": "From {minutes} minutes before it is due out of the oven."
+        },
+        "miss": {
+          "q": "What if I cannot come to pick up?",
+          "a": "Call the shop. A missed pickup becomes a voucher worth the same amount, valid for {days} days."
+        },
+        "deliver": {
+          "q": "Do you deliver?",
+          "a": "Yes, inside our delivery area in Da Nang. You see the fee before you pay."
+        }
+      },
+      "closing": {
+        "title": "The next batch is rising",
+        "text": "Pick something from the board and it is yours when you arrive.",
+        "alt": "Almond croissants on a wooden tray"
+      },
+      "heroAlt": "Pastries and coffee laid out on a stone table",
+      "chatSoon": "The AI helper arrives in a later step."
     },
     "about": {
       "title": "About",
       "metaDescription": "Scorns is an artisan bakery in Da Nang.",
       "lead": "Scorns is a small bakery in Da Nang. We bake in small rounds so you always get something warm.",
       "p1": "We use real butter, slow-proofed dough and ingredients you can pronounce. Every item lists its allergens so you can choose with confidence.",
-      "p2": "This is sample copy for a learning project; the bakery's real story will replace it."
+      "p2": "This is sample copy for a learning project; the bakery's real story will replace it.",
+      "eyebrow": "Our bakery",
+      "quote": "We would rather sell out than sell yesterday’s bread.",
+      "quoteBy": "The Scorns kitchen",
+      "handTitle": "Shaped by hand",
+      "handText": "Dough is folded, rested and shaped in small amounts, so each tray gets the baker’s full attention.",
+      "timeTitle": "Given time",
+      "timeText": "A slow proof brings the flavour and the open crumb. Hurrying it shows in the first bite.",
+      "values": {
+        "real": {
+          "title": "Real ingredients",
+          "text": "Butter, flour, eggs: names you can say out loud."
+        },
+        "small": {
+          "title": "Small rounds",
+          "text": "Several batches a day instead of one big one at dawn."
+        },
+        "open": {
+          "title": "Allergens up front",
+          "text": "Every item lists what is inside before you order."
+        }
+      },
+      "counterAlt": "A bakery counter full of cakes and pastries",
+      "handsAlt": "Hands kneading dough on a floured table",
+      "breadAlt": "A crusty sourdough loaf on linen",
+      "cta": "Browse the menu",
+      "photo": "Photo"
     },
     "policies": {
       "title": "Policies",
@@ -320,7 +437,14 @@
       "hours": "Opening hours",
       "hoursValue": "Daily, {open} – {close}",
       "map": "Open the map",
-      "sample": "The address and hours are sample data."
+      "sample": "The address and hours are sample data.",
+      "lead": "Drop by the counter, or look up an order you have placed.",
+      "trackTitle": "Already ordered?",
+      "track": "Track an order",
+      "quote": "Come hungry. Leave with something warm.",
+      "seatsAlt": "Small café tables by the shop window",
+      "tartAlt": "A fruit tart with strawberries and blueberries",
+      "photo": "Photo"
     },
     "notFound": {
       "title": "Page not found",
@@ -563,7 +687,8 @@
       "SOLD_OUT": "Sold out",
       "CANCELLED": "Cancelled"
     },
-    "fresh": "Just out"
+    "fresh": "Just out",
+    "lastFew": "Last few"
   },
   "kitchen": {
     "title": "Kitchen screen",

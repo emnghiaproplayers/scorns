@@ -7,10 +7,15 @@ export function parseExcluded(value: string | undefined): Allergen[] {
 }
 
 /** The address of the menu with a filter: the same filter always has the same address. */
-export function menuHref(filter: { category?: string; exclude: Allergen[] }): string {
+export function menuHref(filter: {
+  category?: string;
+  exclude: Allergen[];
+  page?: number;
+}): string {
   const query = new URLSearchParams();
   if (filter.category) query.set('category', filter.category);
   if (filter.exclude.length) query.set('exclude', filter.exclude.join(','));
+  if (filter.page && filter.page > 1) query.set('page', String(filter.page));
   const text = query.toString();
   return text ? `/menu?${text}` : '/menu';
 }

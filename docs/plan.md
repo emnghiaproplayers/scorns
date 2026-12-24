@@ -352,6 +352,7 @@ Máy trạng thái của mẻ nướng: `docs/diagrams/12-state-bake-batch.md`. 
 1. **Mẻ nướng** (`BakeBatch`): `PLANNED → BAKING → OUT → SOLD_OUT` (hoặc `CANCELLED`).
    - `available = quantity − reservedQty − soldQty`.
    - **Chỉ giữ trước món hot.** Mỗi vị là một sản phẩm riêng; sản phẩm có `reservable = true` (matcha, bacon, bắp rang phô mai…) mới được tạo mẻ và cho khách giữ. Món thường (croissant bơ…) chỉ bán tại quầy, không cần giữ. Một đợt nướng 100 cái được tách thành nhiều mẻ, mỗi vị một mẻ.
+   - **Mẻ quá giờ.** Đã tới giờ ra lò mà mẻ còn *chưa bắt đầu nướng* thì không hiện cho khách và không giữ được; thợ bấm "Bắt đầu nướng" thì mẻ hiện lại.
    - `bakeMinutes` (phút nướng, ~20 với croissant) và `shelfLifeHours` (ngon nhất trong bao lâu) là thông tin của sản phẩm.
 2. **Cửa sổ giữ suất:** từ `publicReserveFrom` (mặc định ra lò − 60 phút). Khách hạng Vàng hoặc có vé giữ sớm được giữ từ `earlyReserveFrom` (sớm hơn 10 phút).
 3. **Khóa suất:** khi tạo đơn, API chạy *một câu* UPDATE có điều kiện:
@@ -613,7 +614,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
   - Dùng Motion (đã duyệt) và một phần Joly UI (mã MIT chép vào `components/ui`, chỉnh theo token). shadcn/ui vẫn là lõi vì Joly UI không có card, input, modal, bảng, phân trang.
   - Kiểm tra chung: đủ vi + en và cả hai theme (đạt độ tương phản); bật `prefers-reduced-motion` thì không còn chuyển động; chuyển trang và thêm vào giỏ không làm tải lại trang.
   - [x] **3.7a Nền:** tiếng Anh mặc định; bộ component mới (nút, thẻ, nhãn, ô nhập, modal, tab, bảng, phân trang, thông báo, skeleton); icon cho header và nút; hiệu ứng chuyển trang; trạng thái đang tải; màn mở đầu một lần mỗi phiên; texture giấy.
-  - [ ] **3.7b Trang khách:** trang chủ (cuộn tới đâu hiện tới đó, đánh giá minh họa), thực đơn lọc bên trái và 9 món mỗi trang, tủ bánh có nhãn/viền và thẻ "phồng" khi ra lò, giới thiệu, liên hệ, đăng nhập 70/30. Ảnh từ Unsplash của chủ dự án qua Cloudinary.
+  - [x] **3.7b Trang khách:** trang chủ (cuộn tới đâu hiện tới đó, đánh giá minh họa), thực đơn lọc bên trái và 9 món mỗi trang, tủ bánh có nhãn/viền và thẻ "phồng" khi ra lò, giới thiệu, liên hệ, đăng nhập 70/30. Ảnh từ Unsplash của chủ dự án và Wikimedia Commons qua Cloudinary. Kèm sửa lỗi: mẻ quá giờ mà chưa nướng không còn giữ được.
   - [ ] **3.7c Giỏ hàng:** bảng món 75% và thanh toán bên phải; chọn voucher dùng được thật (lấy trước một phần của 5.2); hiệu ứng thêm vào giỏ.
   - [ ] **3.7d Khu nhân viên:** khung admin khác khung nhân viên; đơn hàng thành 4 bảng gọn; nút thêm shipper mở modal; bếp chia tab; nút lịch mẻ bằng nhau; trang shipper.
   - [ ] **3.7e Phân trang** cho mọi danh sách dài (cả API).

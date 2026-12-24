@@ -44,3 +44,4 @@ draw.io version to the diagrams.net viewer.
 | 35 | [sequence-no-show-voucher](35-sequence-no-show-voucher.md) | Sequence, decision | Uncollected ready order becomes a no-show with a refund voucher; late payment rules |
 | 36 | [sequence-delivery](36-sequence-delivery.md) | Sequence | Delivery: quote, order, assign a shipper, picked up, delivered |
 | 37 | [activity-first-visit](37-activity-first-visit.md) | Activity | First visit: language, theme, opening, page transitions and loading |
+| 38 | [sequence-customer-pages](38-sequence-customer-pages.md) | Sequence | Menu filter and paging; late batches leave the oven board |

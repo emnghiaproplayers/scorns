@@ -22,7 +22,7 @@ export async function SiteHeader() {
       >
         {t('skip')}
       </a>
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 pr-32">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 pr-32">
         <Link href="/" className="inline-flex items-center gap-2 font-heading text-2xl">
           <Croissant className="size-7 text-ring" aria-hidden="true" />
           Scorns

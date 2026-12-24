@@ -39,7 +39,7 @@ test('the baker starts and takes out a batch, and the shop shows "just out" with
   await expect(shopCard.getByText('Sắp nướng')).toBeVisible();
 
   await kitchen.goto('/login');
-  await kitchen.getByRole('button', { name: 'Tôi là nhân viên' }).click();
+  await kitchen.getByRole('tab', { name: 'Tôi là nhân viên' }).click();
   await kitchen.getByLabel('Email').fill(baker.email);
   await kitchen.getByLabel('Mật khẩu').fill(baker.password);
   await kitchen.getByRole('button', { name: 'Đăng nhập', exact: true }).click();

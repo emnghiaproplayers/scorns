@@ -26,6 +26,21 @@ test.describe('menu', () => {
     expect(await page.evaluate(() => (window as unknown as { alive?: boolean }).alive)).toBe(true);
   });
 
+  test('shows nine products a page and the pages have their own address', async ({ page }) => {
+    await page.goto('/menu');
+    await expect(page.getByTestId('product-card')).toHaveCount(9);
+    const first = await page.getByTestId('product-card').getByRole('heading').first().textContent();
+    await page
+      .getByRole('navigation', { name: 'Phân trang' })
+      .getByRole('link', { name: '2' })
+      .click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(page.getByTestId('product-card')).toHaveCount(9);
+    await expect(page.getByTestId('product-card').getByRole('heading').first()).not.toHaveText(
+      first,
+    );
+  });
+
   test('a category narrows the list and "all" brings it back', async ({ page }) => {
     await page.goto('/menu');
     const all = await page.getByTestId('product-card').count();

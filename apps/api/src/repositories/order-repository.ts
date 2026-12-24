@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@scorns/db';
+import { isOverdue } from '@scorns/domain/bake-batch';
 import { transitionOrder } from '@scorns/domain/order';
 import { AppError } from '../utils/errors';
 
@@ -90,11 +91,15 @@ export function createOrderRepository(prisma: PrismaClient) {
             UPDATE bake_batch SET reserved_qty = reserved_qty + ${line.quantity}, updated_at = now()
             WHERE id = ${line.bakeBatchId}
               AND status IN ('PLANNED', 'BAKING', 'OUT')
+              AND (status <> 'PLANNED' OR scheduled_out_at > ${input.now})
               AND (CASE WHEN ${input.earlyAccess} THEN early_reserve_from ELSE public_reserve_from END) <= ${input.now}
               AND quantity - reserved_qty - sold_qty >= ${line.quantity}`;
             if (held === 0) {
               // Nothing was changed: say why, so the customer knows what to do.
               const opensAt = input.earlyAccess ? batch.earlyReserveFrom : batch.publicReserveFrom;
+              if (isOverdue(batch, input.now)) {
+                throw new AppError('BATCH_CLOSED', 409, 'This batch is running late');
+              }
               if (batch.status !== 'SOLD_OUT' && opensAt > input.now) {
                 throw new AppError('RESERVE_NOT_OPEN', 409, 'Holding opens later for this batch');
               }

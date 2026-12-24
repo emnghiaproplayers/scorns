@@ -117,6 +117,23 @@
   }
 }
 
+/* A batch just out of the oven: the card swells a little and glows, like dough puffing. */
+@keyframes puff {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-mustard) 55%, transparent);
+  }
+  45% {
+    transform: scale(1.015);
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+@utility animate-puff {
+  animation: puff 2.6s ease-in-out infinite;
+}
+
 /* A light sweeping across a button on hover, in the colour of its own text. */
 @utility btn-shine {
   &::after {
@@ -194,5 +211,15 @@
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+/* Scroll-reveal content must not stay hidden when scripts are off. */
+@media (scripting: none) {
+  [data-reveal] {
+    /* biome-ignore lint/complexity/noImportantStyles: has to beat the inline start style */
+    opacity: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: has to beat the inline start style */
+    transform: none !important;
   }
 }

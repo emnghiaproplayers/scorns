@@ -1,4 +1,4 @@
-import { availableQty } from '@scorns/domain/bake-batch';
+import { availableQty, isOverdue } from '@scorns/domain/bake-batch';
 import { type Clock, now } from '@scorns/domain/clock';
 import { vnDayRange } from '@scorns/domain/time';
 import type { ApiSources } from '@scorns/shared/api';
@@ -43,14 +43,18 @@ export function createCatalogService(
       const row = await repository.product(slug);
       if (!row) return null;
       // Today's batches that are coming or on the shelf, with how many portions are free.
-      const { start, end } = vnDayRange(clock());
-      const batches = (await bakes.onSaleForProduct(row.id, start, end)).map((batch) => ({
-        id: batch.id,
-        scheduledOutAt: batch.scheduledOutAt.toISOString(),
-        publicReserveFrom: batch.publicReserveFrom.toISOString(),
-        status: batch.status,
-        available: availableQty(batch),
-      }));
+      const at = clock();
+      const { start, end } = vnDayRange(at);
+      const onSale = await bakes.onSaleForProduct(row.id, start, end);
+      const batches = onSale
+        .filter((batch) => !isOverdue(batch, at))
+        .map((batch) => ({
+          id: batch.id,
+          scheduledOutAt: batch.scheduledOutAt.toISOString(),
+          publicReserveFrom: batch.publicReserveFrom.toISOString(),
+          status: batch.status,
+          available: availableQty(batch),
+        }));
       return productDetailSchema.parse({ ...toProduct(row), batches });
     },
   };

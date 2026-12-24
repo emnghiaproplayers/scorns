@@ -70,7 +70,7 @@ export function payOrder(code: string, amountVnd: number) {
 
 export async function signInStaff(page: Page, account: { email: string; password: string }) {
   await page.goto('/login');
-  await page.getByRole('button', { name: 'Tôi là nhân viên' }).click();
+  await page.getByRole('tab', { name: 'Tôi là nhân viên' }).click();
   await page.getByLabel('Email').fill(account.email);
   await page.getByLabel('Mật khẩu').fill(account.password);
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();

@@ -7,7 +7,7 @@ export async function SiteFooter() {
   const t = await getTranslations('shop.nav');
   return (
     <footer className="mt-16 border-t py-8 text-muted-foreground text-sm">
-      <div className="mx-auto flex max-w-5xl flex-wrap gap-x-6 gap-y-2 px-4">
+      <div className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4">
         <span>
           © {new Date().getFullYear()} {shopInfo.name}
         </span>

@@ -55,6 +55,14 @@ export function isBatchOnSale(status: BatchStatus): boolean {
   return status === 'PLANNED' || status === 'BAKING' || status === 'OUT';
 }
 
+/**
+ * A batch that should be out by now and never went into the oven. It is not offered to customers:
+ * nobody can say when it will be ready. Starting it (BAKING) puts it back on sale.
+ */
+export function isOverdue(batch: { status: BatchStatus; scheduledOutAt: Date }, at: Date): boolean {
+  return batch.status === 'PLANNED' && at.getTime() >= batch.scheduledOutAt.getTime();
+}
+
 /** Whether a customer may hold portions yet. Members with early access open ten minutes sooner. */
 export function isReserveOpen(
   batch: { publicReserveFrom: Date; earlyReserveFrom: Date },
