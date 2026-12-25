@@ -175,10 +175,7 @@ export function createOrderRepository(prisma: PrismaClient) {
             data: {
               status: 'PAID',
               holdExpiresAt: null,
-              pickupDeadline: pickupDeadlineFor(
-                order.fulfillment,
-                batches,
-              ),
+              pickupDeadline: pickupDeadlineFor(order.fulfillment, batches),
             },
             include,
           });

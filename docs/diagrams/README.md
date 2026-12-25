@@ -45,3 +45,4 @@ draw.io version to the diagrams.net viewer.
 | 36 | [sequence-delivery](36-sequence-delivery.md) | Sequence | Delivery: quote, order, assign a shipper, picked up, delivered |
 | 37 | [activity-first-visit](37-activity-first-visit.md) | Activity | First visit: language, theme, opening, page transitions and loading |
 | 38 | [sequence-customer-pages](38-sequence-customer-pages.md) | Sequence | Menu filter and paging; late batches leave the oven board |
+| 39 | [sequence-voucher-checkout](39-sequence-voucher-checkout.md) | Sequence | Paying with a voucher: taken, released, remainder, fully covered order |

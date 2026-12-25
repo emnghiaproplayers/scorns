@@ -85,7 +85,9 @@ function fakeRepository(batches: Batch[]) {
         }
         input.checkRequestedAt(new Date('2026-12-16T08:30:00Z'));
         const voucher = input.voucherCode
-          ? vouchers.find((v) => v.code === input.voucherCode && v.userId === input.userId && !v.used)
+          ? vouchers.find(
+              (v) => v.code === input.voucherCode && v.userId === input.userId && !v.used,
+            )
           : undefined;
         if (input.voucherCode && !voucher) {
           throw new AppError('VOUCHER_UNAVAILABLE', 409, 'no');

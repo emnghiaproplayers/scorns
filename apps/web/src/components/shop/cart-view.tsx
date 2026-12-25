@@ -1,22 +1,26 @@
 'use client';
 
 import { formatVnd } from '@scorns/domain/money';
-import { MAX_PER_BATCH } from '@scorns/domain/order';
+import { MAX_PER_BATCH, orderTotals } from '@scorns/domain/order';
 import { formatVnTime, fromVnLocal, isRequestedTimeAllowed, vnDateKey } from '@scorns/domain/time';
 import type { OrderInput } from '@scorns/shared/orders';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { Croissant, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Croissant, ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { CartLines } from '@/components/shop/cart-lines';
 import { type AddressDraft, DeliveryFields, emptyAddress } from '@/components/shop/delivery-fields';
 import { GuestCheckout } from '@/components/shop/guest-checkout';
+import { VoucherSelect } from '@/components/shop/voucher-select';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/field';
 import { ApiError } from '@/services/admin-catalog';
-import { clearCart, setCartQuantity, useCart } from '@/services/cart';
+import { clearCart, useCart } from '@/services/cart';
 import { fetchDeliveryQuote } from '@/services/delivery';
-import { createOrder } from '@/services/orders';
+import { createOrder, fetchMyVouchers } from '@/services/orders';
+import { formatDay } from '@/utils/format-date';
 
 const errorKey: Record<string, string> = {
   SOLD_OUT: 'soldOut',
@@ -29,6 +33,7 @@ const errorKey: Record<string, string> = {
   INVALID_PHONE: 'phone',
   BAD_TIME: 'time',
   DELIVERY_OFF: 'deliveryOff',
+  VOUCHER_UNAVAILABLE: 'voucher',
 };
 
 export function CartView({ phoneEnabled }: { phoneEnabled: boolean }) {
@@ -38,7 +43,6 @@ export function CartView({ phoneEnabled }: { phoneEnabled: boolean }) {
   const lines = useCart();
   const [error, setError] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
-  const subtotal = lines.reduce((sum, line) => sum + line.unitPriceVnd * line.quantity, 0);
   const [delivering, setDelivering] = useState(false);
   const [address, setAddress] = useState<AddressDraft>(emptyAddress);
   const [time, setTime] = useState('');
@@ -48,6 +52,13 @@ export function CartView({ phoneEnabled }: { phoneEnabled: boolean }) {
     enabled: delivering && address.point !== null,
   });
   const fee = delivering ? (quote.data?.feeVnd ?? null) : null;
+  const queryClient = useQueryClient();
+  const [voucherCode, setVoucherCode] = useState('');
+  const vouchers = useQuery({ queryKey: ['vouchers'], queryFn: fetchMyVouchers, retry: 1 });
+  // Only a voucher that is still in the list counts: one used in another tab drops out by itself.
+  const voucher = vouchers.data?.find((item) => item.code === voucherCode);
+  // The same sum the server does, so the preview matches the order.
+  const money = orderTotals(lines, fee ?? 0, voucher?.valueVnd ?? 0);
   const lastOut = new Date(
     Math.max(0, ...lines.map((line) => new Date(line.scheduledOutAt).getTime())),
   );
@@ -57,6 +68,7 @@ export function CartView({ phoneEnabled }: { phoneEnabled: boolean }) {
     const input: OrderInput = {
       items: lines.map((line) => ({ bakeBatchId: line.bakeBatchId, quantity: line.quantity })),
     };
+    if (voucher) input.voucherCode = voucher.code;
     if (time) {
       const requested = fromVnLocal(vnDateKey(lastOut), time);
       if (!requested || !isRequestedTimeAllowed(requested, lastOut, new Date())) {
@@ -89,6 +101,7 @@ export function CartView({ phoneEnabled }: { phoneEnabled: boolean }) {
   const hold = useMutation({
     mutationFn: createOrder,
     onSuccess: (order) => {
+      queryClient.invalidateQueries({ queryKey: ['vouchers'] });
       clearCart();
       router.push(`/orders/${order.id}`);
     },
@@ -100,6 +113,9 @@ export function CartView({ phoneEnabled }: { phoneEnabled: boolean }) {
         return;
       }
       const code = failure instanceof ApiError ? failure.code : '';
+      if (code === 'VOUCHER_UNAVAILABLE') {
+        queryClient.invalidateQueries({ queryKey: ['vouchers'] });
+      }
       const key = errorKey[code] ?? 'failed';
       setError(t(`error.${key}`, { max: MAX_PER_BATCH }));
     },
@@ -120,60 +136,32 @@ export function CartView({ phoneEnabled }: { phoneEnabled: boolean }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <ul className="flex flex-col gap-3" data-testid="cart-lines">
-        {lines.map((line) => (
-          <li
-            key={line.bakeBatchId}
-            className="flex flex-wrap items-center gap-3 rounded-md border bg-card p-3"
-          >
-            <div className="min-w-0 flex-1">
-              <p className="font-medium">{line.productName[locale]}</p>
-              <p className="text-muted-foreground text-sm">
-                {t('batchAt', { time: formatVnTime(new Date(line.scheduledOutAt)) })} ·{' '}
-                {formatVnd(line.unitPriceVnd)}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                aria-label={t('less')}
-                onClick={() => setCartQuantity(line.bakeBatchId, line.quantity - 1)}
-              >
-                <Minus aria-hidden="true" />
-              </Button>
-              <span className="w-6 text-center tabular-nums" aria-live="polite">
-                {line.quantity}
-              </span>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                aria-label={t('more')}
-                disabled={line.quantity >= MAX_PER_BATCH}
-                onClick={() => setCartQuantity(line.bakeBatchId, line.quantity + 1)}
-              >
-                <Plus aria-hidden="true" />
-              </Button>
-            </div>
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
-              aria-label={t('remove')}
-              title={t('remove')}
-              onClick={() => setCartQuantity(line.bakeBatchId, 0)}
-            >
-              <Trash2 aria-hidden="true" />
-            </Button>
-          </li>
-        ))}
-      </ul>
-      <fieldset className="flex flex-col gap-3 rounded-md border bg-card p-3">
-        <legend className="px-1 font-medium">{t('receive')}</legend>
-        <div className="flex flex-wrap gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(19rem,2fr)]">
+      <div className="flex flex-col gap-4">
+        <CartLines lines={lines} />
+        <p className="text-muted-foreground text-sm">{t('note', { max: MAX_PER_BATCH })}</p>
+        {delivering && (
+          // The address and the map need the room of the wide column.
+          <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-soft">
+            <DeliveryFields
+              value={address}
+              onChange={setAddress}
+              quote={quote.data ?? null}
+              quoting={quote.isFetching}
+            />
+          </div>
+        )}
+      </div>
+
+      <section
+        aria-labelledby="checkout"
+        className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-soft lg:sticky lg:top-20"
+      >
+        <h2 id="checkout" className="text-2xl">
+          {t('checkout')}
+        </h2>
+        <fieldset className="flex flex-col">
+          <legend className="font-medium">{t('receive')}</legend>
           {[false, true].map((choice) => (
             <label key={String(choice)} className="flex min-h-11 items-center gap-2">
               <input
@@ -185,67 +173,78 @@ export function CartView({ phoneEnabled }: { phoneEnabled: boolean }) {
               {t(choice ? 'byDelivery' : 'byPickup')}
             </label>
           ))}
-        </div>
-        {delivering && (
-          <DeliveryFields
-            value={address}
-            onChange={setAddress}
-            quote={quote.data ?? null}
-            quoting={quote.isFetching}
-          />
-        )}
-        <label className="flex flex-col gap-1">
-          {t(delivering ? 'timeDelivery' : 'timePickup')}
-          <input
+        </fieldset>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="cart-time">{t(delivering ? 'timeDelivery' : 'timePickup')}</label>
+          <Input
+            id="cart-time"
             type="time"
-            className="h-11 w-40 rounded-md border bg-card px-3"
             value={time}
             onChange={(event) => setTime(event.target.value)}
           />
           <span className="text-muted-foreground text-sm">
             {t(delivering ? 'timeHintDelivery' : 'timeHintPickup', {
               time: formatVnTime(lastOut),
-              date: vnDateKey(lastOut),
+              date: formatDay(lastOut, locale),
             })}
           </span>
-        </label>
-      </fieldset>
-      <dl className="grid grid-cols-[auto_auto] justify-start gap-x-6 gap-y-1">
-        <dt className="text-muted-foreground">{t('total')}</dt>
-        <dd>{formatVnd(subtotal)}</dd>
-        {delivering && (
-          <>
-            <dt className="text-muted-foreground">{t('shipping')}</dt>
-            <dd>{fee === null ? '—' : formatVnd(fee)}</dd>
-          </>
-        )}
-        <dt className="text-xl">{t('grandTotal')}</dt>
-        <dd className="font-semibold text-xl" data-testid="cart-total">
-          {formatVnd(subtotal + (fee ?? 0))}
-        </dd>
-      </dl>
-      <p className="text-muted-foreground text-sm">{t('note', { max: MAX_PER_BATCH })}</p>
-      {error && (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      )}
-      {asking && (
-        <GuestCheckout
-          initialName={address.contactName}
-          onClose={() => setAsking(false)}
-          onSignedIn={() => {
-            setAsking(false);
-            submit();
-          }}
+        </div>
+        <VoucherSelect
+          vouchers={vouchers.data ?? null}
+          value={voucher?.code ?? ''}
+          onChange={setVoucherCode}
         />
-      )}
-      <div>
+        <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 border-t pt-3 tabular-nums">
+          <dt className="text-muted-foreground">{t('total')}</dt>
+          <dd className="text-right">{formatVnd(money.subtotalVnd)}</dd>
+          {delivering && (
+            <>
+              <dt className="text-muted-foreground">{t('shipping')}</dt>
+              <dd className="text-right">{fee === null ? '—' : formatVnd(fee)}</dd>
+            </>
+          )}
+          {voucher && (
+            <>
+              <dt className="text-muted-foreground">{t('discount')}</dt>
+              <dd className="text-right text-success" data-testid="cart-discount">
+                −{formatVnd(money.discountVnd)}
+              </dd>
+            </>
+          )}
+          <dt className="text-xl">{t('grandTotal')}</dt>
+          <dd className="text-right font-semibold text-xl" data-testid="cart-total">
+            {formatVnd(money.totalVnd)}
+          </dd>
+        </dl>
+        {voucher && money.totalVnd === 0 && (
+          <p className="text-muted-foreground text-sm">{t('voucher.covers')}</p>
+        )}
+        {voucher && voucher.valueVnd > money.discountVnd && (
+          <p className="text-muted-foreground text-sm">
+            {t('voucher.rest', { value: formatVnd(voucher.valueVnd - money.discountVnd) })}
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="text-destructive">
+            {error}
+          </p>
+        )}
+        {asking && (
+          <GuestCheckout
+            initialName={address.contactName}
+            onClose={() => setAsking(false)}
+            onSignedIn={() => {
+              setAsking(false);
+              queryClient.invalidateQueries({ queryKey: ['vouchers'] });
+              submit();
+            }}
+          />
+        )}
         <Button type="button" disabled={hold.isPending} onClick={submit}>
           <ShoppingBag aria-hidden="true" />
           {hold.isPending ? t('holding') : t('hold')}
         </Button>
-      </div>
+      </section>
     </div>
   );
 }

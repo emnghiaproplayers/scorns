@@ -11,7 +11,7 @@
     "muted-foreground": "#5A4636",
     "destructive": "#9E3B2A",
     "destructive-foreground": "#F6EEDC",
-    "success": "#5E6E45",
+    "success": "#2F7A37",
     "info": "#46667A",
     "border": "#D9C6A5",
     "ring": "#8C5A35"
@@ -28,7 +28,7 @@
     "muted-foreground": "#D9C6A5",
     "destructive": "#F08A76",
     "destructive-foreground": "#211812",
-    "success": "#A9BE85",
+    "success": "#8FD18B",
     "info": "#9DC0D6",
     "border": "#5A4636",
     "ring": "#D4A24C"

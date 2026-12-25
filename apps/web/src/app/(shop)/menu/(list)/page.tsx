@@ -65,7 +65,7 @@ export default async function MenuPage({
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <nav
           aria-label={t('menu.filters')}
-          className="flex min-w-0 flex-col gap-5 rounded-2xl border bg-card p-4 shadow-soft lg:sticky lg:top-4"
+          className="flex min-w-0 flex-col gap-5 rounded-2xl border bg-card p-4 shadow-soft lg:sticky lg:top-20"
         >
           <p className="flex items-center gap-2 font-heading text-xl">
             <ListFilter className="size-5 text-ring" aria-hidden="true" />

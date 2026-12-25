@@ -108,6 +108,7 @@ export default async function ProductPage({ params }: Props) {
                         productName={product.name}
                         unitPriceVnd={product.priceVnd}
                         scheduledOutAt={batch.scheduledOutAt}
+                        imageUrl={product.imageUrls[0] ?? null}
                         available={batch.available}
                         opensAt={batch.publicReserveFrom}
                       />

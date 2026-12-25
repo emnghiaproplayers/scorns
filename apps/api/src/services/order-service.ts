@@ -157,8 +157,7 @@ export function createOrderService(
             checkRequestedAt,
             delivery: delivery?.record ?? null,
             voucherCode: input.voucherCode ?? null,
-            totals: (priced, voucherVnd) =>
-              orderTotals(priced, delivery?.feeVnd ?? 0, voucherVnd),
+            totals: (priced, voucherVnd) => orderTotals(priced, delivery?.feeVnd ?? 0, voucherVnd),
           });
           extras.onCreated?.(order.id);
           return toOrder(order, extras);

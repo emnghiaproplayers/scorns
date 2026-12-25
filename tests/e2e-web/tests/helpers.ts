@@ -20,6 +20,9 @@ export const createBatch = (): { batchId: string; time: string } =>
 export const cleanBatch = (batchId: string, phone: string) =>
   script('clean', batchId, `+84${phone.slice(1)}`);
 
+export const giveVoucher = (phone: string, valueVnd: number) =>
+  script('voucher', `+84${phone.slice(1)}`, String(valueVnd));
+
 /** Puts one portion of the batch in the cart and opens the cart. */
 export async function addBatchToCart(page: Page, batchTime: string) {
   // The product page may be cached for a few seconds: reload until the new batch shows.

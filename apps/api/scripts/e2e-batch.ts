@@ -2,6 +2,7 @@
 // Run against the development database only:
 //   create [PLANNED|BAKING]   one batch (default BAKING)
 //   clean <batchId> [+84phone]   remove it, its orders and the phone account
+//   voucher +84phone value     give that phone account a voucher
 //   baker                      a throwaway baker account; prints its email and password
 //   clean-baker                remove it
 //   admin                      a throwaway admin account; prints its email and password
@@ -53,6 +54,17 @@ if (action === 'baker') {
   await prisma.user.deleteMany({ where: { email: { in: [ADMIN_EMAIL, SHIPPER_EMAIL] } } });
 } else if (action === 'clean-baker') {
   await prisma.user.deleteMany({ where: { email: BAKER_EMAIL } });
+} else if (action === 'voucher' && batchId) {
+  // Here the first argument is the phone of the account that gets a voucher worth `phone` VND.
+  const user = await prisma.user.findFirstOrThrow({ where: { phoneNumber: batchId } });
+  await prisma.voucher.create({
+    data: {
+      code: `E2E${Date.now()}`,
+      userId: user.id,
+      valueVnd: Number(phone),
+      expiresAt: new Date(Date.now() + 86_400_000),
+    },
+  });
 } else if (action === 'create') {
   const branch = await prisma.branch.findFirstOrThrow({ orderBy: { createdAt: 'asc' } });
   const product = await prisma.product.findFirstOrThrow({
@@ -77,7 +89,10 @@ if (action === 'baker') {
   const orders = { items: { some: { bakeBatchId: batchId } } };
   // A paid order keeps its payment and any voucher from being removed by accident: remove them first.
   await prisma.payment.deleteMany({ where: { order: orders } });
-  await prisma.voucher.deleteMany({ where: { sourceOrder: orders } });
+  await prisma.order.updateMany({ where: orders, data: { usedVoucherId: null } });
+  await prisma.voucher.deleteMany({
+    where: { OR: [{ sourceOrder: orders }, ...(phone ? [{ user: { phoneNumber: phone } }] : [])] },
+  });
   await prisma.order.deleteMany({ where: orders });
   await prisma.bakeBatch.deleteMany({ where: { id: batchId } });
   if (phone) await prisma.user.deleteMany({ where: { phoneNumber: phone } });

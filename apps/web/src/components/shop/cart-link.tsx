@@ -4,6 +4,7 @@ import { ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCart } from '@/services/cart';
+import { CART_TARGET } from '@/utils/fly-to-cart';
 
 /** "Cart (3)" in the header; the count is the number of portions held in this browser's cart. */
 export function CartLink() {
@@ -13,6 +14,7 @@ export function CartLink() {
   return (
     <Link
       href="/cart"
+      {...{ [CART_TARGET]: '' }}
       aria-label={label}
       title={label}
       className="relative grid size-11 place-items-center rounded-lg hover:bg-muted/60"
@@ -23,7 +25,7 @@ export function CartLink() {
         <span
           key={count}
           aria-hidden="true"
-          className="absolute top-0.5 right-0.5 grid h-5 min-w-5 animate-pop place-items-center rounded-full bg-primary px-1 font-semibold text-primary-foreground text-xs tabular-nums"
+          className="absolute top-0.5 right-0.5 grid h-5 min-w-5 animate-bump place-items-center rounded-full bg-primary px-1 font-semibold text-primary-foreground text-xs tabular-nums"
         >
           {count}
         </span>

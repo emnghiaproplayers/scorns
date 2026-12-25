@@ -10,6 +10,8 @@ export type CartLine = {
   productName: LocalizedText;
   unitPriceVnd: number;
   scheduledOutAt: string;
+  /** Missing on carts saved before photos were shown. */
+  imageUrl?: string | null;
   quantity: number;
 };
 

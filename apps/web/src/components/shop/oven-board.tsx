@@ -223,6 +223,7 @@ export function OvenBoard({ apiOrigin }: { apiOrigin: string }) {
                     productName={batch.productName}
                     unitPriceVnd={batch.unitPriceVnd}
                     scheduledOutAt={batch.scheduledOutAt}
+                    imageUrl={batch.imageUrl}
                     available={batch.available}
                     opensAt={batch.publicReserveFrom}
                   />
