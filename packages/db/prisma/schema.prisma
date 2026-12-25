@@ -346,21 +346,26 @@ model Order {
   /// Portions are held until this moment while the customer pays.
   holdExpiresAt  DateTime?    @map("hold_expires_at")
   pickupDeadline DateTime?    @map("pickup_deadline")
+  /// The voucher paying part (or all) of this order; `discountVnd` says how much of it.
+  usedVoucherId  String?      @map("used_voucher_id")
   /// When the customer asked to collect or receive it; empty means as soon as it is out.
   requestedAt    DateTime?    @map("requested_at")
   createdAt      DateTime     @default(now()) @map("created_at")
   updatedAt      DateTime     @updatedAt @map("updated_at")
 
-  branch   Branch               @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  user     User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
-  items    OrderItem[]
-  history  OrderStatusHistory[]
-  payments Payment[]
-  voucher  Voucher?
-  delivery Delivery?
+  branch      Branch               @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items       OrderItem[]
+  history     OrderStatusHistory[]
+  payments    Payment[]
+  /// Earned by this order: the refund when it was cancelled or not collected.
+  voucher     Voucher?             @relation("VoucherSource")
+  usedVoucher Voucher?             @relation("VoucherUse", fields: [usedVoucherId], references: [id], onDelete: Restrict)
+  delivery    Delivery?
 
   @@index([userId, createdAt])
   @@index([branchId, status])
+  @@index([usedVoucherId])
   @@map("order")
 }
 
@@ -427,7 +432,7 @@ model WebhookEvent {
   @@map("webhook_event")
 }
 
-/// Credit given to a customer: for now only the refund for a ready order nobody collected.
+/// Credit given to a customer: the refund for a paid order, and what is left after using one.
 model Voucher {
   id            String    @id @default(cuid())
   /// What the customer types at checkout; short and hard to guess.
@@ -435,13 +440,16 @@ model Voucher {
   userId        String    @map("user_id")
   valueVnd      Int       @map("value_vnd")
   expiresAt     DateTime  @map("expires_at")
+  /// Set while an order holds it; cleared again if that order's hold runs out unpaid.
   usedAt        DateTime? @map("used_at")
   /// The no-show order that earned it. Unique: one order can never pay out twice.
   sourceOrderId String?   @unique @map("source_order_id")
   createdAt     DateTime  @default(now()) @map("created_at")
 
-  user        User   @relation(fields: [userId], references: [id], onDelete: Restrict)
-  sourceOrder Order? @relation(fields: [sourceOrderId], references: [id], onDelete: Restrict)
+  user        User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  sourceOrder Order?  @relation("VoucherSource", fields: [sourceOrderId], references: [id], onDelete: Restrict)
+  /// Expired orders keep pointing here, so there can be more than one.
+  usedBy      Order[] @relation("VoucherUse")
 
   @@index([userId, expiresAt])
   @@map("voucher")
@@ -474,25 +482,25 @@ model DeliveryZone {
 
 /// One delivery order: where it goes, who carries it, and when each step happened.
 model Delivery {
-  id           String         @id @default(cuid())
-  orderId      String         @unique @map("order_id")
-  status       DeliveryStatus @default(PENDING)
-  shipperId    String?        @map("shipper_id")
+  id            String         @id @default(cuid())
+  orderId       String         @unique @map("order_id")
+  status        DeliveryStatus @default(PENDING)
+  shipperId     String?        @map("shipper_id")
   /// Address as the customer typed it, kept as it was when ordering.
-  addressText  String         @map("address_text")
-  lat          Float
-  lng          Float
-  distanceKm   Float          @map("distance_km")
-  contactName  String         @map("contact_name")
-  contactPhone String         @map("contact_phone")
-  note         String?
+  addressText   String         @map("address_text")
+  lat           Float
+  lng           Float
+  distanceKm    Float          @map("distance_km")
+  contactName   String         @map("contact_name")
+  contactPhone  String         @map("contact_phone")
+  note          String?
   /// What the shipper wrote when handing it over.
-  deliveredNote String?       @map("delivered_note")
-  assignedAt   DateTime?      @map("assigned_at")
-  pickedUpAt   DateTime?      @map("picked_up_at")
-  deliveredAt  DateTime?      @map("delivered_at")
-  createdAt    DateTime       @default(now()) @map("created_at")
-  updatedAt    DateTime       @updatedAt @map("updated_at")
+  deliveredNote String?        @map("delivered_note")
+  assignedAt    DateTime?      @map("assigned_at")
+  pickedUpAt    DateTime?      @map("picked_up_at")
+  deliveredAt   DateTime?      @map("delivered_at")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
 
   order   Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
   shipper User? @relation("Shipper", fields: [shipperId], references: [id], onDelete: SetNull)

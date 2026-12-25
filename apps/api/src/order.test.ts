@@ -43,6 +43,10 @@ type StoredOrder = {
  */
 function fakeRepository(batches: Batch[]) {
   const orders: StoredOrder[] = [];
+  const vouchers = [
+    { code: 'VSMALL', userId: 'mai', valueVnd: 20_000, used: false },
+    { code: 'VBIG', userId: 'mai', valueVnd: 500_000, used: false },
+  ];
   const byId = new Map(batches.map((batch) => [batch.id, batch]));
   const repository = {
     expireDue: async (at: Date) => {
@@ -80,6 +84,13 @@ function fakeRepository(batches: Batch[]) {
           priced.push({ unitPriceVnd: 58_000, quantity: line.quantity, bakeBatchId: batch.id });
         }
         input.checkRequestedAt(new Date('2026-12-16T08:30:00Z'));
+        const voucher = input.voucherCode
+          ? vouchers.find((v) => v.code === input.voucherCode && v.userId === input.userId && !v.used)
+          : undefined;
+        if (input.voucherCode && !voucher) {
+          throw new AppError('VOUCHER_UNAVAILABLE', 409, 'no');
+        }
+        if (voucher) voucher.used = true;
         const order: StoredOrder = {
           id: `o${orders.length + 1}`,
           code: input.code,
@@ -93,7 +104,7 @@ function fakeRepository(batches: Batch[]) {
             product: { slug: 'matcha-croissant' },
             batch: { scheduledOutAt: new Date('2026-12-16T08:30:00Z') },
           })),
-          ...input.totals(priced),
+          ...input.totals(priced, voucher?.valueVnd ?? 0),
           holdExpiresAt: input.holdExpiresAt,
           createdAt: input.now,
           fulfillment: input.delivery ? 'DELIVERY' : 'PICKUP',
@@ -108,6 +119,10 @@ function fakeRepository(batches: Batch[]) {
         throw error;
       }
     },
+    vouchers: async (userId: string) =>
+      vouchers
+        .filter((v) => v.userId === userId && !v.used)
+        .map((v) => ({ ...v, expiresAt: new Date('2027-01-01T00:00:00Z') })),
     forUser: async (userId: string, id: string) =>
       orders.find((order) => order.id === id && order.userId === userId) ?? null,
     listForUser: async (userId: string) => orders.filter((order) => order.userId === userId),
@@ -309,6 +324,49 @@ describe('reading orders', () => {
 
     const list = orderListSchema.parse(await (await send('/orders', 'ann')).json());
     expect(list.items.map((order) => order.id)).toEqual([mine.id]);
+  });
+});
+
+describe('paying with a voucher', () => {
+  const withVoucher = (voucherCode: string) => ({ ...want('b1', 1), voucherCode });
+
+  it('lists my usable vouchers, only mine', async () => {
+    const { send } = setup([open('b1')]);
+    expect((await send('/vouchers', null)).status).toBe(401);
+    const mine = (await (await send('/vouchers', 'mai')).json()) as { items: { code: string }[] };
+    expect(mine.items.map((voucher) => voucher.code)).toEqual(['VSMALL', 'VBIG']);
+    expect(await (await send('/vouchers', 'ann')).json()).toEqual({ items: [] });
+  });
+
+  it('takes the voucher off the price', async () => {
+    const { send } = setup([open('b1')]);
+    const response = await send('/orders', 'mai', 'POST', withVoucher('VSMALL'));
+    expect(orderSchema.parse(await response.json())).toMatchObject({
+      subtotalVnd: 58_000,
+      discountVnd: 20_000,
+      totalVnd: 38_000,
+    });
+  });
+
+  it('never goes below zero when the voucher is worth more', async () => {
+    const { send } = setup([open('b1')]);
+    const response = await send('/orders', 'mai', 'POST', withVoucher('VBIG'));
+    expect(orderSchema.parse(await response.json())).toMatchObject({
+      discountVnd: 58_000,
+      totalVnd: 0,
+    });
+  });
+
+  it('refuses a voucher that is someone else’s or already used, and holds nothing', async () => {
+    const { send, batches } = setup([open('b1')]);
+    const theirs = await send('/orders', 'ann', 'POST', withVoucher('VSMALL'));
+    expect(theirs.status).toBe(409);
+    expect(await theirs.json()).toMatchObject({ error: { code: 'VOUCHER_UNAVAILABLE' } });
+    expect(batches[0]?.reservedQty).toBe(0);
+
+    await send('/orders', 'mai', 'POST', withVoucher('VSMALL'));
+    expect((await send('/orders', 'mai', 'POST', withVoucher('VSMALL'))).status).toBe(409);
+    expect(batches[0]?.reservedQty).toBe(1);
   });
 });
 

@@ -1,8 +1,7 @@
 import type { PrismaClient } from '@scorns/db';
 import { transitionOrder } from '@scorns/domain/order';
-
-/** Portions are kept this long after the batch is due, for the customer to pick them up. */
-export const PICKUP_GRACE_MINUTES = 30;
+import { pickupDeadlineFor } from './paid-order';
+import { issueRemainder, takeVoucher } from './voucher-ledger';
 
 export type Settlement =
   | 'duplicate'
@@ -74,44 +73,46 @@ export function createPaymentRepository(prisma: PrismaClient) {
                     AND quantity - reserved_qty - sold_qty >= ${item.quantity}`;
                 if (held === 0) next = 'NEEDS_REFUND';
               }
+              // The voucher went back too; the customer only paid the rest, so it must still be free.
+              if (
+                order.usedVoucherId &&
+                !(await takeVoucher(tx, order.usedVoucherId, order.userId, input.now))
+              ) {
+                next = 'NEEDS_REFUND';
+              }
               if (next === 'NEEDS_REFUND') {
                 // Give back whatever this loop did take; the order is not going ahead.
-                throw new NoStockLeft();
+                throw new CannotRevive();
               }
             }
 
             const history = transitionOrder(order.status, next);
-            const due = Math.max(
-              ...order.items.map((item) =>
-                (item.batch.outAt ?? item.batch.scheduledOutAt).getTime(),
-              ),
-            );
             const moved = await tx.order.updateMany({
               where: { id: order.id, status: order.status },
               data: {
                 status: next,
                 holdExpiresAt: null,
-                // Only an order the customer collects has a time to collect it by.
-                pickupDeadline:
-                  order.fulfillment === 'DELIVERY'
-                    ? null
-                    : new Date(due + PICKUP_GRACE_MINUTES * 60_000),
+                pickupDeadline: pickupDeadlineFor(
+                  order.fulfillment,
+                  order.items.map((item) => item.batch),
+                ),
               },
             });
             if (moved.count === 0) return done('already-settled');
             await tx.orderStatusHistory.create({ data: { orderId: order.id, ...history } });
+            await issueRemainder(tx, order);
             return done('paid');
           },
           { maxWait: 15_000, timeout: 20_000 },
         );
       } catch (error) {
         if (isUniqueClash(error)) return { outcome: 'duplicate', orderId: null };
-        if (error instanceof NoStockLeft) return this.flagRefund(input);
+        if (error instanceof CannotRevive) return this.flagRefund(input);
         throw error;
       }
     },
 
-    /** Late money and no portions left: keep the money on record and ask staff to refund it. */
+    /** Late money and no portions (or no voucher) left: keep the money on record and ask staff to refund it. */
     async flagRefund(input: ReceivedPayment) {
       return prisma.$transaction(async (tx) => {
         await tx.webhookEvent.create({
@@ -141,6 +142,6 @@ export function createPaymentRepository(prisma: PrismaClient) {
   };
 }
 
-class NoStockLeft extends Error {}
+class CannotRevive extends Error {}
 
 export type PaymentRepository = Pick<ReturnType<typeof createPaymentRepository>, 'settle'>;

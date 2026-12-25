@@ -63,7 +63,7 @@ function setup(on = true) {
     },
     adminBakes: { list: unavailable, create: unavailable, update: unavailable, act: unavailable },
     adminOrders: { list: unavailable, get: unavailable, act: unavailable },
-    orders: { create: unavailable, get: unavailable, list: unavailable },
+    orders: { create: unavailable, get: unavailable, list: unavailable, vouchers: unavailable },
     paymentWebhook: on
       ? createPaymentWebhook(
           provider,

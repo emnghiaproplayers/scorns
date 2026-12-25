@@ -156,7 +156,9 @@ export function createOrderService(
             requestedAt,
             checkRequestedAt,
             delivery: delivery?.record ?? null,
-            totals: (priced) => orderTotals(priced, delivery?.feeVnd ?? 0),
+            voucherCode: input.voucherCode ?? null,
+            totals: (priced, voucherVnd) =>
+              orderTotals(priced, delivery?.feeVnd ?? 0, voucherVnd),
           });
           extras.onCreated?.(order.id);
           return toOrder(order, extras);
@@ -168,6 +170,16 @@ export function createOrderService(
         }
       }
       throw new AppError('INTERNAL', 500, 'Could not create an order code');
+    },
+
+    async vouchers(actor) {
+      // A voucher held by an abandoned order is free again once that order expires.
+      await sweep();
+      return (await repository.vouchers(actor.id, clock())).map((voucher) => ({
+        code: voucher.code,
+        valueVnd: voucher.valueVnd,
+        expiresAt: voucher.expiresAt.toISOString(),
+      }));
     },
 
     async get(actor, id) {

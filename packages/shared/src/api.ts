@@ -56,9 +56,11 @@ import { type Health, healthSchema } from './health';
 import {
   type Order,
   type OrderInput,
+  type OrderVoucher,
   orderInputSchema,
   orderListSchema,
   orderSchema,
+  voucherListSchema,
   type StaffOrderAction,
   type StaffOrderDetail,
   type StaffOrderList,
@@ -123,6 +125,8 @@ export type ApiSources = {
     create: (actor: Me, input: OrderInput) => Promise<Order>;
     get: (actor: Me, id: string) => Promise<Order | null>;
     list: (actor: Me) => Promise<Order[]>;
+    /** The actor's vouchers that can still be used. */
+    vouchers: (actor: Me) => Promise<OrderVoucher[]>;
   };
   /** Bakers and the admin plan and run the day's batches. `actor` is the signed-in staff member. */
   adminBakes: {
@@ -545,6 +549,16 @@ const orderRoute = createRoute({
   },
 });
 
+const vouchersRoute = createRoute({
+  method: 'get',
+  path: '/vouchers',
+  tags: ['Orders'],
+  responses: {
+    200: json(voucherListSchema, 'My vouchers that can still be used, soonest to end first'),
+    401: orderErrors[401],
+  },
+});
+
 const signUploadRoute = createRoute({
   method: 'post',
   path: '/admin/uploads/sign',
@@ -746,6 +760,12 @@ export function createRoutes({
       if (!user) return context.json(notSignedIn, 401);
       context.header('Cache-Control', 'no-store');
       return context.json({ items: await orders.list(user) }, 200);
+    })
+    .openapi(vouchersRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      context.header('Cache-Control', 'no-store');
+      return context.json({ items: await orders.vouchers(user) }, 200);
     })
     .openapi(orderRoute, async (context) => {
       const user = await currentUser(context.req.raw.headers);

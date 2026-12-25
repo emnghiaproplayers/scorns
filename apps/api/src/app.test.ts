@@ -105,7 +105,7 @@ const app = createApp({
   adminCatalog,
   adminBakes,
   adminOrders,
-  orders: { create: notUsedHere, get: notUsedHere, list: notUsedHere },
+  orders: { create: notUsedHere, get: notUsedHere, list: notUsedHere, vouchers: notUsedHere },
   webOrigins: ['http://localhost:8081'],
 });
 
@@ -275,7 +275,7 @@ describe('/dev/otp-inbox', () => {
       adminCatalog,
       adminBakes,
       adminOrders,
-      orders: { create: notUsedHere, get: notUsedHere, list: notUsedHere },
+      orders: { create: notUsedHere, get: notUsedHere, list: notUsedHere, vouchers: notUsedHere },
       devTools: { otpInbox: () => [message], openToAll },
     });
 

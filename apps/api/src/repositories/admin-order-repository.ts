@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@scorns/db';
 import { type OrderStatus, stockEffectOf, transitionOrder } from '@scorns/domain/order';
-import { releaseAndRefund } from './refund-voucher';
+import { releaseAndRefund } from './voucher-ledger';
 
 const include = {
   items: {
@@ -71,6 +71,7 @@ export function createAdminOrderRepository(prisma: PrismaClient) {
               id: true,
               userId: true,
               totalVnd: true,
+              discountVnd: true,
               items: { select: { bakeBatchId: true, quantity: true } },
             },
           });

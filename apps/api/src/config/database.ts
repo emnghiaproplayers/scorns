@@ -126,7 +126,7 @@ export const orders: ApiSources['orders'] = prisma
       onCreated: publishOrder,
       quoteDelivery: delivery?.quote,
     })
-  : { create: unavailable, get: unavailable, list: unavailable };
+  : { create: unavailable, get: unavailable, list: unavailable, vouchers: unavailable };
 
 export const adminOrders: ApiSources['adminOrders'] = prisma
   ? createAdminOrderService(

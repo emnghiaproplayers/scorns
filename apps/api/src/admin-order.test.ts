@@ -136,7 +136,7 @@ function setup(orders: StoredOrder[]) {
     },
     adminBakes: { list: unavailable, create: unavailable, update: unavailable, act: unavailable },
     adminOrders: service,
-    orders: { create: unavailable, get: unavailable, list: unavailable },
+    orders: { create: unavailable, get: unavailable, list: unavailable, vouchers: unavailable },
   });
   const send = (path: string, role: Me['role'] | null, method = 'GET', payload?: unknown) =>
     app.request(path, {
