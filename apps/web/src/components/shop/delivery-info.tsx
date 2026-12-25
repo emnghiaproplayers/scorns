@@ -7,11 +7,18 @@ export function DeliveryInfo({
   fulfillment,
   requestedAt,
   delivery,
-}: Pick<Order, 'fulfillment' | 'requestedAt' | 'delivery'>) {
+  compact = false,
+}: Pick<Order, 'fulfillment' | 'requestedAt' | 'delivery'> & {
+  /** Smaller text, for a row of the staff's order table. */
+  compact?: boolean;
+}) {
   const t = useTranslations('order');
   if (!requestedAt && !delivery) return null;
   return (
-    <div className="flex flex-col gap-1" data-testid="delivery-info">
+    <div
+      className={compact ? 'flex flex-col text-xs' : 'flex flex-col gap-1'}
+      data-testid="delivery-info"
+    >
       {requestedAt && (
         <p className="font-medium">
           {t(fulfillment === 'DELIVERY' ? 'requestedDelivery' : 'requestedPickup', {
@@ -31,7 +38,7 @@ export function DeliveryInfo({
             </a>
           </p>
           {delivery.note && (
-            <p className="text-muted-foreground text-sm">
+            <p className={compact ? 'text-muted-foreground' : 'text-muted-foreground text-sm'}>
               {t('noteLabel')}: {delivery.note}
             </p>
           )}

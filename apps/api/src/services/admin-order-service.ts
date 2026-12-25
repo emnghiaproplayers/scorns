@@ -38,13 +38,21 @@ function toStaffOrder(row: Row) {
   };
 }
 
+/** Only a shipper moves an order out for delivery and hands it over at the door. */
+function actorOf(line: Row['history'][number], customerId: string) {
+  if (!line.actorId) return 'SYSTEM';
+  if (line.actorId === customerId) return 'CUSTOMER';
+  if (line.toStatus === 'OUT_FOR_DELIVERY' || line.toStatus === 'DELIVERED') return 'SHIPPER';
+  return 'STAFF';
+}
+
 const toDetail = (row: Row) =>
   staffOrderDetailSchema.parse({
     ...toStaffOrder(row),
     history: row.history.map((line) => ({
       fromStatus: line.fromStatus,
       toStatus: line.toStatus,
-      actorId: line.actorId,
+      actor: actorOf(line, row.userId),
       createdAt: line.createdAt.toISOString(),
     })),
   });

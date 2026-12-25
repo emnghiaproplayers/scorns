@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { BakeAdmin } from '@/components/admin/bake-admin';
+import { BakeTabs } from '@/components/admin/bake-tabs';
 import { requireRole } from '@/services/server-session';
 
 export default async function AdminBakesPage() {
@@ -8,7 +9,8 @@ export default async function AdminBakesPage() {
   const t = await getTranslations('adminBakes');
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col gap-6 p-6 pt-20">
+    <main className="mx-auto flex max-w-3xl flex-col gap-6 p-4 sm:p-6">
+      <BakeTabs />
       <h1 className="text-4xl">{t('title')}</h1>
       <BakeAdmin />
     </main>

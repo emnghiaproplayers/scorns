@@ -14,7 +14,12 @@
     "success": "#2F7A37",
     "info": "#46667A",
     "border": "#D9C6A5",
-    "ring": "#8C5A35"
+    "ring": "#8C5A35",
+    "sidebar": "#211812",
+    "sidebar-foreground": "#F6EEDC",
+    "sidebar-muted": "#D9C6A5",
+    "sidebar-active": "#D4A24C",
+    "sidebar-active-foreground": "#3B2A1E"
   },
   "dark": {
     "background": "#211812",
@@ -31,6 +36,11 @@
     "success": "#8FD18B",
     "info": "#9DC0D6",
     "border": "#5A4636",
-    "ring": "#D4A24C"
+    "ring": "#D4A24C",
+    "sidebar": "#17100B",
+    "sidebar-foreground": "#F6EEDC",
+    "sidebar-muted": "#D9C6A5",
+    "sidebar-active": "#D4A24C",
+    "sidebar-active-foreground": "#3B2A1E"
   }
 }

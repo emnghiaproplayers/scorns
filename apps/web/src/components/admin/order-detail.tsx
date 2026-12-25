@@ -105,9 +105,7 @@ export function OrderDetail({ code }: { code: string }) {
               <span className="tabular-nums">{formatVnTime(new Date(line.createdAt))}</span>{' '}
               {line.fromStatus ? `${orderT(`status.${line.fromStatus}`)} → ` : ''}
               <strong>{orderT(`status.${line.toStatus}`)}</strong>{' '}
-              <span className="text-muted-foreground">
-                {line.actorId ? t('byStaff') : t('bySystem')}
-              </span>
+              <span className="text-muted-foreground">{t(`by.${line.actor}`)}</span>
             </li>
           ))}
         </ol>

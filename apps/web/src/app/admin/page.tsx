@@ -7,7 +7,7 @@ export default async function AdminPage() {
   const t = await getTranslations('admin');
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 p-6 text-center">
+    <main className="mx-auto flex max-w-4xl flex-col gap-6 p-4 sm:p-6">
       <h1 className="text-4xl">{t('title')}</h1>
       <StaffHome />
     </main>

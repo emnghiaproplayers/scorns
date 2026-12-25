@@ -18,7 +18,9 @@ type Status =
   | 'PICKED_UP'
   | 'NO_SHOW'
   | 'CANCELLED'
-  | 'PENDING_PAYMENT';
+  | 'PENDING_PAYMENT'
+  | 'OUT_FOR_DELIVERY'
+  | 'DELIVERED';
 type StoredOrder = {
   fulfillment?: 'PICKUP' | 'DELIVERY';
   id: string;
@@ -54,6 +56,7 @@ function fakeRepository(orders: StoredOrder[], batch: Batch) {
       },
     ],
     user: { name: 'Ann' },
+    userId: 'the-customer',
     history: order.history.map((line) => ({ ...line, createdAt: NOW })),
   });
   return {
@@ -197,6 +200,26 @@ describe('the board', () => {
     );
     expect(found.code).toBe('AAAAAA');
     expect((await send('/admin/orders/ZZZZZZ', 'COUNTER_STAFF')).status).toBe(404);
+  });
+
+  it('says who did each step: the customer, staff, the shipper or the system', async () => {
+    const delivered = order('AAAAAA', 'DELIVERED');
+    delivered.history = [
+      { fromStatus: null, toStatus: 'PENDING_PAYMENT', actorId: 'the-customer' },
+      { fromStatus: 'PENDING_PAYMENT', toStatus: 'PAID', actorId: null },
+      { fromStatus: 'PAID', toStatus: 'PREPARING', actorId: 'COUNTER_STAFF' },
+      { fromStatus: 'OUT_FOR_DELIVERY', toStatus: 'DELIVERED', actorId: 'a-shipper' },
+    ];
+    const { send } = setup([delivered]);
+    const found = staffOrderDetailSchema.parse(
+      await (await send('/admin/orders/AAAAAA', 'COUNTER_STAFF')).json(),
+    );
+    expect(found.history.map((line) => line.actor)).toEqual([
+      'CUSTOMER',
+      'SYSTEM',
+      'STAFF',
+      'SHIPPER',
+    ]);
   });
 });
 

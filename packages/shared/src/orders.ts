@@ -126,8 +126,8 @@ export const staffOrderDetailSchema = staffOrderSchema.extend({
     z.object({
       fromStatus: orderStatusSchema.nullable(),
       toStatus: orderStatusSchema,
-      /** Null when the system changed it (a payment, the expiry sweep). */
-      actorId: z.string().nullable(),
+      /** Who did it; SYSTEM is a payment or the expiry sweep. */
+      actor: z.enum(['CUSTOMER', 'STAFF', 'SHIPPER', 'SYSTEM']),
       createdAt: z.string(),
     }),
   ),

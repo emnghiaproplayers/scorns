@@ -144,9 +144,6 @@ export function KitchenBoard({ apiOrigin }: { apiOrigin: string }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/admin" className="text-muted-foreground underline underline-offset-4">
-        {t('back')}
-      </Link>
       {problem && (
         <p role="alert" className="text-destructive">
           {problem}
