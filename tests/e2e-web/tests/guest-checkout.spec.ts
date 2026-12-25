@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { addBatchToCart, cleanBatch, confirmPhone, createBatch, newPhone } from './helpers';
+import {
+  addBatchToCart,
+  cleanBatch,
+  confirmPhone,
+  createBatch,
+  giveVoucher,
+  newPhone,
+} from './helpers';
 
 // Needs `pnpm dev` (web and API) on the development database with DEMO_MODE on: the phone code is
 // read from the demo inbox. It creates its own batch and removes what it made.
@@ -49,4 +56,28 @@ test('the order can be found again with its code and the same phone', async ({ p
   await confirmPhone(page, phone);
   await expect(page).toHaveURL(/\/orders\/(?!track)/, { timeout: 30_000 });
   await expect(page.getByRole('heading', { level: 1 })).toContainText(orderCode);
+});
+
+test('a voucher worth more than the cart pays the order, and the rest comes back', async ({
+  page,
+}) => {
+  giveVoucher(phone, 200_000);
+  await page.goto('/orders/track');
+  await page.getByLabel('Mã đơn').fill(orderCode);
+  await page.getByRole('button', { name: 'Xem đơn' }).click();
+  await confirmPhone(page, phone);
+  await expect(page).toHaveURL(/\/orders\/(?!track)/, { timeout: 30_000 });
+
+  await addBatchToCart(page, batchTime);
+  await page.getByLabel('Voucher').selectOption({ index: 1 });
+  await expect(page.getByTestId('cart-discount')).toBeVisible();
+  await expect(page.getByTestId('cart-total')).toHaveText(/^0/);
+  await page.getByRole('button', { name: 'Giữ suất' }).click();
+
+  await expect(page).toHaveURL(/\/orders\/(?!track)/, { timeout: 30_000 });
+  await expect(page.getByText('Đã nhận thanh toán')).toBeVisible();
+  await page.goto('/cart');
+  await addBatchToCart(page, batchTime);
+  // What was left over is offered again.
+  await expect(page.getByLabel('Voucher').locator('option')).toHaveCount(2);
 });

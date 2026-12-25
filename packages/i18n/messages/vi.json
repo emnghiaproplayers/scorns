@@ -224,7 +224,9 @@
       "cart": "Giỏ hàng",
       "cartCount": "Giỏ hàng ({count})",
       "trackOrder": "Tra cứu đơn",
-      "oven": "Tủ bánh"
+      "oven": "Tủ bánh",
+      "openMenu": "Mở menu",
+      "closeMenu": "Đóng menu"
     },
     "allergen": {
       "GLUTEN": "Gluten",
@@ -522,7 +524,8 @@
       "time": "Giờ hẹn phải sau giờ bánh ra lò, trong cùng ngày và chưa qua.",
       "deliveryOff": "Tiệm chưa mở giao hàng.",
       "address": "Điền đủ phường, địa chỉ, người nhận và số điện thoại.",
-      "point": "Chọn điểm giao trên bản đồ."
+      "point": "Chọn điểm giao trên bản đồ.",
+      "voucher": "Voucher này không dùng được nữa. Hãy chọn lại."
     },
     "shipping": "Phí giao",
     "grandTotal": "Tổng cộng",
@@ -551,6 +554,23 @@
       "off": "Tiệm chưa mở giao hàng. Bạn chọn nhận tại tiệm nhé.",
       "shop": "Tiệm Scorns",
       "yourPin": "Điểm nhận hàng"
+    },
+    "checkout": "Thanh toán",
+    "discount": "Voucher giảm",
+    "column": {
+      "product": "Bánh",
+      "price": "Đơn giá",
+      "quantity": "Số suất",
+      "total": "Thành tiền"
+    },
+    "voucher": {
+      "label": "Voucher",
+      "choose": "Không dùng voucher",
+      "option": "Giảm {value} · hạn {date}",
+      "none": "Bạn chưa có voucher nào.",
+      "signIn": "Đăng nhập để dùng voucher của bạn.",
+      "covers": "Voucher trả hết đơn này, bạn không cần chuyển khoản.",
+      "rest": "Còn dư {value}: bạn nhận lại thành voucher mới, cùng hạn dùng."
     }
   },
   "adminOrders": {
@@ -649,7 +669,8 @@
     "paidDeliveryMessage": "Đã nhận thanh toán. Tiệm sẽ giao khi bánh ra lò!",
     "readyDelivery": "Sẵn sàng giao",
     "deliveredMessage": "Đơn đã được giao. Chúc bạn ngon miệng!",
-    "onTheWayMessage": "Shipper đang trên đường giao đến bạn."
+    "onTheWayMessage": "Shipper đang trên đường giao đến bạn.",
+    "discount": "Voucher giảm"
   },
   "guest": {
     "title": "Đặt hàng nhanh",

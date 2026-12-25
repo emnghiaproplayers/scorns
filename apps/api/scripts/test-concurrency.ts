@@ -6,6 +6,7 @@
 import { createPrismaClient } from '@scorns/db';
 import { createAdminOrderRepository } from '../src/repositories/admin-order-repository';
 import { createOrderRepository } from '../src/repositories/order-repository';
+import { createPaymentRepository } from '../src/repositories/payment-repository';
 import { createOrderService } from '../src/services/order-service';
 
 const url = process.env.DATABASE_URL;
@@ -99,7 +100,65 @@ try {
     throw new Error('COUNTER: portions or history are wrong after the hand-over');
   }
   console.log('OK: one press won, and the 2 held portions became sold');
+
+  // One voucher, two orders at once: only one may use it. It is worth 10.000đ more than a portion.
+  const price = product.priceVnd;
+  const giveVoucher = (code: string, valueVnd: number) =>
+    prisma.voucher.create({
+      data: {
+        code: `${code}-${user.id}`,
+        userId: user.id,
+        valueVnd,
+        expiresAt: new Date(now.getTime() + 86_400_000),
+      },
+    });
+  const rich = await giveVoucher('RICH', price + 10_000);
+  const one = { items: [{ bakeBatchId: batch.id, quantity: 1 }] };
+  const race = await Promise.allSettled([
+    service.create(actor, { ...one, voucherCode: rich.code }),
+    service.create(actor, { ...one, voucherCode: rich.code }),
+  ]);
+  const winners = race.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
+  const free = winners[0];
+  const change = await service.vouchers(actor);
+  console.log({ winners: winners.length, status: free?.status, total: free?.totalVnd, change });
+  if (winners.length !== 1 || free?.status !== 'PAID' || free.totalVnd !== 0) {
+    throw new Error('VOUCHER: it was used twice, or a covered order was not paid');
+  }
+  if (change.length !== 1 || change[0]?.valueVnd !== 10_000) {
+    throw new Error('VOUCHER: the remainder is wrong');
+  }
+  // Cancelled by the counter: what the voucher paid comes back.
+  await counter.change(free.code, 'PAID', 'CANCELLED', user.id);
+  const back = (await service.vouchers(actor)).map((v) => v.valueVnd).sort((a, b) => a - b);
+  if (back.join() !== [10_000, price].sort((a, b) => a - b).join()) {
+    throw new Error(`VOUCHER: refund of a voucher order is wrong: ${back.join()}`);
+  }
+  console.log('OK: one voucher, one order; the rest and the refund came back');
+
+  // An unpaid order gives its voucher back; late money cannot revive it once the voucher is gone.
+  const small = await giveVoucher('SMALL', 1_000);
+  const unpaid = await service.create(actor, { ...one, voucherCode: small.code });
+  await repository.expireDue(later);
+  const released2 = await prisma.voucher.findUniqueOrThrow({ where: { id: small.id } });
+  if (released2.usedAt !== null) throw new Error('VOUCHER: not given back after the hold ran out');
+  await prisma.voucher.update({ where: { id: small.id }, data: { usedAt: now } });
+  const late = await createPaymentRepository(prisma).settle({
+    provider: 'test',
+    externalId: `late-${user.id}`,
+    payload: {},
+    orderCode: unpaid.code,
+    amountVnd: unpaid.totalVnd,
+    now,
+  });
+  console.log({ lateOutcome: late.outcome });
+  if (late.outcome !== 'needs-refund') throw new Error('VOUCHER: a used voucher was counted again');
+  console.log('OK: the voucher came back on expiry and could not be counted twice');
 } finally {
+  await prisma.payment.deleteMany({ where: { order: { userId: user.id } } });
+  await prisma.webhookEvent.deleteMany({ where: { externalId: `late-${user.id}` } });
+  await prisma.order.updateMany({ where: { userId: user.id }, data: { usedVoucherId: null } });
+  await prisma.voucher.deleteMany({ where: { userId: user.id } });
   await prisma.order.deleteMany({ where: { userId: user.id } });
   await prisma.bakeBatch.delete({ where: { id: batch.id } });
   await prisma.user.delete({ where: { id: user.id } });

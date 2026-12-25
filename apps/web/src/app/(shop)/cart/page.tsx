@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CartPage() {
   const t = await getTranslations('cart');
   return (
-    <main id="content" className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8">
+    <main id="content" className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
       <h1 className="text-4xl">{t('title')}</h1>
       <CartView phoneEnabled={isDemoMode()} />
     </main>

@@ -364,6 +364,7 @@ Máy trạng thái của mẻ nướng: `docs/diagrams/12-state-bake-batch.md`. 
 6. **Tiền về sau khi đơn đã hết hạn:** nếu còn hàng thì vẫn nhận đơn; nếu hết thì chuyển `NEEDS_REFUND` và tạo ticket cho nhân viên hoàn tiền thủ công. Có test cho trường hợp này.
 7. **Lấy bánh:** nhân viên quét hoặc nhập mã nhận hàng, đơn thành `PICKED_UP`, `reservedQty → soldQty`.
 8. **Không đến lấy / huỷ đơn đã trả:** hệ thống không tự huỷ. Nhân viên liên hệ khách rồi bấm "Khách không đến" (đơn `READY`) hoặc "Huỷ đơn" (đơn `PAID`, `PREPARING`, `READY`). Bánh trả về tủ (`reservedQty −n`). Khách nhận **voucher bằng 100% giá trị, hạn 30 ngày**.
+   - **Dùng voucher:** mỗi đơn một voucher của chính khách, trừ được cả phí giao. Voucher bị khoá bằng UPDATE có điều kiện nên không thể dùng cho hai đơn. Đơn hết hạn chưa trả thì voucher được trả lại. Voucher lớn hơn đơn: phần dư thành voucher mới cùng hạn, phát khi đơn đã trả. Voucher trả hết đơn: đơn sang `PAID` ngay. Huỷ/không đến một đơn đã dùng voucher: hoàn cả tiền đã chuyển lẫn phần voucher đã dùng.
 9. **Bán tại quầy:** nhân viên tạo đơn kênh `COUNTER`, trừ thẳng `soldQty` (cũng là UPDATE có điều kiện).
 10. **Thông báo:** khi mẻ chuyển `OUT`, phát `oven:batch-out` qua socket và gửi push cho khách đã "yêu thích" bánh đó.
 
@@ -615,7 +616,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
   - Kiểm tra chung: đủ vi + en và cả hai theme (đạt độ tương phản); bật `prefers-reduced-motion` thì không còn chuyển động; chuyển trang và thêm vào giỏ không làm tải lại trang.
   - [x] **3.7a Nền:** tiếng Anh mặc định; bộ component mới (nút, thẻ, nhãn, ô nhập, modal, tab, bảng, phân trang, thông báo, skeleton); icon cho header và nút; hiệu ứng chuyển trang; trạng thái đang tải; màn mở đầu một lần mỗi phiên; texture giấy.
   - [x] **3.7b Trang khách:** trang chủ (cuộn tới đâu hiện tới đó, đánh giá minh họa), thực đơn lọc bên trái và 9 món mỗi trang, tủ bánh có nhãn/viền và thẻ "phồng" khi ra lò, giới thiệu, liên hệ, đăng nhập 70/30. Ảnh từ Unsplash của chủ dự án và Wikimedia Commons qua Cloudinary. Kèm sửa lỗi: mẻ quá giờ mà chưa nướng không còn giữ được.
-  - [ ] **3.7c Giỏ hàng:** bảng món 75% và thanh toán bên phải; chọn voucher dùng được thật (lấy trước một phần của 5.2); hiệu ứng thêm vào giỏ.
+  - [x] **3.7c Giỏ hàng:** bảng món 75% và thanh toán bên phải; chọn voucher dùng được thật (lấy trước một phần của 5.2); hiệu ứng thêm vào giỏ. Kèm: header dính trên cùng và menu điện thoại, rà responsive các trang khách (360/768/1024/1366), toast báo đã thêm vào giỏ và nút xem giỏ.
   - [ ] **3.7d Khu nhân viên:** khung admin khác khung nhân viên; đơn hàng thành 4 bảng gọn; nút thêm shipper mở modal; bếp chia tab; nút lịch mẻ bằng nhau; trang shipper.
   - [ ] **3.7e Phân trang** cho mọi danh sách dài (cả API).
   - [ ] **3.7f Màn chưa có bước:** Đơn của tôi (W11), Tổng quan (A02), Nhân viên (A16), Cài đặt cửa hàng (A17).

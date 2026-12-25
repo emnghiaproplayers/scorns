@@ -5,10 +5,8 @@
 import { createPrismaClient } from '@scorns/db';
 import { createAdminOrderRepository } from '../src/repositories/admin-order-repository';
 import { createOrderRepository } from '../src/repositories/order-repository';
-import {
-  createPaymentRepository,
-  PICKUP_GRACE_MINUTES,
-} from '../src/repositories/payment-repository';
+import { PICKUP_GRACE_MINUTES } from '../src/repositories/paid-order';
+import { createPaymentRepository } from '../src/repositories/payment-repository';
 import { createOrderService } from '../src/services/order-service';
 
 const url = process.env.DATABASE_URL;

@@ -1,7 +1,7 @@
 'use client';
 
 import { formatVnd } from '@scorns/domain/money';
-import { formatVnTime, vnDateKey } from '@scorns/domain/time';
+import { formatVnTime } from '@scorns/domain/time';
 import type { ClientToServerEvents, ServerToClientEvents } from '@scorns/shared/realtime';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -12,6 +12,7 @@ import { DeliveryInfo } from '@/components/shop/delivery-info';
 import { Badge } from '@/components/ui/badge';
 import { LoadingBlock } from '@/components/ui/skeleton';
 import { fetchOrder } from '@/services/orders';
+import { formatDay } from '@/utils/format-date';
 
 /** Seconds left until `iso`, counting down once a second. */
 function useCountdown(iso: string | null): number | null {
@@ -97,10 +98,11 @@ export function OrderView({ id, apiOrigin }: { id: string; apiOrigin: string }) 
         requestedAt={data.requestedAt}
         delivery={data.delivery}
       />
-      {data.shippingVnd > 0 && (
+      {(data.shippingVnd > 0 || data.discountVnd > 0) && (
         <p className="text-muted-foreground">
-          {t('subtotal')}: {formatVnd(data.subtotalVnd)} · {t('shipping')}:{' '}
-          {formatVnd(data.shippingVnd)}
+          {t('subtotal')}: {formatVnd(data.subtotalVnd)}
+          {data.shippingVnd > 0 && ` · ${t('shipping')}: ${formatVnd(data.shippingVnd)}`}
+          {data.discountVnd > 0 && ` · ${t('discount')}: −${formatVnd(data.discountVnd)}`}
         </p>
       )}
       <p className="text-xl">
@@ -148,7 +150,7 @@ export function OrderView({ id, apiOrigin }: { id: string; apiOrigin: string }) 
                 <dd>{formatVnd(data.voucher.valueVnd)}</dd>
               </dl>
               <p className="text-muted-foreground text-sm">
-                {t('voucherExpires', { date: vnDateKey(new Date(data.voucher.expiresAt)) })}
+                {t('voucherExpires', { date: formatDay(data.voucher.expiresAt, locale) })}
               </p>
             </>
           )}

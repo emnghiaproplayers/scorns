@@ -2,6 +2,8 @@ import type { PrismaClient } from '@scorns/db';
 import { isOverdue } from '@scorns/domain/bake-batch';
 import { transitionOrder } from '@scorns/domain/order';
 import { AppError } from '../utils/errors';
+import { pickupDeadlineFor } from './paid-order';
+import { issueRemainder, releaseVoucher, takeVoucher } from './voucher-ledger';
 
 const include = {
   items: {
@@ -45,8 +47,13 @@ export type NewOrder = {
     contactPhone: string;
     note: string | null;
   } | null;
-  /** Works out money from the prices read inside the transaction. */
-  totals: (lines: { unitPriceVnd: number; quantity: number }[]) => {
+  /** One of the customer's vouchers to use, if any. */
+  voucherCode: string | null;
+  /** Works out money from the prices read inside the transaction and what the voucher is worth. */
+  totals: (
+    lines: { unitPriceVnd: number; quantity: number }[],
+    voucherVnd: number,
+  ) => {
     subtotalVnd: number;
     shippingVnd: number;
     discountVnd: number;
@@ -117,7 +124,18 @@ export function createOrderRepository(prisma: PrismaClient) {
           input.checkRequestedAt(
             new Date(Math.max(...batches.map((batch) => batch.scheduledOutAt.getTime()))),
           );
-          const totals = input.totals(priced);
+          let voucher: { id: string; valueVnd: number } | null = null;
+          if (input.voucherCode) {
+            voucher = await tx.voucher.findFirst({
+              where: { code: input.voucherCode, userId: input.userId },
+              select: { id: true, valueVnd: true },
+            });
+            if (!voucher || !(await takeVoucher(tx, voucher.id, input.userId, input.now))) {
+              // Throwing rolls back the portions held above.
+              throw new AppError('VOUCHER_UNAVAILABLE', 409, 'This voucher cannot be used');
+            }
+          }
+          const totals = input.totals(priced, voucher?.valueVnd ?? 0);
           const order = await tx.order.create({
             data: {
               code: input.code,
@@ -129,6 +147,7 @@ export function createOrderRepository(prisma: PrismaClient) {
               ...(input.delivery ? { delivery: { create: input.delivery } } : {}),
               holdExpiresAt: input.holdExpiresAt,
               ...totals,
+              usedVoucherId: voucher?.id ?? null,
               items: {
                 create: priced.map((item) => ({
                   productId: item.productId,
@@ -144,7 +163,22 @@ export function createOrderRepository(prisma: PrismaClient) {
             },
             include,
           });
-          return order;
+          if (order.totalVnd > 0) return order;
+
+          // The voucher covers it all: there is nothing to transfer, so the order is paid now.
+          await issueRemainder(tx, order);
+          await tx.orderStatusHistory.create({
+            data: { orderId: order.id, ...transitionOrder('PENDING_PAYMENT', 'PAID') },
+          });
+          return tx.order.update({
+            where: { id: order.id },
+            data: {
+              status: 'PAID',
+              holdExpiresAt: null,
+              pickupDeadline: pickupDeadlineFor(order.fulfillment, batches),
+            },
+            include,
+          });
         },
         // A rush of customers queues for a database connection; give them time instead of failing.
         { maxWait: 15_000, timeout: 20_000 },
@@ -180,6 +214,11 @@ export function createOrderRepository(prisma: PrismaClient) {
               UPDATE bake_batch SET reserved_qty = reserved_qty - ${item.quantity}, updated_at = now()
               WHERE id = ${item.bakeBatchId} AND reserved_qty >= ${item.quantity}`;
           }
+          const { usedVoucherId } = await tx.order.findUniqueOrThrow({
+            where: { id },
+            select: { usedVoucherId: true },
+          });
+          if (usedVoucherId) await releaseVoucher(tx, usedVoucherId);
           await tx.orderStatusHistory.create({
             data: { orderId: id, ...transitionOrder('PENDING_PAYMENT', 'EXPIRED') },
           });
@@ -189,6 +228,15 @@ export function createOrderRepository(prisma: PrismaClient) {
       }
       return expired;
     },
+
+    /** Vouchers the customer can still use, the one that ends first at the top. */
+    vouchers: (userId: string, now: Date) =>
+      prisma.voucher.findMany({
+        where: { userId, usedAt: null, expiresAt: { gt: now } },
+        select: { code: true, valueVnd: true, expiresAt: true },
+        orderBy: [{ expiresAt: 'asc' }, { createdAt: 'asc' }],
+        take: 50,
+      }),
 
     forUser: (userId: string, id: string) =>
       prisma.order.findFirst({ where: { id, userId }, include }),

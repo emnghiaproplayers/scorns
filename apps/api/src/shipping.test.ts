@@ -121,7 +121,7 @@ function setup(initial: Partial<State> = {}) {
     },
     adminBakes: { list: unavailable, create: unavailable, update: unavailable, act: unavailable },
     adminOrders: { list: unavailable, get: unavailable, act: unavailable },
-    orders: { create: unavailable, get: unavailable, list: unavailable },
+    orders: { create: unavailable, get: unavailable, list: unavailable, vouchers: unavailable },
     shipping: createShippingService(repository, () => NOW, {
       watchToken: () => 'token',
       notify: (_id, status) => changes.push(status),

@@ -1,4 +1,11 @@
-import { type Order, type OrderInput, orderListSchema, orderSchema } from '@scorns/shared/orders';
+import {
+  type Order,
+  type OrderInput,
+  type OrderVoucher,
+  orderListSchema,
+  orderSchema,
+  voucherListSchema,
+} from '@scorns/shared/orders';
 import { ApiError } from '@/services/admin-catalog';
 
 async function call(path: string, init?: RequestInit): Promise<Order> {
@@ -23,6 +30,14 @@ export async function fetchMyOrders(): Promise<Order[] | null> {
   if (response.status === 401) return null;
   if (!response.ok) throw new ApiError(response.status, 'UNKNOWN');
   return orderListSchema.parse(await response.json()).items;
+}
+
+/** The signed-in person's usable vouchers, or null when nobody is signed in. */
+export async function fetchMyVouchers(): Promise<OrderVoucher[] | null> {
+  const response = await fetch('/api/vouchers', { cache: 'no-store' });
+  if (response.status === 401) return null;
+  if (!response.ok) throw new ApiError(response.status, 'UNKNOWN');
+  return voucherListSchema.parse(await response.json()).items;
 }
 
 export const fetchOrder = (id: string) => call(`/orders/${id}`);

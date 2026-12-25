@@ -118,7 +118,7 @@ function setup(held?: { reservedQty: number; soldQty: number }) {
     },
     adminBakes: createBakeService(repository, () => NOW),
     adminOrders: { list: unavailable, get: unavailable, act: unavailable },
-    orders: { create: unavailable, get: unavailable, list: unavailable },
+    orders: { create: unavailable, get: unavailable, list: unavailable, vouchers: unavailable },
   });
   const send = (path: string, method: string, role?: Me['role'], body?: unknown) =>
     app.request(path, {

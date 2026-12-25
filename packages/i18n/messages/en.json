@@ -224,7 +224,9 @@
       "cart": "Cart",
       "cartCount": "Cart ({count})",
       "trackOrder": "Track an order",
-      "oven": "Oven board"
+      "oven": "Oven board",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
     },
     "allergen": {
       "GLUTEN": "Gluten",
@@ -522,7 +524,8 @@
       "time": "The time must be after the bake is out, on the same day and not in the past.",
       "deliveryOff": "Delivery is not open yet.",
       "address": "Fill in the ward, address, recipient and phone number.",
-      "point": "Choose the delivery point on the map."
+      "point": "Choose the delivery point on the map.",
+      "voucher": "That voucher can no longer be used. Please choose again."
     },
     "shipping": "Delivery fee",
     "grandTotal": "Total",
@@ -551,6 +554,23 @@
       "off": "Delivery is not open yet. Please choose pick up.",
       "shop": "Scorns shop",
       "yourPin": "Delivery point"
+    },
+    "checkout": "Checkout",
+    "discount": "Voucher",
+    "column": {
+      "product": "Item",
+      "price": "Price",
+      "quantity": "Quantity",
+      "total": "Total"
+    },
+    "voucher": {
+      "label": "Voucher",
+      "choose": "No voucher",
+      "option": "{value} off · until {date}",
+      "none": "You have no vouchers yet.",
+      "signIn": "Sign in to use your vouchers.",
+      "covers": "Your voucher covers this order: there is nothing to transfer.",
+      "rest": "{value} is left over: you get it back as a new voucher with the same last day."
     }
   },
   "adminOrders": {
@@ -649,7 +669,8 @@
     "paidDeliveryMessage": "Payment received. We will deliver when it is out of the oven!",
     "readyDelivery": "Ready to go",
     "deliveredMessage": "Your order has been delivered. Enjoy!",
-    "onTheWayMessage": "The shipper is on the way to you."
+    "onTheWayMessage": "The shipper is on the way to you.",
+    "discount": "Voucher"
   },
   "guest": {
     "title": "Quick order",

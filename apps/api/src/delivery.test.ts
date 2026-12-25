@@ -37,7 +37,7 @@ function setup(shop: Awaited<ReturnType<DeliveryRepository['shopAndZones']>>) {
     },
     adminBakes: { list: unavailable, create: unavailable, update: unavailable, act: unavailable },
     adminOrders: { list: unavailable, get: unavailable, act: unavailable },
-    orders: { create: unavailable, get: unavailable, list: unavailable },
+    orders: { create: unavailable, get: unavailable, list: unavailable, vouchers: unavailable },
     delivery: createDeliveryService({ shopAndZones: async () => shop }),
   });
   return (point: unknown) =>

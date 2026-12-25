@@ -34,6 +34,8 @@ export const orderInputSchema = z.object({
     .max(20),
   /** Present when the customer wants it brought to them; otherwise they collect it. */
   delivery: deliveryAddressSchema.optional(),
+  /** One of the customer's own vouchers, to take off the price. */
+  voucherCode: z.string().min(1).max(32).optional(),
   /** A later time the customer would like it (ISO 8601). */
   requestedAt: z.iso.datetime().optional(),
 });
@@ -57,13 +59,16 @@ export const paymentIntentSchema = z.object({
   amountVnd: z.number().int(),
 });
 
-/** What a customer was given back for an order nobody collected. */
+/** Money off a later order, given back for one the customer did not get. */
 export const orderVoucherSchema = z.object({
   code: z.string(),
   valueVnd: z.number().int(),
   /** ISO 8601. */
   expiresAt: z.string(),
 });
+
+/** The signed-in customer's vouchers that can still be used. */
+export const voucherListSchema = z.object({ items: z.array(orderVoucherSchema) });
 
 export const orderSchema = z.object({
   id: z.string(),
@@ -138,5 +143,6 @@ export type StaffOrderAction = z.infer<typeof staffOrderActionSchema>;
 export type StaffOrder = z.infer<typeof staffOrderSchema>;
 export type StaffOrderDetail = z.infer<typeof staffOrderDetailSchema>;
 export type StaffOrderList = z.infer<typeof staffOrderListSchema>;
+export type OrderVoucher = z.infer<typeof orderVoucherSchema>;
 export type OrderInput = z.infer<typeof orderInputSchema>;
 export type Order = z.infer<typeof orderSchema>;

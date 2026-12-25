@@ -159,7 +159,7 @@ erDiagram
     Int shippingVnd "delivery fee, 0 for pick up"
     Int discountVnd
     Int totalVnd
-    String voucherId FK
+    String usedVoucherId FK "voucher paying part of it"
     DateTime requestedAt "nullable, time the customer asked for"
     DateTime holdExpiresAt
     DateTime pickupDeadline "null for delivery"
@@ -243,7 +243,7 @@ erDiagram
   Redemption ||--o| EarlyAccessPass : issues
   User ||--o{ Voucher : holds
   Order ||--o{ PointTransaction : "earns/reverses"
-  Order |o--o| Voucher : "uses"
+  Voucher |o--o{ Order : "pays (expired orders keep the link)"
 
   User ||--o{ ChatSession : chats
   ChatSession ||--|{ ChatMessage : contains
@@ -325,8 +325,7 @@ erDiagram
     Int minSpendVnd
     String source "REDEMPTION|NO_SHOW_REFUND|REHEAT_QR|MANUAL"
     DateTime expiresAt
-    DateTime usedAt
-    String usedOrderId FK
+    DateTime usedAt "cleared if the order expires unpaid"
   }
   EarlyAccessPass {
     String id PK
