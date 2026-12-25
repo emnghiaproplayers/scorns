@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCheck, Navigation, PackageCheck, Phone } from 'lucide-react';
+import { BadgeCheck, CheckCheck, Navigation, PackageCheck, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -45,29 +45,34 @@ export function DeliveryDetail({ code, apiOrigin }: { code: string; apiOrigin: s
       <Link href="/shipper" className="text-muted-foreground underline underline-offset-4">
         {t('backToList')}
       </Link>
-      <div className="rounded-md border bg-card p-3">
+      <div className="rounded-xl border bg-card p-4 shadow-soft">
         <DeliverySummary job={data} />
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <Button asChild variant="outline">
+        <Button asChild variant="outline" className="h-16 flex-col gap-1">
           <a href={`tel:${data.contactPhone}`}>
             <Phone aria-hidden="true" />
             {t('call')}
           </a>
         </Button>
-        <Button asChild variant="outline">
+        <Button asChild variant="outline" className="h-16 flex-col gap-1">
           <a href={directions} target="_blank" rel="noreferrer">
             <Navigation aria-hidden="true" />
             {t('openMaps')}
           </a>
         </Button>
       </div>
-      <p className="text-muted-foreground text-sm">{t('prepaid')}</p>
+      <p className="flex items-center gap-2 rounded-xl bg-secondary px-4 py-3 font-semibold text-secondary-foreground">
+        <BadgeCheck className="size-5 shrink-0" aria-hidden="true" />
+        {t('prepaid')}
+      </p>
 
       {data.status === 'ASSIGNED' && (
         <>
           {data.orderStatus !== 'READY' && <p role="status">{t('notReady')}</p>}
           <Button
+            size="lg"
+            className="h-14 text-lg"
             disabled={data.orderStatus !== 'READY' || step.isPending}
             onClick={() => step.mutate('PICK_UP')}
           >
@@ -87,7 +92,12 @@ export function DeliveryDetail({ code, apiOrigin }: { code: string; apiOrigin: s
               onChange={(event) => setNote(event.target.value)}
             />
           </label>
-          <Button disabled={step.isPending} onClick={() => step.mutate('DELIVER')}>
+          <Button
+            size="lg"
+            className="h-14 text-lg"
+            disabled={step.isPending}
+            onClick={() => step.mutate('DELIVER')}
+          >
             <CheckCheck aria-hidden="true" />
             {t('deliver')}
           </Button>

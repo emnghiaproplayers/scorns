@@ -126,7 +126,10 @@
     "orders": "Orders board",
     "kitchen": "Kitchen screen",
     "delivery": "Delivery",
-    "shipperPages": "My deliveries"
+    "shipperPages": "My deliveries",
+    "home": "Home",
+    "mainNav": "Back office pages",
+    "ovenTabs": "Oven pages"
   },
   "profile": {
     "welcomeTitle": "Welcome to Scorns",
@@ -151,7 +154,6 @@
   },
   "adminProducts": {
     "title": "Products",
-    "back": "← Back office",
     "loading": "Loading…",
     "adminOnly": "Only the admin can manage products.",
     "empty": "No products yet.",
@@ -461,7 +463,6 @@
   },
   "adminBakes": {
     "title": "Bake schedule",
-    "back": "← Back office",
     "loading": "Loading…",
     "noAccess": "Only the admin and bakers can plan batches.",
     "day": "Day",
@@ -575,7 +576,6 @@
   },
   "adminOrders": {
     "title": "Orders",
-    "back": "← Back office",
     "backToBoard": "← Order board",
     "loading": "Loading…",
     "noAccess": "Only the counter staff and the admin can see orders.",
@@ -606,8 +606,6 @@
     "customer": "Customer",
     "placedAt": "Placed at {time}",
     "history": "History",
-    "byStaff": "by staff",
-    "bySystem": "by the system",
     "print": "Print slip",
     "confirm": {
       "NO_SHOW": "Order {code}: customer did not come?",
@@ -616,7 +614,19 @@
       "close": "Close"
     },
     "delivery": "Delivery",
-    "pickup": "Pick up"
+    "pickup": "Pick up",
+    "by": {
+      "CUSTOMER": "by the customer",
+      "STAFF": "by staff",
+      "SHIPPER": "by the shipper",
+      "SYSTEM": "by the system"
+    },
+    "head": {
+      "order": "Order",
+      "items": "Items",
+      "total": "Total",
+      "actions": "Actions"
+    }
   },
   "order": {
     "label": "Order",
@@ -713,7 +723,6 @@
   },
   "kitchen": {
     "title": "Kitchen screen",
-    "back": "← Back office",
     "loading": "Loading…",
     "noAccess": "Only bakers and the admin can use this screen.",
     "empty": "No batches today yet.",
@@ -740,9 +749,7 @@
   "delivery": {
     "adminTitle": "Delivery",
     "mine": "My deliveries",
-    "back": "← Back office",
     "backToList": "← My deliveries",
-    "account": "Account and sign out",
     "loading": "Loading…",
     "nothing": "No deliveries yet.",
     "noneForMe": "Nothing assigned to you yet.",
@@ -783,6 +790,12 @@
     "pickUp": "Picked up",
     "noteOptional": "Note (optional)",
     "deliver": "Delivered",
-    "stepFailed": "Could not do that: the order may have just changed."
+    "stepFailed": "Could not do that: the order may have just changed.",
+    "head": {
+      "order": "Order",
+      "where": "Where and what",
+      "shipper": "Shipper"
+    },
+    "close": "Close"
   }
 }

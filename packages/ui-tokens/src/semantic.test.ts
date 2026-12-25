@@ -35,6 +35,9 @@ const pairs: [Token, Token][] = [
   ['card', 'success'],
   ['info', 'card'],
   ['card', 'info'],
+  ['sidebar-foreground', 'sidebar'],
+  ['sidebar-muted', 'sidebar'],
+  ['sidebar-active-foreground', 'sidebar-active'],
 ];
 
 describe.each(themes)('%s theme', (theme) => {

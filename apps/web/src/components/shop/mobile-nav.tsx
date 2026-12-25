@@ -10,10 +10,13 @@ export function MobileNav({
   openLabel,
   closeLabel,
   children,
+  className = 'md:hidden',
 }: {
   openLabel: string;
   closeLabel: string;
   children: ReactNode;
+  /** Says from which screen width the menu button goes away. */
+  className?: string;
 }) {
   const pathname = usePathname();
   // Remembers where it was opened, so arriving on another page closes it by itself.
@@ -31,7 +34,7 @@ export function MobileNav({
   }, [open]);
 
   return (
-    <div className="md:hidden">
+    <div className={className}>
       <Button
         type="button"
         variant="ghost"

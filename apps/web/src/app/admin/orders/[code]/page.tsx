@@ -6,7 +6,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ cod
   const { code } = await params;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 p-6 pt-20 print:pt-0">
+    <main className="mx-auto flex max-w-2xl flex-col gap-6 p-4 sm:p-6 print:p-0">
       <OrderDetail code={code} />
     </main>
   );

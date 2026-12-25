@@ -16,6 +16,11 @@
   --info: #46667a;
   --border: #d9c6a5;
   --ring: #8c5a35;
+  --sidebar: #211812;
+  --sidebar-foreground: #f6eedc;
+  --sidebar-muted: #d9c6a5;
+  --sidebar-active: #d4a24c;
+  --sidebar-active-foreground: #3b2a1e;
 }
 
 [data-theme="dark"] {
@@ -35,4 +40,9 @@
   --info: #9dc0d6;
   --border: #5a4636;
   --ring: #d4a24c;
+  --sidebar: #17100b;
+  --sidebar-foreground: #f6eedc;
+  --sidebar-muted: #d9c6a5;
+  --sidebar-active: #d4a24c;
+  --sidebar-active-foreground: #3b2a1e;
 }

@@ -5,7 +5,6 @@ import { formatVnTime, vnDateKey } from '@scorns/domain/time';
 import type { BakeBatch, BatchAction } from '@scorns/shared/bakes';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Plus } from 'lucide-react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -60,9 +59,6 @@ export function BakeAdmin() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <Link href="/admin" className="text-muted-foreground underline underline-offset-4">
-          {t('back')}
-        </Link>
         <label className="flex flex-col gap-1 text-sm">
           {t('day')}
           <input
@@ -113,12 +109,13 @@ export function BakeAdmin() {
                 {t(`status.${batch.status}`)}
               </Badge>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               {ACTIONS.filter(({ action }) => applyBatchAction(batch.status, action)).map(
                 ({ action, label }) => (
                   <Button
                     key={action}
                     size="sm"
+                    className="sm:w-44"
                     variant={action === 'CANCEL' ? 'outline' : 'default'}
                     disabled={step.isPending}
                     onClick={() => {
@@ -131,7 +128,12 @@ export function BakeAdmin() {
                 ),
               )}
               {(batch.status === 'PLANNED' || batch.status === 'BAKING') && (
-                <Button size="sm" variant="outline" onClick={() => setEditing(batch)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="sm:w-44"
+                  onClick={() => setEditing(batch)}
+                >
                   <Pencil aria-hidden="true" />
                   {t('edit')}
                 </Button>

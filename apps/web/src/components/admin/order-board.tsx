@@ -16,6 +16,7 @@ import { DeliveryInfo } from '@/components/shop/delivery-info';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { LoadingBlock } from '@/components/ui/skeleton';
+import { Table, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ApiError } from '@/services/admin-catalog';
 import { fetchStaffOrders } from '@/services/admin-orders';
 import { ringBell } from '@/utils/bell';
@@ -27,7 +28,10 @@ const COLUMNS = [
   { key: 'DONE', statuses: ['PICKED_UP', 'DELIVERED', 'NO_SHOW', 'CANCELLED'] },
 ] as const;
 
-/** Today's orders as columns. The API pushes changes over a socket; polling is only the fallback. */
+/** Statuses the table's own title does not already say. */
+const SHOW_STATUS = ['OUT_FOR_DELIVERY', 'DELIVERED', 'PICKED_UP', 'NO_SHOW', 'CANCELLED'];
+
+/** Today's orders as four tables. The API pushes changes over a socket; polling is only the fallback. */
 export function OrderBoard({ apiOrigin }: { apiOrigin: string }) {
   const t = useTranslations('adminOrders');
   const orderT = useTranslations('order');
@@ -85,59 +89,55 @@ export function OrderBoard({ apiOrigin }: { apiOrigin: string }) {
   const wanted = pickup.trim().toUpperCase();
   const match = pickupSeen ? items.find((order) => order.code === pickupSeen) : undefined;
 
-  const card = (order: StaffOrder) => (
-    <li
-      key={order.id}
-      className="flex flex-col gap-2 rounded-md border bg-card p-3"
-      data-testid="order-card"
-    >
-      <div className="flex items-center justify-between gap-2">
+  const row = (order: StaffOrder) => (
+    <TableRow key={order.id} className="max-md:block max-md:py-2" data-testid="order-card">
+      <TableCell className="align-top max-md:block max-md:py-1">
         <Link
           href={`/admin/orders/${order.code}`}
-          className="font-mono font-semibold text-lg underline-offset-4 hover:underline"
+          className="font-mono font-semibold text-base underline-offset-4 hover:underline"
         >
           {order.code}
         </Link>
-        <span className="text-muted-foreground text-sm">{order.customerName}</span>
-      </div>
-      <ul className="text-sm">
-        {order.items.map((item) => (
-          <li key={item.bakeBatchId}>
-            {item.quantity} × {item.productName[locale]}{' '}
-            <span className="text-muted-foreground">
-              ({formatVnTime(new Date(item.scheduledOutAt))})
-            </span>
-          </li>
-        ))}
-      </ul>
-      {order.fulfillment === 'DELIVERY' && (
-        <Badge variant="secondary" className="self-start">
-          {t('delivery')}
-        </Badge>
-      )}
-      <DeliveryInfo
-        fulfillment={order.fulfillment}
-        requestedAt={order.requestedAt}
-        delivery={order.delivery}
-      />
-      <div className="flex items-center justify-between gap-2">
-        <strong>{formatVnd(order.totalVnd)}</strong>
-        {['OUT_FOR_DELIVERY', 'DELIVERED', 'PICKED_UP', 'NO_SHOW', 'CANCELLED'].includes(
-          order.status,
-        ) ? (
-          <Badge variant="secondary">{orderT(`status.${order.status}`)}</Badge>
-        ) : null}
-      </div>
-      <OrderActions code={order.code} status={order.status} fulfillment={order.fulfillment} />
-    </li>
+        <p className="text-muted-foreground">{order.customerName}</p>
+        {(order.fulfillment === 'DELIVERY' || SHOW_STATUS.includes(order.status)) && (
+          <div className="mt-1 flex flex-wrap gap-1">
+            {order.fulfillment === 'DELIVERY' && <Badge variant="secondary">{t('delivery')}</Badge>}
+            {SHOW_STATUS.includes(order.status) && (
+              <Badge variant="secondary">{orderT(`status.${order.status}`)}</Badge>
+            )}
+          </div>
+        )}
+      </TableCell>
+      <TableCell className="align-top max-md:block max-md:py-1">
+        <ul>
+          {order.items.map((item) => (
+            <li key={item.bakeBatchId}>
+              {item.quantity} × {item.productName[locale]}{' '}
+              <span className="text-muted-foreground">
+                ({formatVnTime(new Date(item.scheduledOutAt))})
+              </span>
+            </li>
+          ))}
+        </ul>
+        <DeliveryInfo
+          compact
+          fulfillment={order.fulfillment}
+          requestedAt={order.requestedAt}
+          delivery={order.delivery}
+        />
+      </TableCell>
+      <TableCell className="whitespace-nowrap text-right align-top font-semibold max-md:block max-md:py-1 max-md:text-left">
+        {formatVnd(order.totalVnd)}
+      </TableCell>
+      <TableCell className="align-top max-md:block max-md:py-1">
+        <OrderActions code={order.code} status={order.status} fulfillment={order.fulfillment} />
+      </TableCell>
+    </TableRow>
   );
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3 print:hidden">
-        <Link href="/admin" className="text-muted-foreground underline underline-offset-4">
-          {t('back')}
-        </Link>
         <form
           className="flex items-end gap-2"
           onSubmit={(event) => {
@@ -208,31 +208,48 @@ export function OrderBoard({ apiOrigin }: { apiOrigin: string }) {
         </div>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {COLUMNS.map((column) => {
-          const inColumn = items.filter((order) =>
-            (column.statuses as readonly string[]).includes(order.status),
-          );
-          return (
-            <section
-              key={column.key}
-              aria-labelledby={`col-${column.key}`}
-              className="flex flex-col gap-2"
-            >
-              <h2 id={`col-${column.key}`} className="text-2xl">
-                {t(`column.${column.key}`)}{' '}
-                <span className="text-muted-foreground text-base">({inColumn.length})</span>
-              </h2>
-              <ul className="flex flex-col gap-2" data-testid={`column-${column.key}`}>
-                {inColumn.map(card)}
-              </ul>
-              {inColumn.length === 0 && (
-                <p className="text-muted-foreground text-sm">{t('columnEmpty')}</p>
-              )}
-            </section>
-          );
-        })}
-      </div>
+      {COLUMNS.map((column) => {
+        const inColumn = items.filter((order) =>
+          (column.statuses as readonly string[]).includes(order.status),
+        );
+        return (
+          <section
+            key={column.key}
+            aria-labelledby={`col-${column.key}`}
+            className="flex flex-col gap-2 print:hidden"
+          >
+            <h2 id={`col-${column.key}`} className="flex items-center gap-2 text-xl">
+              {t(`column.${column.key}`)}
+              <span className="rounded-full bg-secondary px-2.5 font-body font-semibold text-secondary-foreground text-sm">
+                {inColumn.length}
+              </span>
+            </h2>
+            <Table className="table-fixed max-md:block">
+              <TableHead className="max-md:hidden">
+                <tr>
+                  <TableHeader className="w-[20%]">{t('head.order')}</TableHeader>
+                  <TableHeader>{t('head.items')}</TableHeader>
+                  <TableHeader className="w-28 text-right">{t('head.total')}</TableHeader>
+                  <TableHeader className="w-[30%]">{t('head.actions')}</TableHeader>
+                </tr>
+              </TableHead>
+              <tbody className="max-md:block" data-testid={`column-${column.key}`}>
+                {inColumn.map(row)}
+                {inColumn.length === 0 && (
+                  <tr className="max-md:block">
+                    <td
+                      colSpan={4}
+                      className="px-3 py-4 text-center text-muted-foreground max-md:block"
+                    >
+                      {t('columnEmpty')}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </Table>
+          </section>
+        );
+      })}
     </div>
   );
 }

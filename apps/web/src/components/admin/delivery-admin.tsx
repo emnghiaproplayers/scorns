@@ -4,13 +4,14 @@ import type { DeliveryZone } from '@scorns/shared/delivery';
 import type { DeliveryJob, Shipper } from '@scorns/shared/shipping';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Plus, Trash2, UserPlus } from 'lucide-react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
-import { DeliverySummary } from '@/components/shipper/delivery-summary';
+import { DeliveryBody, DeliveryState } from '@/components/shipper/delivery-summary';
 import { Button } from '@/components/ui/button';
 import { fieldClass } from '@/components/ui/field';
+import { Modal } from '@/components/ui/modal';
 import { LoadingBlock } from '@/components/ui/skeleton';
+import { Table, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ApiError } from '@/services/admin-catalog';
 import { addShipper, assignShipper, fetchDeliveryBoard, saveZones } from '@/services/shipping';
 import { useStaffSignal } from '@/services/staff-signal';
@@ -29,7 +30,7 @@ function AssignForm({ job, shippers }: { job: DeliveryJob; shippers: Shipper[] }
   if (!open) return <p className="text-sm">{t('carriedBy', { name: job.shipper?.name ?? '—' })}</p>;
   return (
     <label className="flex flex-col gap-1 text-sm">
-      {t('shipper')}
+      <span className="md:sr-only">{t('shipper')}</span>
       <select
         className={fieldClass}
         value={job.shipper?.id ?? ''}
@@ -49,6 +50,24 @@ function AssignForm({ job, shippers }: { job: DeliveryJob; shippers: Shipper[] }
         </span>
       )}
     </label>
+  );
+}
+
+function AddShipper() {
+  const t = useTranslations('delivery');
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button type="button" onClick={() => setOpen(true)}>
+        <UserPlus aria-hidden="true" />
+        {t('newShipper')}
+      </Button>
+      {open && (
+        <Modal title={t('newShipper')} closeLabel={t('close')} onClose={() => setOpen(false)}>
+          <ShipperForm />
+        </Modal>
+      )}
+    </>
   );
 }
 
@@ -167,12 +186,7 @@ function ShipperForm() {
   }
 
   return (
-    <form
-      method="post"
-      onSubmit={submit}
-      className="flex flex-col gap-3 rounded-md border bg-card p-4"
-    >
-      <h2 className="text-2xl">{t('newShipper')}</h2>
+    <form method="post" onSubmit={submit} className="flex flex-col gap-3">
       <label className="flex flex-col gap-1 text-sm">
         {t('shipperName')}
         <input className={fieldClass} name="name" maxLength={60} required />
@@ -226,29 +240,49 @@ export function DeliveryAdmin({ apiOrigin, isAdmin }: { apiOrigin: string; isAdm
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/admin" className="text-muted-foreground underline underline-offset-4">
-        {t('back')}
-      </Link>
-      {items.length === 0 ? (
-        <p className="text-muted-foreground">{t('nothing')}</p>
-      ) : (
-        <ul className="grid gap-3 md:grid-cols-2">
+      {isAdmin && (
+        <div className="flex justify-end">
+          <AddShipper />
+        </div>
+      )}
+      <Table className="table-fixed max-md:block">
+        <TableHead className="max-md:hidden">
+          <tr>
+            <TableHeader className="w-[22%]">{t('head.order')}</TableHeader>
+            <TableHeader>{t('head.where')}</TableHeader>
+            <TableHeader className="w-[26%]">{t('head.shipper')}</TableHeader>
+          </tr>
+        </TableHead>
+        <tbody className="max-md:block">
           {items.map((job) => (
-            <li
+            <TableRow
               key={job.code}
-              className="flex flex-col gap-2 rounded-md border bg-card p-3"
+              className="max-md:block max-md:py-2"
               data-testid="delivery-card"
             >
-              <DeliverySummary job={job} />
-              <AssignForm job={job} shippers={shippers} />
-            </li>
+              <TableCell className="align-top max-md:block max-md:py-1">
+                <DeliveryState job={job} />
+              </TableCell>
+              <TableCell className="align-top max-md:block max-md:py-1">
+                <DeliveryBody job={job} />
+              </TableCell>
+              <TableCell className="align-top max-md:block max-md:py-1">
+                <AssignForm job={job} shippers={shippers} />
+              </TableCell>
+            </TableRow>
           ))}
-        </ul>
-      )}
+          {items.length === 0 && (
+            <tr className="max-md:block">
+              <td colSpan={3} className="px-3 py-4 text-center text-muted-foreground max-md:block">
+                {t('nothing')}
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </Table>
       {isAdmin && (
-        <div className="grid items-start gap-4 md:grid-cols-2">
+        <div className="max-w-xl">
           <ZonesForm zones={zones} />
-          <ShipperForm />
         </div>
       )}
     </div>

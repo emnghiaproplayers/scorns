@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { DeliverySummary } from '@/components/shipper/delivery-summary';
@@ -31,8 +32,14 @@ export function MyDeliveries({ apiOrigin }: { apiOrigin: string }) {
     <ul className="flex flex-col gap-3">
       {mine.data.items.map((job) => (
         <li key={job.code}>
-          <Link href={`/shipper/${job.code}`} className="block rounded-md border bg-card p-3">
-            <DeliverySummary job={job} />
+          <Link
+            href={`/shipper/${job.code}`}
+            className="flex items-center gap-2 rounded-xl border bg-card p-4 shadow-soft transition hover:shadow-lift"
+          >
+            <div className="min-w-0 flex-1">
+              <DeliverySummary job={job} />
+            </div>
+            <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
           </Link>
         </li>
       ))}

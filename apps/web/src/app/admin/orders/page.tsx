@@ -8,7 +8,7 @@ export default async function AdminOrdersPage() {
   const t = await getTranslations('adminOrders');
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-7xl flex-col gap-6 p-6 pt-20">
+    <main className="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
       <h1 className="text-4xl print:hidden">{t('title')}</h1>
       <OrderBoard apiOrigin={process.env.API_ORIGIN ?? 'http://localhost:4000'} />
     </main>

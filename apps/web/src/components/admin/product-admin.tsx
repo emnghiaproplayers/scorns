@@ -4,7 +4,6 @@ import { formatVnd } from '@scorns/domain/money';
 import type { AdminProduct } from '@scorns/shared/catalog';
 import { useQuery } from '@tanstack/react-query';
 import { Pencil, Plus } from 'lucide-react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -37,10 +36,7 @@ export function ProductAdmin() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <Link href="/admin" className="text-muted-foreground underline underline-offset-4">
-          {t('back')}
-        </Link>
+      <div className="flex items-center justify-end gap-3">
         <Button onClick={() => setEditing('new')}>
           <Plus aria-hidden="true" />
           {t('add')}

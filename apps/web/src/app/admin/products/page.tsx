@@ -8,7 +8,7 @@ export default async function AdminProductsPage() {
   const t = await getTranslations('adminProducts');
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col gap-6 p-6 pt-20">
+    <main className="mx-auto flex max-w-3xl flex-col gap-6 p-4 sm:p-6">
       <h1 className="text-4xl">{t('title')}</h1>
       <ProductAdmin />
     </main>

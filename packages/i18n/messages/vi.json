@@ -126,7 +126,10 @@
     "orders": "Bảng đơn hàng",
     "kitchen": "Màn hình bếp",
     "delivery": "Giao hàng",
-    "shipperPages": "Đơn tôi giao"
+    "shipperPages": "Đơn tôi giao",
+    "home": "Trang chủ",
+    "mainNav": "Các trang quản trị",
+    "ovenTabs": "Các trang lò nướng"
   },
   "profile": {
     "welcomeTitle": "Chào mừng đến Scorns",
@@ -151,7 +154,6 @@
   },
   "adminProducts": {
     "title": "Sản phẩm",
-    "back": "← Khu quản trị",
     "loading": "Đang tải…",
     "adminOnly": "Chỉ quản trị viên mới quản lý được sản phẩm.",
     "empty": "Chưa có sản phẩm nào.",
@@ -461,7 +463,6 @@
   },
   "adminBakes": {
     "title": "Lịch mẻ nướng",
-    "back": "← Khu quản trị",
     "loading": "Đang tải…",
     "noAccess": "Chỉ quản trị viên và thợ bếp mới lên lịch được mẻ nướng.",
     "day": "Ngày",
@@ -575,7 +576,6 @@
   },
   "adminOrders": {
     "title": "Đơn hàng",
-    "back": "← Trang quản trị",
     "backToBoard": "← Bảng đơn",
     "loading": "Đang tải…",
     "noAccess": "Chỉ nhân viên quầy và quản trị viên xem được đơn hàng.",
@@ -606,8 +606,6 @@
     "customer": "Khách",
     "placedAt": "Đặt lúc {time}",
     "history": "Lịch sử",
-    "byStaff": "bởi nhân viên",
-    "bySystem": "bởi hệ thống",
     "print": "In phiếu",
     "confirm": {
       "NO_SHOW": "Đơn {code}: khách không đến?",
@@ -616,7 +614,19 @@
       "close": "Đóng"
     },
     "delivery": "Giao tận nơi",
-    "pickup": "Nhận tại tiệm"
+    "pickup": "Nhận tại tiệm",
+    "by": {
+      "CUSTOMER": "bởi khách",
+      "STAFF": "bởi nhân viên",
+      "SHIPPER": "bởi shipper",
+      "SYSTEM": "bởi hệ thống"
+    },
+    "head": {
+      "order": "Đơn",
+      "items": "Món",
+      "total": "Tổng",
+      "actions": "Thao tác"
+    }
   },
   "order": {
     "label": "Đơn hàng",
@@ -713,7 +723,6 @@
   },
   "kitchen": {
     "title": "Màn hình bếp",
-    "back": "← Trang quản trị",
     "loading": "Đang tải…",
     "noAccess": "Chỉ thợ bếp và quản trị viên dùng được màn hình này.",
     "empty": "Hôm nay chưa có mẻ nào.",
@@ -740,9 +749,7 @@
   "delivery": {
     "adminTitle": "Giao hàng",
     "mine": "Đơn của tôi",
-    "back": "← Trang quản trị",
     "backToList": "← Đơn của tôi",
-    "account": "Tài khoản và đăng xuất",
     "loading": "Đang tải…",
     "nothing": "Chưa có đơn giao nào.",
     "noneForMe": "Bạn chưa được giao đơn nào.",
@@ -783,6 +790,12 @@
     "pickUp": "Đã lấy hàng",
     "noteOptional": "Ghi chú (không bắt buộc)",
     "deliver": "Đã giao",
-    "stepFailed": "Không làm được bước này: đơn có thể vừa thay đổi."
+    "stepFailed": "Không làm được bước này: đơn có thể vừa thay đổi.",
+    "head": {
+      "order": "Đơn",
+      "where": "Giao đến đâu, gồm gì",
+      "shipper": "Shipper"
+    },
+    "close": "Đóng"
   }
 }

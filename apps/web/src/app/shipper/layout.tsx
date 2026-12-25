@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { PageControls } from '@/components/layout/page-controls';
+import { BackOffice } from '@/components/admin/back-office';
 import { PageMotion } from '@/components/layout/page-motion';
 import { ThemeScript } from '@/components/layout/theme-script';
 import { LocaleProvider } from '@/providers/locale-provider';
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'Scorns shipper', robots: { index: fa
 
 export default async function ShipperLayout({ children }: { children: ReactNode }) {
   // Only shippers, and the admin, get these pages drawn.
-  await requireRole(['SHIPPER', 'ADMIN']);
+  const user = await requireRole(['SHIPPER', 'ADMIN']);
   const locale = await getCurrentLocale();
 
   return (
@@ -24,9 +24,10 @@ export default async function ShipperLayout({ children }: { children: ReactNode 
       </head>
       <body>
         <LocaleProvider initial={locale}>
-          <PageControls />
           <QueryProvider>
-            <PageMotion>{children}</PageMotion>
+            <BackOffice user={user}>
+              <PageMotion>{children}</PageMotion>
+            </BackOffice>
           </QueryProvider>
         </LocaleProvider>
       </body>

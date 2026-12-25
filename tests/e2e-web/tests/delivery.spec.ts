@@ -73,11 +73,13 @@ test('a guest orders a delivery and follows it until it arrives', async ({
   const office = await (await browser.newContext()).newPage();
   await signInStaff(office, admin);
   await office.goto('/admin/delivery');
+  await office.getByRole('button', { name: 'Thêm shipper' }).click();
   await office.getByLabel('Tên', { exact: true }).fill(shipperName);
   await office.getByLabel('Email đăng nhập').fill(shipper.email);
   await office.getByLabel('Mật khẩu (ít nhất 10 ký tự)').fill(shipper.password);
   await office.getByRole('button', { name: 'Tạo tài khoản' }).click();
   await expect(office.getByText('Đã tạo tài khoản.')).toBeVisible({ timeout: 30_000 });
+  await office.getByRole('dialog').getByRole('button', { name: 'Đóng' }).click();
   await office.getByRole('button', { name: 'Lưu phí' }).click();
   await expect(office.getByText('Đã lưu phí giao.')).toBeVisible();
 

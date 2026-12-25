@@ -11,8 +11,13 @@ export function Table({ className, ...props }: React.ComponentProps<'table'>) {
   );
 }
 
-export function TableHead(props: React.ComponentProps<'thead'>) {
-  return <thead className="bg-muted/40 text-muted-foreground text-xs uppercase" {...props} />;
+export function TableHead({ className, ...props }: React.ComponentProps<'thead'>) {
+  return (
+    <thead
+      className={cn('bg-muted/40 text-muted-foreground text-xs uppercase', className)}
+      {...props}
+    />
+  );
 }
 
 export function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
