@@ -611,7 +611,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
   - Làm: bản đồ chọn địa chỉ, tính vùng và phí, phân shipper, trang shipper cập nhật trạng thái.
   - Kiểm tra: unit test Haversine với 3 điểm mẫu quanh Đà Nẵng (ví dụ Hội An ngoài 12 km thì không giao); E2E giao một đơn từ đầu tới `DELIVERED`.
 
-- [ ] **3.7 Trau chuốt giao diện và hiệu ứng** (chia 6 đợt, mỗi đợt một PR; làm lần lượt)
+- [x] **3.7 Trau chuốt giao diện và hiệu ứng** (chia 6 đợt, mỗi đợt một PR; làm lần lượt)
   - Dùng Motion (đã duyệt) và một phần Joly UI (mã MIT chép vào `components/ui`, chỉnh theo token). shadcn/ui vẫn là lõi vì Joly UI không có card, input, modal, bảng, phân trang.
   - Kiểm tra chung: đủ vi + en và cả hai theme (đạt độ tương phản); bật `prefers-reduced-motion` thì không còn chuyển động; chuyển trang và thêm vào giỏ không làm tải lại trang.
   - [x] **3.7a Nền:** tiếng Anh mặc định; bộ component mới (nút, thẻ, nhãn, ô nhập, modal, tab, bảng, phân trang, thông báo, skeleton); icon cho header và nút; hiệu ứng chuyển trang; trạng thái đang tải; màn mở đầu một lần mỗi phiên; texture giấy.
