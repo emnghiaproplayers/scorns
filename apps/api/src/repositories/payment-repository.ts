@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@scorns/db';
 import { transitionOrder } from '@scorns/domain/order';
 import { pickupDeadlineFor } from './paid-order';
+import { readStoreSettings } from './store-repository';
 import { issueRemainder, takeVoucher } from './voucher-ledger';
 
 export type Settlement =
@@ -95,6 +96,7 @@ export function createPaymentRepository(prisma: PrismaClient) {
                 pickupDeadline: pickupDeadlineFor(
                   order.fulfillment,
                   order.items.map((item) => item.batch),
+                  (await readStoreSettings(tx, order.branchId)).pickupGraceMinutes,
                 ),
               },
             });

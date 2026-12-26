@@ -15,7 +15,11 @@
     "./delivery": "./src/delivery.ts",
     "./client": "./src/client.ts",
     "./dev": "./src/dev.ts",
-    "./shipping": "./src/shipping.ts"
+    "./shipping": "./src/shipping.ts",
+    "./pages": "./src/pages.ts",
+    "./store": "./src/store.ts",
+    "./staff": "./src/staff.ts",
+    "./dashboard": "./src/dashboard.ts"
   },
   "scripts": {
     "typecheck": "tsc"

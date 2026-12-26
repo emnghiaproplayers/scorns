@@ -41,6 +41,7 @@ import {
   type UploadSignature,
   uploadSignatureSchema,
 } from './catalog';
+import { type Dashboard, dashboardSchema } from './dashboard';
 import {
   type DeliveryArea,
   type DeliveryQuote,
@@ -56,9 +57,11 @@ import { type Health, healthSchema } from './health';
 import {
   type Order,
   type OrderInput,
+  type OrderQuery,
   type OrderVoucher,
   orderInputSchema,
   orderListSchema,
+  orderQuerySchema,
   orderSchema,
   type StaffOrderAction,
   type StaffOrderDetail,
@@ -68,6 +71,7 @@ import {
   staffOrderListSchema,
   voucherListSchema,
 } from './orders';
+import { type PageQuery, pageQuerySchema } from './pages';
 import {
   assignShipperSchema,
   type DeliveryBoard,
@@ -85,6 +89,17 @@ import {
   type ZonesInput,
   zonesInputSchema,
 } from './shipping';
+import {
+  type NewStaff,
+  newStaffSchema,
+  type StaffList,
+  type StaffMember,
+  type StaffUpdate,
+  staffListSchema,
+  staffMemberSchema,
+  staffUpdateSchema,
+} from './staff';
+import { type StoreSettings, storeSettingsSchema } from './store';
 
 /** What the API application has to provide for the routes to work. */
 export type ApiSources = {
@@ -124,7 +139,7 @@ export type ApiSources = {
   orders: {
     create: (actor: Me, input: OrderInput) => Promise<Order>;
     get: (actor: Me, id: string) => Promise<Order | null>;
-    list: (actor: Me) => Promise<Order[]>;
+    list: (actor: Me, query: OrderQuery) => Promise<{ items: Order[]; total: number }>;
     /** The actor's vouchers that can still be used. */
     vouchers: (actor: Me) => Promise<OrderVoucher[]>;
   };
@@ -143,13 +158,26 @@ export type ApiSources = {
   };
   /** Admin-only catalogue management. `actorId` is who to blame in the audit log. */
   adminCatalog: {
-    listProducts: () => Promise<AdminProduct[]>;
+    listProducts: (query: PageQuery) => Promise<{ items: AdminProduct[]; total: number }>;
     createProduct: (actorId: string, input: ProductInput) => Promise<AdminProduct>;
     updateProduct: (actorId: string, id: string, input: ProductUpdate) => Promise<AdminProduct>;
     createCategory: (input: CategoryInput) => Promise<Category>;
     updateCategory: (id: string, input: CategoryUpdate) => Promise<Category>;
     signImageUpload: () => UploadSignature;
   };
+  /** Opening hours and the two waiting times. Visitors read them; only the admin writes them. */
+  store?: {
+    read: () => Promise<StoreSettings>;
+    save: (actor: Me, input: StoreSettings) => Promise<StoreSettings>;
+  };
+  /** Staff accounts, admin only. */
+  staff?: {
+    list: (actor: Me, query: PageQuery) => Promise<StaffList>;
+    create: (actor: Me, input: NewStaff) => Promise<StaffMember>;
+    update: (actor: Me, id: string, input: StaffUpdate) => Promise<StaffMember>;
+  };
+  /** The admin's numbers for today. */
+  dashboard?: (actor: Me) => Promise<Dashboard>;
 };
 
 const errorSchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
@@ -292,6 +320,7 @@ const adminProductsRoute = createRoute({
   method: 'get',
   path: '/admin/products',
   tags: ['Admin catalog'],
+  request: { query: pageQuerySchema },
   responses: { 200: json(adminProductListSchema, 'All products, hidden ones too'), ...adminErrors },
 });
 
@@ -534,7 +563,8 @@ const ordersRoute = createRoute({
   method: 'get',
   path: '/orders',
   tags: ['Orders'],
-  responses: { 200: json(orderListSchema, 'My orders, newest first'), 401: orderErrors[401] },
+  request: { query: orderQuerySchema },
+  responses: { 200: json(orderListSchema, 'My orders, newest first'), ...orderErrors },
 });
 
 const orderRoute = createRoute({
@@ -571,6 +601,86 @@ const signUploadRoute = createRoute({
   },
 });
 
+const unavailable = {
+  error: { code: 'DATABASE_UNAVAILABLE', message: 'No database is configured' },
+} as const;
+const storeRoute = createRoute({
+  method: 'get',
+  path: '/store',
+  tags: ['Store'],
+  responses: {
+    200: json(storeSettingsSchema, 'Opening hours and waiting times'),
+    503: json(errorSchema, 'No database is configured'),
+  },
+});
+const adminSettingsRoute = createRoute({
+  method: 'get',
+  path: '/admin/settings',
+  tags: ['Store'],
+  responses: {
+    200: json(storeSettingsSchema, 'The shop settings'),
+    ...adminErrors,
+    503: json(errorSchema, 'No database is configured'),
+  },
+});
+const saveSettingsRoute = createRoute({
+  method: 'put',
+  path: '/admin/settings',
+  tags: ['Store'],
+  request: { body: body(storeSettingsSchema) },
+  responses: {
+    200: json(storeSettingsSchema, 'The shop settings, as saved'),
+    ...adminErrors,
+    503: json(errorSchema, 'No database is configured'),
+  },
+});
+const staffListRoute = createRoute({
+  method: 'get',
+  path: '/admin/staff',
+  tags: ['Staff'],
+  request: { query: pageQuerySchema },
+  responses: {
+    200: json(staffListSchema, 'Staff accounts by name'),
+    ...adminErrors,
+    503: json(errorSchema, 'No database is configured'),
+  },
+});
+const newStaffRoute = createRoute({
+  method: 'post',
+  path: '/admin/staff',
+  tags: ['Staff'],
+  request: { body: body(newStaffSchema) },
+  responses: {
+    201: json(staffMemberSchema, 'The new account'),
+    ...adminErrors,
+    409: json(errorSchema, 'That email is taken'),
+    503: json(errorSchema, 'Sign-in is not configured'),
+  },
+});
+const updateStaffRoute = createRoute({
+  method: 'patch',
+  path: '/admin/staff/{id}',
+  tags: ['Staff'],
+  request: { params: idParam, body: body(staffUpdateSchema) },
+  responses: {
+    200: json(staffMemberSchema, 'The account, as saved'),
+    ...adminErrors,
+    404: json(errorSchema, 'No such staff account'),
+    409: json(errorSchema, 'Yourself, the last admin, or a shipper on the road'),
+    503: json(errorSchema, 'No database is configured'),
+  },
+});
+const dashboardRoute = createRoute({
+  method: 'get',
+  path: '/admin/dashboard',
+  tags: ['Admin'],
+  responses: {
+    200: json(dashboardSchema, "Today's numbers"),
+    ...adminErrors,
+    503: json(errorSchema, 'No database is configured'),
+  },
+});
+
 const notSignedIn = { error: { code: 'UNAUTHENTICATED', message: 'Sign in first' } };
 
 export function createRoutes({
@@ -589,6 +699,9 @@ export function createRoutes({
   delivery,
   shipping,
   createShipper,
+  store,
+  staff,
+  dashboard,
 }: ApiSources) {
   const app = new OpenAPIHono({
     // Invalid input never reaches a handler.
@@ -634,7 +747,7 @@ export function createRoutes({
     })
     .openapi(adminProductsRoute, async (context) => {
       context.header('Cache-Control', 'no-store');
-      return context.json({ items: await adminCatalog.listProducts() }, 200);
+      return context.json(await adminCatalog.listProducts(context.req.valid('query')), 200);
     })
     .openapi(createProductRoute, async (context) => {
       const user = await currentUser(context.req.raw.headers);
@@ -759,7 +872,7 @@ export function createRoutes({
       const user = await currentUser(context.req.raw.headers);
       if (!user) return context.json(notSignedIn, 401);
       context.header('Cache-Control', 'no-store');
-      return context.json({ items: await orders.list(user) }, 200);
+      return context.json(await orders.list(user, context.req.valid('query')), 200);
     })
     .openapi(vouchersRoute, async (context) => {
       const user = await currentUser(context.req.raw.headers);
@@ -786,6 +899,45 @@ export function createRoutes({
       return otpInbox
         ? context.json({ items: otpInbox() }, 200)
         : context.json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }, 404);
+    })
+    .openapi(storeRoute, async (context) =>
+      store ? context.json(await store.read(), 200) : context.json(unavailable, 503),
+    )
+    .openapi(adminSettingsRoute, async (context) => {
+      context.header('Cache-Control', 'no-store');
+      return store ? context.json(await store.read(), 200) : context.json(unavailable, 503);
+    })
+    .openapi(saveSettingsRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      if (!store) return context.json(unavailable, 503);
+      return context.json(await store.save(user, context.req.valid('json')), 200);
+    })
+    .openapi(staffListRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      context.header('Cache-Control', 'no-store');
+      if (!staff) return context.json(unavailable, 503);
+      return context.json(await staff.list(user, context.req.valid('query')), 200);
+    })
+    .openapi(newStaffRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      if (!staff) return context.json(unavailable, 503);
+      return context.json(await staff.create(user, context.req.valid('json')), 201);
+    })
+    .openapi(updateStaffRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      if (!staff) return context.json(unavailable, 503);
+      const { id } = context.req.valid('param');
+      return context.json(await staff.update(user, id, context.req.valid('json')), 200);
+    })
+    .openapi(dashboardRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      context.header('Cache-Control', 'no-store');
+      return dashboard ? context.json(await dashboard(user), 200) : context.json(unavailable, 503);
     })
     .openapi(ovenRoute, async (context) => {
       // Live numbers: nothing along the way may keep a copy.

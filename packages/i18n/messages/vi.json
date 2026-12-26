@@ -127,9 +127,11 @@
     "kitchen": "Màn hình bếp",
     "delivery": "Giao hàng",
     "shipperPages": "Đơn tôi giao",
-    "home": "Trang chủ",
+    "home": "Tổng quan",
     "mainNav": "Các trang quản trị",
-    "ovenTabs": "Các trang lò nướng"
+    "ovenTabs": "Các trang lò nướng",
+    "staff": "Nhân viên",
+    "settings": "Cài đặt"
   },
   "profile": {
     "welcomeTitle": "Chào mừng đến Scorns",
@@ -228,7 +230,8 @@
       "trackOrder": "Tra cứu đơn",
       "oven": "Tủ bánh",
       "openMenu": "Mở menu",
-      "closeMenu": "Đóng menu"
+      "closeMenu": "Đóng menu",
+      "myOrders": "Đơn của tôi"
     },
     "allergen": {
       "GLUTEN": "Gluten",
@@ -510,7 +513,7 @@
     "more": "Thêm một suất",
     "remove": "Bỏ",
     "total": "Tạm tính",
-    "note": "Bạn có 10 phút để thanh toán sau khi giữ suất. Đơn giữ trước chỉ thanh toán online. Mỗi mẻ giữ tối đa {max} suất.",
+    "note": "Bạn có {minutes} phút để thanh toán sau khi giữ suất. Đơn giữ trước chỉ thanh toán online. Mỗi mẻ giữ tối đa {max} suất.",
     "hold": "Giữ suất",
     "holding": "Đang giữ…",
     "error": {
@@ -797,5 +800,96 @@
       "shipper": "Shipper"
     },
     "close": "Đóng"
+  },
+  "myOrders": {
+    "title": "Đơn của tôi",
+    "loading": "Đang tải đơn…",
+    "empty": "Bạn chưa có đơn nào.",
+    "menu": "Xem thực đơn",
+    "detail": "Xem chi tiết",
+    "reorder": "Đặt lại",
+    "added": "Đã thêm {count} phần vào giỏ.",
+    "missing": "Hôm nay chưa đủ: {names}.",
+    "alreadyFull": "Giỏ đã đạt tối đa cho các món này.",
+    "viewCart": "Xem giỏ hàng",
+    "reorderFailed": "Không đặt lại được. Vui lòng thử lại.",
+    "failed": "Không tải được đơn. Vui lòng thử lại."
+  },
+  "dashboard": {
+    "loading": "Đang tải…",
+    "failed": "Không tải được số liệu.",
+    "figure": {
+      "revenue": "Thực nhận hôm nay",
+      "orders": "Đơn hôm nay",
+      "baking": "Mẻ đang nướng",
+      "delivering": "Đang giao"
+    },
+    "revenueNote": "Không tính phần trả bằng voucher",
+    "ordersNote": "{paid} mới · {ready} sẵn sàng",
+    "nextOut": "Mẻ kế tiếp ra lúc {time}",
+    "noOven": "Không còn mẻ nào chờ ra lò",
+    "waitingShipper": "{count} đơn chờ phân shipper",
+    "byStatus": "Đơn theo trạng thái",
+    "done": "Đã xong",
+    "ovens": "Lò hôm nay",
+    "head": {
+      "time": "Giờ ra",
+      "product": "Bánh",
+      "state": "Trạng thái",
+      "left": "Còn"
+    }
+  },
+  "staff": {
+    "title": "Nhân viên",
+    "loading": "Đang tải…",
+    "add": "Thêm nhân viên",
+    "name": "Họ tên",
+    "email": "Email",
+    "password": "Mật khẩu tạm (từ 10 ký tự)",
+    "role": "Vai trò",
+    "create": "Tạo tài khoản",
+    "createAdmin": "Đồng ý, tạo admin",
+    "confirmAdmin": "Admin có toàn quyền với cửa hàng. Bấm lần nữa để xác nhận.",
+    "head": {
+      "person": "Tên",
+      "role": "Vai trò",
+      "state": "Trạng thái",
+      "actions": "Thao tác"
+    },
+    "active": "Đang hoạt động",
+    "locked": "Đã khóa",
+    "you": "Đây là bạn, không tự đổi được",
+    "changeRole": "Đổi vai trò",
+    "lock": "Khóa",
+    "unlock": "Mở khóa",
+    "roleOf": "Vai trò của {name}",
+    "confirmLock": "Khóa tài khoản của {name}?",
+    "confirmUnlock": "Mở khóa tài khoản của {name}?",
+    "signsOut": "Người này sẽ bị đăng xuất ngay.",
+    "confirm": "Xác nhận",
+    "closeDialog": "Đóng",
+    "problem": {
+      "SELF_CHANGE": "Bạn không tự đổi tài khoản của mình được.",
+      "LAST_ADMIN": "Cửa hàng phải còn ít nhất một admin.",
+      "SHIPPER_BUSY": "Shipper này đang giao một đơn. Đợi giao xong đã.",
+      "CONFLICT": "Email này đã được dùng.",
+      "other": "Không làm được. Vui lòng thử lại."
+    }
+  },
+  "settings": {
+    "title": "Cài đặt cửa hàng",
+    "loading": "Đang tải…",
+    "hours": "Giờ mở cửa",
+    "hoursNote": "Hiện ở trang Liên hệ. Không chặn đặt hàng.",
+    "open": "Mở",
+    "close": "Đóng",
+    "wrongHours": "Giờ đóng phải sau giờ mở.",
+    "orders": "Đơn hàng",
+    "hold": "Phút giữ suất chờ thanh toán ({min}–{max})",
+    "grace": "Phút ân hạn đến lấy bánh ({min}–{max})",
+    "newOrdersOnly": "Chỉ áp dụng cho đơn đặt sau khi lưu.",
+    "save": "Lưu thay đổi",
+    "saved": "Đã lưu",
+    "failed": "Không lưu được. Vui lòng thử lại."
   }
 }

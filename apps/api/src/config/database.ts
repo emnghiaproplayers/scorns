@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { createPrismaClient } from '@scorns/db';
 import { availableQty } from '@scorns/domain/bake-batch';
+import { HOLD_MINUTES } from '@scorns/domain/order';
 import type { ApiSources } from '@scorns/shared/api';
 import type { Health } from '@scorns/shared/health';
 import { createCloudinarySigner } from '../adapters/cloudinary-signer';
@@ -10,19 +11,25 @@ import { createAdminCatalogRepository } from '../repositories/admin-catalog-repo
 import { createAdminOrderRepository } from '../repositories/admin-order-repository';
 import { createBakeRepository } from '../repositories/bake-repository';
 import { createCatalogRepository } from '../repositories/catalog-repository';
+import { createDashboardRepository } from '../repositories/dashboard-repository';
 import { createDeliveryRepository } from '../repositories/delivery-repository';
 import { createOrderRepository } from '../repositories/order-repository';
 import { createPaymentRepository } from '../repositories/payment-repository';
 import { createShippingRepository } from '../repositories/shipping-repository';
+import { createStaffRepository } from '../repositories/staff-repository';
+import { createStoreRepository } from '../repositories/store-repository';
 import { createAdminCatalogService } from '../services/admin-catalog-service';
 import { createAdminOrderService } from '../services/admin-order-service';
 import { createBakeService } from '../services/bake-service';
 import { createCatalogService } from '../services/catalog-service';
+import { createDashboardService } from '../services/dashboard-service';
 import { createDeliveryService } from '../services/delivery-service';
 import { createHoldSweep, createOrderService } from '../services/order-service';
 import { createOvenService } from '../services/oven-service';
 import { createPaymentWebhook } from '../services/payment-service';
 import { createShippingService } from '../services/shipping-service';
+import { createStaffService } from '../services/staff-service';
+import { createStoreService } from '../services/store-service';
 import { AppError } from '../utils/errors';
 import { logger } from '../utils/logger';
 import { env } from './env';
@@ -118,6 +125,17 @@ export const delivery: ApiSources['delivery'] = prisma
   ? createDeliveryService(createDeliveryRepository(prisma))
   : undefined;
 
+export const store: ApiSources['store'] = prisma
+  ? createStoreService(createStoreRepository(prisma))
+  : undefined;
+
+export const staffService = (createAccount: Parameters<typeof createStaffService>[1]) =>
+  prisma ? createStaffService(createStaffRepository(prisma), createAccount) : undefined;
+
+export const dashboard: ApiSources['dashboard'] = prisma
+  ? createDashboardService(createDashboardRepository(prisma))
+  : undefined;
+
 export const orders: ApiSources['orders'] = prisma
   ? createOrderService(createOrderRepository(prisma), undefined, undefined, {
       payment: (order) => paymentProvider?.intent(order) ?? null,
@@ -125,6 +143,7 @@ export const orders: ApiSources['orders'] = prisma
       onExpired,
       onCreated: publishOrder,
       quoteDelivery: delivery?.quote,
+      holdMinutes: async () => (await store?.read())?.holdMinutes ?? HOLD_MINUTES,
     })
   : { create: unavailable, get: unavailable, list: unavailable, vouchers: unavailable };
 

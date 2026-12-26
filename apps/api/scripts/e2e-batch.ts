@@ -7,6 +7,8 @@
 //   clean-baker                remove it
 //   admin                      a throwaway admin account; prints its email and password
 //   clean-admin                remove it and the throwaway shipper the test made with it
+//   office                     a second admin, for the back-office spec
+//   clean-office               remove it and the staff accounts that spec made
 
 import { randomBytes } from 'node:crypto';
 import { createPrismaClient } from '@scorns/db';
@@ -22,6 +24,8 @@ const [action, batchId = '', phone = ''] = process.argv.slice(2);
 const BAKER_EMAIL = 'e2e-baker@test.invalid';
 const ADMIN_EMAIL = 'e2e-admin@test.invalid';
 const SHIPPER_EMAIL = 'e2e-shipper@test.invalid';
+const OFFICE_EMAIL = 'e2e-office@test.invalid';
+const STAFF_PREFIX = 'e2e-staff-';
 
 /** Replaces any leftover account with a fresh one and prints how to sign in to it. */
 async function makeStaff(email: string, name: string, role: 'BAKER' | 'ADMIN') {
@@ -52,6 +56,12 @@ if (action === 'baker') {
   await makeStaff(ADMIN_EMAIL, 'Quản trị thử', 'ADMIN');
 } else if (action === 'clean-admin') {
   await prisma.user.deleteMany({ where: { email: { in: [ADMIN_EMAIL, SHIPPER_EMAIL] } } });
+} else if (action === 'office') {
+  await makeStaff(OFFICE_EMAIL, 'Quản trị thử hai', 'ADMIN');
+} else if (action === 'clean-office') {
+  await prisma.user.deleteMany({
+    where: { OR: [{ email: OFFICE_EMAIL }, { email: { startsWith: STAFF_PREFIX } }] },
+  });
 } else if (action === 'clean-baker') {
   await prisma.user.deleteMany({ where: { email: BAKER_EMAIL } });
 } else if (action === 'voucher' && batchId) {

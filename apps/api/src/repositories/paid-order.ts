@@ -5,8 +5,9 @@ export const PICKUP_GRACE_MINUTES = 30;
 export function pickupDeadlineFor(
   fulfillment: 'PICKUP' | 'DELIVERY',
   batches: { outAt: Date | null; scheduledOutAt: Date }[],
+  graceMinutes: number = PICKUP_GRACE_MINUTES,
 ): Date | null {
   if (fulfillment === 'DELIVERY') return null;
   const due = Math.max(...batches.map((batch) => (batch.outAt ?? batch.scheduledOutAt).getTime()));
-  return new Date(due + PICKUP_GRACE_MINUTES * 60_000);
+  return new Date(due + graceMinutes * 60_000);
 }

@@ -127,7 +127,12 @@ function fakeRepository(batches: Batch[]) {
         .map((v) => ({ ...v, expiresAt: new Date('2027-01-01T00:00:00Z') })),
     forUser: async (userId: string, id: string) =>
       orders.find((order) => order.id === id && order.userId === userId) ?? null,
-    listForUser: async (userId: string) => orders.filter((order) => order.userId === userId),
+    listForUser: async (userId: string, window: { code?: string; skip: number; take: number }) => {
+      const mine = orders.filter(
+        (order) => order.userId === userId && (!window.code || order.code === window.code),
+      );
+      return { rows: mine.slice(window.skip, window.skip + window.take), total: mine.length };
+    },
   } as unknown as OrderRepository;
   return { repository, orders };
 }

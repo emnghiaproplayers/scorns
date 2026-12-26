@@ -58,3 +58,26 @@ describe('accounts', () => {
     expect(await currentUser(new Headers())).toBeNull();
   });
 });
+
+describe('account management routes', () => {
+  it('are closed over HTTP, even to a signed-in admin', async () => {
+    await auth.api.createUser({
+      body: { email: 'boss@scorns.local', password, name: 'Boss', role: 'ADMIN' },
+    });
+    const signedIn = await post('/sign-in/email', { email: 'boss@scorns.local', password });
+    const cookie = signedIn.headers
+      .getSetCookie()
+      .map((line) => line.split(';')[0])
+      .join('; ');
+    for (const route of ['set-role', 'ban-user', 'create-user', 'remove-user']) {
+      const response = await auth.handler(
+        new Request(`${site}/api/auth/admin/${route}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', origin: site, cookie },
+          body: JSON.stringify({ userId: 'x', role: 'BAKER' }),
+        }),
+      );
+      expect(response.status, route).toBe(404);
+    }
+  });
+});

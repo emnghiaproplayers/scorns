@@ -40,7 +40,8 @@ export function BackOffice({ user, children }: { user: Me; children: ReactNode }
           </nav>
           <div className="mt-auto flex flex-col gap-3 border-sidebar-foreground/20 border-t pt-4 text-foreground">
             <p className="truncate font-semibold text-sidebar-foreground text-sm">{user.name}</p>
-            <PageControls inline />
+            {/* In the sidebar the two share the width of the sign-out button below them. */}
+            <PageControls inline className="[&>*]:flex-1" />
             <SignOutButton />
           </div>
         </aside>

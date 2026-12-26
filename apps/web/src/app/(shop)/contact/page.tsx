@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { Reveal } from '@/components/motion/reveal';
 import { PhotoCredit, SitePhoto } from '@/components/shop/site-photo';
 import { Button } from '@/components/ui/button';
+import { fetchStore } from '@/services/store';
 import { shopInfo } from '@/utils/shop-info';
 import { sitePhotos } from '@/utils/site-photos';
 
@@ -22,13 +23,14 @@ const badge = 'inline-flex size-11 shrink-0 items-center justify-center rounded-
 
 export default async function ContactPage() {
   const t = await getTranslations('shop.contact');
+  const { openingHours } = await fetchStore();
   const localBusiness = {
     '@context': 'https://schema.org',
     '@type': 'Bakery',
     name: shopInfo.name,
     url: shopInfo.url,
     address: shopInfo.address,
-    openingHours: `Mo-Su ${shopInfo.hours.open}-${shopInfo.hours.close}`,
+    openingHours: `Mo-Su ${openingHours.open}-${openingHours.close}`,
   };
   return (
     <main id="content" className="mx-auto flex max-w-6xl flex-col gap-14 px-4 py-10">
@@ -60,7 +62,7 @@ export default async function ContactPage() {
               </span>
               <div>
                 <dt className="text-muted-foreground text-sm">{t('hours')}</dt>
-                <dd className="font-semibold text-lg">{t('hoursValue', shopInfo.hours)}</dd>
+                <dd className="font-semibold text-lg">{t('hoursValue', openingHours)}</dd>
               </div>
             </div>
           </dl>

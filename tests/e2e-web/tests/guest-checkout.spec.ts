@@ -80,4 +80,11 @@ test('a voucher worth more than the cart pays the order, and the rest comes back
   await addBatchToCart(page, batchTime);
   // What was left over is offered again.
   await expect(page.getByLabel('Voucher').locator('option')).toHaveCount(2);
+
+  // Still signed in (a fourth code within ten minutes would be refused): My orders, and ordering again.
+  await page.goto('/account/orders');
+  const mine = page.getByTestId('my-order').filter({ hasText: orderCode });
+  await expect(mine).toBeVisible();
+  await mine.getByRole('button', { name: 'Đặt lại' }).click();
+  await expect(page.getByText(/Đã thêm \d+ phần vào giỏ/)).toBeVisible();
 });

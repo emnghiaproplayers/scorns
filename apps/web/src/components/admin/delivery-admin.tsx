@@ -10,8 +10,10 @@ import { DeliveryBody, DeliveryState } from '@/components/shipper/delivery-summa
 import { Button } from '@/components/ui/button';
 import { fieldClass } from '@/components/ui/field';
 import { Modal } from '@/components/ui/modal';
+import { Pager } from '@/components/ui/pager';
 import { LoadingBlock } from '@/components/ui/skeleton';
 import { Table, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { usePaged } from '@/hooks/use-paged';
 import { ApiError } from '@/services/admin-catalog';
 import { addShipper, assignShipper, fetchDeliveryBoard, saveZones } from '@/services/shipping';
 import { useStaffSignal } from '@/services/staff-signal';
@@ -233,6 +235,7 @@ export function DeliveryAdmin({ apiOrigin, isAdmin }: { apiOrigin: string; isAdm
     retry: false,
   });
   useStaffSignal(apiOrigin, board.data?.watchToken ?? null, KEY);
+  const paged = usePaged(board.data?.items ?? [], 10);
 
   if (board.isPending) return <LoadingBlock label={t('loading')} />;
   if (board.isError) return <p className="text-destructive">{common('error')}</p>;
@@ -254,7 +257,7 @@ export function DeliveryAdmin({ apiOrigin, isAdmin }: { apiOrigin: string; isAdm
           </tr>
         </TableHead>
         <tbody className="max-md:block">
-          {items.map((job) => (
+          {paged.shown.map((job) => (
             <TableRow
               key={job.code}
               className="max-md:block max-md:py-2"
@@ -280,6 +283,7 @@ export function DeliveryAdmin({ apiOrigin, isAdmin }: { apiOrigin: string; isAdm
           )}
         </tbody>
       </Table>
+      <Pager {...paged} />
       {isAdmin && (
         <div className="max-w-xl">
           <ZonesForm zones={zones} />

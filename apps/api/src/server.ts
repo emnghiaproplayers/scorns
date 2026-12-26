@@ -1,7 +1,14 @@
 import type { Server as HttpServer } from 'node:http';
 import { serve } from '@hono/node-server';
 import { createApp } from './app';
-import { authHandler, createShipper, currentUser, devTools, updateProfile } from './config/auth';
+import {
+  authHandler,
+  createShipper,
+  createStaffAccount,
+  currentUser,
+  devTools,
+  updateProfile,
+} from './config/auth';
 import {
   adminBakes,
   adminCatalog,
@@ -9,12 +16,15 @@ import {
   catalog,
   checkDatabase,
   createWebhook,
+  dashboard,
   delivery,
   hooks,
   orders,
   orderWatch,
   oven,
   shipping,
+  staffService,
+  store,
   sweepHolds,
 } from './config/database';
 import { env } from './config/env';
@@ -37,6 +47,9 @@ const app = createApp({
   delivery,
   shipping,
   createShipper,
+  store,
+  staff: createStaffAccount ? staffService(createStaffAccount) : undefined,
+  dashboard,
   currentUser,
   updateProfile,
   authHandler,

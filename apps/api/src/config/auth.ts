@@ -1,5 +1,7 @@
 import { OTP_RULES } from '@scorns/domain/otp-limits';
 import type { ApiSources } from '@scorns/shared/api';
+import type { Me } from '@scorns/shared/auth';
+import type { NewStaff } from '@scorns/shared/staff';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { createDevOtpSender } from '../adapters/otp-sender';
 import { createTelegramOtpSender, preferTelegram } from '../adapters/telegram-otp-sender';
@@ -64,12 +66,9 @@ export const updateProfile: ApiSources['updateProfile'] = async (userId, input) 
   await prisma.user.update({ where: { id: userId }, data: input });
 };
 
-/** Makes a shipper's sign-in with the password the admin chose. */
-function shipperCreator(
-  signIn: NonNullable<typeof auth>,
-  db: NonNullable<typeof prisma>,
-): NonNullable<ApiSources['createShipper']> {
-  return async (actor, input) => {
+/** Makes a staff sign-in with the password the admin chose, and writes down who did it. */
+function staffCreator(signIn: NonNullable<typeof auth>, db: NonNullable<typeof prisma>) {
+  return async (actor: Me, input: NewStaff) => {
     const email = input.email.toLowerCase();
     if (await db.user.findUnique({ where: { email }, select: { id: true } })) {
       throw new AppError('CONFLICT', 409, 'That email is already in use');
@@ -81,15 +80,29 @@ function shipperCreator(
         email,
         password: input.password,
         name: input.name,
-        role: 'SHIPPER',
+        role: input.role,
         data: { branchId, emailVerified: true },
+      },
+    });
+    await db.auditLog.create({
+      data: {
+        branchId,
+        actorId: actor.id,
+        action: 'STAFF_ACCOUNT_CREATED',
+        entity: 'user',
+        entityId: user.id,
+        after: { role: input.role },
       },
     });
     return { id: user.id, name: user.name };
   };
 }
 
-export const createShipper = auth && prisma ? shipperCreator(auth, prisma) : undefined;
+export const createStaffAccount = auth && prisma ? staffCreator(auth, prisma) : undefined;
+
+export const createShipper: ApiSources['createShipper'] = createStaffAccount
+  ? (actor, input) => createStaffAccount(actor, { ...input, role: 'SHIPPER' })
+  : undefined;
 
 // Anyone can read a code in the inbox and sign in with that number, so only a site running on the
 // developer's own machine shows it to everybody.

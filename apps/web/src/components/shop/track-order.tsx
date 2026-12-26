@@ -26,14 +26,14 @@ export function TrackOrder({ phoneEnabled }: { phoneEnabled: boolean }) {
     setBusy(true);
     setProblem(null);
     try {
-      const orders = await fetchMyOrders();
-      if (orders === null) {
+      // The server looks the code up, so an order on a later page is found too.
+      const found = await fetchMyOrders({ code: code.trim() });
+      if (found === null) {
         if (phoneEnabled) setAsking(true);
         else router.push('/login');
         return;
       }
-      const wanted = code.trim().toUpperCase();
-      const order = orders.find((item) => item.code === wanted);
+      const order = found.items[0];
       if (order) router.push(`/orders/${order.id}`);
       else setProblem('notFound');
     } catch {

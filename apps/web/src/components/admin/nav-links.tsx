@@ -9,7 +9,9 @@ import {
   House,
   type LucideIcon,
   ReceiptText,
+  Settings,
   Truck,
+  Users,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -17,7 +19,16 @@ import { useTranslations } from 'next-intl';
 
 type Place = {
   href: string;
-  key: 'home' | 'orders' | 'delivery' | 'kitchen' | 'bakes' | 'products' | 'shipperPages';
+  key:
+    | 'home'
+    | 'orders'
+    | 'delivery'
+    | 'kitchen'
+    | 'bakes'
+    | 'products'
+    | 'staff'
+    | 'settings'
+    | 'shipperPages';
   icon: LucideIcon;
   roles: readonly UserRole[];
 };
@@ -30,6 +41,8 @@ const PLACES: Place[] = [
   { href: '/admin/kitchen', key: 'kitchen', icon: ChefHat, roles: ['ADMIN', 'BAKER'] },
   { href: '/admin/bakes', key: 'bakes', icon: CalendarClock, roles: ['ADMIN', 'BAKER'] },
   { href: '/admin/products', key: 'products', icon: Croissant, roles: ['ADMIN'] },
+  { href: '/admin/staff', key: 'staff', icon: Users, roles: ['ADMIN'] },
+  { href: '/admin/settings', key: 'settings', icon: Settings, roles: ['ADMIN'] },
   { href: '/shipper', key: 'shipperPages', icon: Bike, roles: ['ADMIN', 'SHIPPER'] },
 ];
 

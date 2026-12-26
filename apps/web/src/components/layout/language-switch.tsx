@@ -17,13 +17,13 @@ export function LanguageSwitch() {
     <Button
       variant="outline"
       size="sm"
-      className="h-11 min-w-11"
+      className="h-11 w-11 sm:w-16"
       // The name starts with the visible text, so voice control ("click EN") works.
       aria-label={`${other.toUpperCase()}: ${t('switchLanguage')}`}
       lang={other}
       onClick={() => changeLocale(other)}
     >
-      <Globe aria-hidden="true" />
+      <Globe className="hidden sm:block" aria-hidden="true" />
       {other.toUpperCase()}
     </Button>
   );

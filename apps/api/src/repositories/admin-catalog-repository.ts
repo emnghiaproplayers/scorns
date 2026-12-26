@@ -39,8 +39,18 @@ export function createAdminCatalogRepository(prisma: PrismaClient) {
     }));
 
   return {
-    products: () =>
-      prisma.product.findMany({ include: productInclude, orderBy: { createdAt: 'desc' } }),
+    /** One page, or everything without a window (the bake form picks from all of them). */
+    async products(window?: { skip: number; take: number }) {
+      const [rows, total] = await prisma.$transaction([
+        prisma.product.findMany({
+          include: productInclude,
+          orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+          ...window,
+        }),
+        prisma.product.count(),
+      ]);
+      return { rows, total };
+    },
 
     product: (id: string) => prisma.product.findUnique({ where: { id }, include: productInclude }),
 

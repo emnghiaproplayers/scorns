@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 const apiDir = fileURLToPath(new URL('../../../apps/api', import.meta.url));
 const script = (...args: string[]) =>
@@ -54,6 +54,35 @@ const lastJson = (text: string) => JSON.parse(text.trim().split('\n').at(-1) ?? 
 export const SHIPPER_EMAIL = 'e2e-shipper@test.invalid';
 export const createAdmin = (): { email: string; password: string } => lastJson(script('admin'));
 export const cleanAdmin = () => script('clean-admin');
+
+export const createOffice = (): { email: string; password: string } => lastJson(script('office'));
+export const cleanOffice = () => script('clean-office');
+
+/**
+ * Turns pages until the row is on screen. The development database keeps older rows, so a new one
+ * may not be on the first page.
+ */
+export async function findInList(page: Page, row: Locator) {
+  await expect
+    .poll(
+      async () => {
+        if (await row.first().isVisible()) return true;
+        const next = page.getByRole('button', { name: 'Trang sau' });
+        for (const button of await next.all()) {
+          if (await button.isEnabled()) {
+            await button.click();
+            return row.first().isVisible();
+          }
+        }
+        // Past the end of every list: start over, the row may still be loading.
+        const first = page.getByRole('button', { name: '1', exact: true });
+        for (const button of await first.all()) await button.click();
+        return false;
+      },
+      { timeout: 60_000, intervals: [500] },
+    )
+    .toBe(true);
+}
 
 /** Pays an order the way SePay would: a signed delivery to the local API. */
 export function payOrder(code: string, amountVnd: number) {

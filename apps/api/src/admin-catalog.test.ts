@@ -52,7 +52,11 @@ function fakeRepository() {
   const rows = new Map<string, ReturnType<typeof rowFrom>>();
   const audits: { actorId: string; action: string; before: unknown; after: unknown }[] = [];
   const repository = {
-    products: async () => [...rows.values()],
+    products: async (window?: { skip: number; take: number }) => {
+      const all = [...rows.values()];
+      const shown = window ? all.slice(window.skip, window.skip + window.take) : all;
+      return { rows: shown, total: all.length };
+    },
     product: async (id: string) => rows.get(id) ?? null,
     createProduct: async (data: ProductInput) => {
       const row = rowFrom(`p${rows.size + 1}`, data);

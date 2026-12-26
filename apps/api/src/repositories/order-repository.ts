@@ -3,6 +3,7 @@ import { isOverdue } from '@scorns/domain/bake-batch';
 import { transitionOrder } from '@scorns/domain/order';
 import { AppError } from '../utils/errors';
 import { pickupDeadlineFor } from './paid-order';
+import { readStoreSettings } from './store-repository';
 import { issueRemainder, releaseVoucher, takeVoucher } from './voucher-ledger';
 
 const include = {
@@ -175,7 +176,11 @@ export function createOrderRepository(prisma: PrismaClient) {
             data: {
               status: 'PAID',
               holdExpiresAt: null,
-              pickupDeadline: pickupDeadlineFor(order.fulfillment, batches),
+              pickupDeadline: pickupDeadlineFor(
+                order.fulfillment,
+                batches,
+                (await readStoreSettings(tx, order.branchId)).pickupGraceMinutes,
+              ),
             },
             include,
           });
@@ -241,13 +246,20 @@ export function createOrderRepository(prisma: PrismaClient) {
     forUser: (userId: string, id: string) =>
       prisma.order.findFirst({ where: { id, userId }, include }),
 
-    listForUser: (userId: string) =>
-      prisma.order.findMany({
-        where: { userId },
-        include,
-        orderBy: { createdAt: 'desc' },
-        take: 50,
-      }),
+    async listForUser(userId: string, window: { code?: string; skip: number; take: number }) {
+      const where = { userId, ...(window.code ? { code: window.code } : {}) };
+      const [rows, total] = await prisma.$transaction([
+        prisma.order.findMany({
+          where,
+          include,
+          orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+          skip: window.skip,
+          take: window.take,
+        }),
+        prisma.order.count({ where }),
+      ]);
+      return { rows, total };
+    },
   };
 }
 

@@ -18,6 +18,24 @@ const roles = {
   CUSTOMER: noAccountManagement,
 };
 
+const ADMIN_PLUGIN_ROUTES = [
+  'ban-user',
+  'create-user',
+  'get-user',
+  'has-permission',
+  'impersonate-user',
+  'list-user-sessions',
+  'list-users',
+  'remove-user',
+  'revoke-user-session',
+  'revoke-user-sessions',
+  'set-role',
+  'set-user-password',
+  'stop-impersonating',
+  'unban-user',
+  'update-user',
+].map((route) => `/admin/${route}`);
+
 export type AuthConfig = {
   database: BetterAuthOptions['database'];
   secret: string;
@@ -75,6 +93,8 @@ export function createAuth({
       '/sign-in/phone-number',
       '/phone-number/request-password-reset',
       '/phone-number/reset-password',
+      // Accounts change only through /admin/staff, which keeps one admin and writes the audit log.
+      ...ADMIN_PLUGIN_ROUTES,
       ...(sendOtp ? [] : ['/phone-number/send-otp', '/phone-number/verify']),
     ],
     telemetry: { enabled: false },

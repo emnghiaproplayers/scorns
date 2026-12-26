@@ -1,16 +1,17 @@
 import { PUBLIC_RESERVE_LEAD_MINUTES } from '@scorns/domain/bake-batch';
-import { HOLD_MINUTES } from '@scorns/domain/order';
 import { REFUND_VOUCHER_DAYS } from '@scorns/domain/voucher';
 import { ChevronDown } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { SectionHeading } from '@/components/home/section-heading';
 import { Reveal } from '@/components/motion/reveal';
+import { fetchStore } from '@/services/store';
 
 export async function Faq() {
   const t = await getTranslations('shop.home.faq');
-  // The numbers come from the business rules, so the page cannot drift from what the shop does.
+  const { holdMinutes } = await fetchStore();
+  // The numbers come from the shop's settings and business rules, so the page cannot drift from what the shop does.
   const items = [
-    ['hold', t('hold.a', { minutes: HOLD_MINUTES })],
+    ['hold', t('hold.a', { minutes: holdMinutes })],
     ['early', t('early.a', { minutes: PUBLIC_RESERVE_LEAD_MINUTES })],
     ['miss', t('miss.a', { days: REFUND_VOUCHER_DAYS })],
     ['deliver', t('deliver.a')],

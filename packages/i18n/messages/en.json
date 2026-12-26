@@ -127,9 +127,11 @@
     "kitchen": "Kitchen screen",
     "delivery": "Delivery",
     "shipperPages": "My deliveries",
-    "home": "Home",
+    "home": "Overview",
     "mainNav": "Back office pages",
-    "ovenTabs": "Oven pages"
+    "ovenTabs": "Oven pages",
+    "staff": "Staff",
+    "settings": "Settings"
   },
   "profile": {
     "welcomeTitle": "Welcome to Scorns",
@@ -228,7 +230,8 @@
       "trackOrder": "Track an order",
       "oven": "Oven board",
       "openMenu": "Open menu",
-      "closeMenu": "Close menu"
+      "closeMenu": "Close menu",
+      "myOrders": "My orders"
     },
     "allergen": {
       "GLUTEN": "Gluten",
@@ -510,7 +513,7 @@
     "more": "One portion more",
     "remove": "Remove",
     "total": "Subtotal",
-    "note": "You have 10 minutes to pay once the portions are held. Held orders are paid online only. At most {max} portions per batch.",
+    "note": "You have {minutes} minutes to pay once the portions are held. Held orders are paid online only. At most {max} portions per batch.",
     "hold": "Hold portions",
     "holding": "Holding…",
     "error": {
@@ -797,5 +800,96 @@
       "shipper": "Shipper"
     },
     "close": "Close"
+  },
+  "myOrders": {
+    "title": "My orders",
+    "loading": "Loading your orders…",
+    "empty": "You have no orders yet.",
+    "menu": "See the menu",
+    "detail": "View details",
+    "reorder": "Order again",
+    "added": "Added {count} to your cart.",
+    "missing": "Not enough today: {names}.",
+    "alreadyFull": "Your cart already holds the most of these.",
+    "viewCart": "View cart",
+    "reorderFailed": "Could not order again. Please try again.",
+    "failed": "Could not load your orders. Please try again."
+  },
+  "dashboard": {
+    "loading": "Loading…",
+    "failed": "Could not load the numbers.",
+    "figure": {
+      "revenue": "Received today",
+      "orders": "Orders today",
+      "baking": "Baking now",
+      "delivering": "Out with shippers"
+    },
+    "revenueNote": "What vouchers paid is not counted",
+    "ordersNote": "{paid} new · {ready} ready",
+    "nextOut": "Next out at {time}",
+    "noOven": "Nothing left to come out",
+    "waitingShipper": "{count} waiting for a shipper",
+    "byStatus": "Orders by status",
+    "done": "Finished",
+    "ovens": "Today’s oven",
+    "head": {
+      "time": "Out at",
+      "product": "Bake",
+      "state": "Status",
+      "left": "Left"
+    }
+  },
+  "staff": {
+    "title": "Staff",
+    "loading": "Loading…",
+    "add": "Add staff",
+    "name": "Full name",
+    "email": "Email",
+    "password": "Temporary password (10 characters or more)",
+    "role": "Role",
+    "create": "Create account",
+    "createAdmin": "Yes, create an admin",
+    "confirmAdmin": "An admin can do everything in the shop. Press again to confirm.",
+    "head": {
+      "person": "Name",
+      "role": "Role",
+      "state": "Status",
+      "actions": "Actions"
+    },
+    "active": "Active",
+    "locked": "Locked",
+    "you": "This is you; you cannot change it",
+    "changeRole": "Change role",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "roleOf": "Role of {name}",
+    "confirmLock": "Lock the account of {name}?",
+    "confirmUnlock": "Unlock the account of {name}?",
+    "signsOut": "They will be signed out at once.",
+    "confirm": "Confirm",
+    "closeDialog": "Close",
+    "problem": {
+      "SELF_CHANGE": "You cannot change your own account.",
+      "LAST_ADMIN": "The shop needs at least one admin.",
+      "SHIPPER_BUSY": "This shipper is out with an order. Wait until it is delivered.",
+      "CONFLICT": "That email is already in use.",
+      "other": "That did not work. Please try again."
+    }
+  },
+  "settings": {
+    "title": "Store settings",
+    "loading": "Loading…",
+    "hours": "Opening hours",
+    "hoursNote": "Shown on the Contact page. Ordering is not blocked.",
+    "open": "Opens",
+    "close": "Closes",
+    "wrongHours": "Closing must be after opening.",
+    "orders": "Orders",
+    "hold": "Minutes portions are held for payment ({min}–{max})",
+    "grace": "Grace minutes to collect ({min}–{max})",
+    "newOrdersOnly": "Applies only to orders placed after saving.",
+    "save": "Save changes",
+    "saved": "Saved",
+    "failed": "Could not save. Please try again."
   }
 }

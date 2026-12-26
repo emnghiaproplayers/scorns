@@ -23,7 +23,9 @@ import { io, type Socket } from 'socket.io-client';
 import { HoldButton } from '@/components/shop/hold-button';
 import { ProductPhoto } from '@/components/shop/product-photo';
 import { Badge } from '@/components/ui/badge';
+import { Pager } from '@/components/ui/pager';
 import { LoadingBlock } from '@/components/ui/skeleton';
+import { usePaged } from '@/hooks/use-paged';
 import { fetchOvenBoard } from '@/services/oven';
 
 type Status = 'FRESH' | 'OUT' | 'BAKING' | 'PLANNED' | 'SOLD_OUT';
@@ -97,6 +99,7 @@ export function OvenBoard({ apiOrigin }: { apiOrigin: string }) {
     refetchInterval: 30_000,
   });
   useStockUpdates(apiOrigin, board.data?.branchId);
+  const paged = usePaged(board.data?.batches ?? [], 9);
 
   if (board.isPending) return <LoadingBlock label={t('loading')} />;
   if (board.isError) return <p role="alert">{t('failed')}</p>;
@@ -146,7 +149,7 @@ export function OvenBoard({ apiOrigin }: { apiOrigin: string }) {
       </ul>
 
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {batches.map((batch) => {
+        {paged.shown.map((batch) => {
           const status = statusOf(batch);
           const { icon: Icon, tone } = STATUS_STYLE[status];
           const minutes = Math.ceil((new Date(batch.scheduledOutAt).getTime() - now) / 60_000);
@@ -233,6 +236,7 @@ export function OvenBoard({ apiOrigin }: { apiOrigin: string }) {
           );
         })}
       </ul>
+      <Pager {...paged} />
     </div>
   );
 }

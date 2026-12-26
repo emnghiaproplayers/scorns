@@ -47,3 +47,6 @@ draw.io version to the diagrams.net viewer.
 | 38 | [sequence-customer-pages](38-sequence-customer-pages.md) | Sequence | Menu filter and paging; late batches leave the oven board |
 | 39 | [sequence-voucher-checkout](39-sequence-voucher-checkout.md) | Sequence | Paying with a voucher: taken, released, remainder, fully covered order |
 | 40 | [use-case-staff-area](40-use-case-staff-area.md) | Use case | Back office roles and their two frames |
+| 41 | [sequence-pages-and-reorder](41-sequence-pages-and-reorder.md) | Sequence | Paged lists, My orders, one-tap reorder |
+| 42 | [sequence-staff-and-settings](42-sequence-staff-and-settings.md) | Sequence | Staff account changes and store settings |
+| 43 | [use-case-new-screens](43-use-case-new-screens.md) | Use case | My orders, Overview, Staff, Store settings |

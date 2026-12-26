@@ -36,19 +36,29 @@ export function createAdminOrderRepository(prisma: PrismaClient) {
       return branch?.id ?? null;
     },
 
-    list: (branchId: string, dayStart: Date, dayEnd: Date) =>
-      prisma.order.findMany({
-        where: {
-          branchId,
-          OR: [
-            { status: { in: ACTIVE } },
-            { status: { in: FINISHED }, updatedAt: { gte: dayStart, lt: dayEnd } },
-          ],
-        },
-        include,
-        orderBy: { createdAt: 'asc' },
-        take: 200,
-      }),
+    /**
+     * Every open order, oldest first (first come, first served), then today's finished ones, newest
+     * first. No cap: a busy day must never hide an order that still needs work.
+     */
+    async list(branchId: string, dayStart: Date, dayEnd: Date) {
+      const [open, finished] = await Promise.all([
+        prisma.order.findMany({
+          where: { branchId, status: { in: ACTIVE } },
+          include,
+          orderBy: { createdAt: 'asc' },
+        }),
+        prisma.order.findMany({
+          where: {
+            branchId,
+            status: { in: FINISHED },
+            updatedAt: { gte: dayStart, lt: dayEnd },
+          },
+          include,
+          orderBy: { updatedAt: 'desc' },
+        }),
+      ]);
+      return [...open, ...finished];
+    },
 
     byCode: (code: string) => prisma.order.findUnique({ where: { code }, include }),
 

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { localizedTextSchema } from './catalog';
 import { deliveryAddressSchema, orderDeliverySchema } from './delivery';
+import { pageQuerySchema } from './pages';
 
 export const fulfillmentSchema = z.enum(['PICKUP', 'DELIVERY']);
 
@@ -93,7 +94,17 @@ export const orderSchema = z.object({
   watchToken: z.string().nullable(),
 });
 
-export const orderListSchema = z.object({ items: z.array(orderSchema) });
+export const orderListSchema = z.object({
+  items: z.array(orderSchema),
+  /** How many match over all pages. */
+  total: z.number().int(),
+});
+
+export const orderQuerySchema = pageQuerySchema.extend({
+  /** One order by the code on the receipt; still only the caller's own. */
+  code: z.string().trim().min(1).max(16).optional(),
+});
+export type OrderQuery = z.infer<typeof orderQuerySchema>;
 
 export const STAFF_ORDER_ACTION_VALUES = [
   'PREPARE',
