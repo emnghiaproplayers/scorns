@@ -7,6 +7,7 @@ import {
   confirmPhone,
   createAdmin,
   createBatch,
+  findInList,
   newPhone,
   payOrder,
   SHIPPER_EMAIL,
@@ -85,16 +86,17 @@ test('a guest orders a delivery and follows it until it arrives', async ({
 
   await office.goto('/admin/orders');
   const card = office.getByTestId('order-card').filter({ hasText: code });
-  await expect(card.getByTestId('delivery-info')).toContainText('12 Bạch Đằng', {
-    timeout: 60_000,
-  });
+  await findInList(office, card);
+  await expect(card.getByTestId('delivery-info')).toContainText('12 Bạch Đằng');
   await expect(card.getByRole('button', { name: 'Giao cho khách' })).toHaveCount(0);
   await card.getByRole('button', { name: 'Bắt đầu chuẩn bị' }).click();
+  await findInList(office, card.getByRole('button', { name: 'Báo sẵn sàng' }));
   await card.getByRole('button', { name: 'Báo sẵn sàng' }).click();
   await expect(card.getByRole('button', { name: 'Báo sẵn sàng' })).toHaveCount(0);
 
   await office.goto('/admin/delivery');
   const job = office.getByTestId('delivery-card').filter({ hasText: code });
+  await findInList(office, job);
   await job.getByLabel('Shipper').selectOption({ label: shipperName });
   await expect(job.getByText('Đã phân')).toBeVisible();
   await office.screenshot({ path: info.outputPath('admin-delivery.png'), fullPage: true });
@@ -105,7 +107,9 @@ test('a guest orders a delivery and follows it until it arrives', async ({
   ).newPage();
   await signInStaff(road, shipper);
   await expect(road).toHaveURL(/\/shipper/, { timeout: 60_000 });
-  await road.getByRole('link', { name: new RegExp(code) }).click();
+  const myJob = road.getByRole('link', { name: new RegExp(code) });
+  await findInList(road, myJob);
+  await myJob.click();
   await expect(road.getByRole('link', { name: 'Gọi khách' })).toHaveAttribute(
     'href',
     `tel:+84${phone.slice(1)}`,

@@ -33,8 +33,12 @@ export function createDashboardRepository(prisma: PrismaClient) {
           take: 5,
         }),
         prisma.bakeBatch.count({ where: { branchId, status: 'BAKING', scheduledOutAt: today } }),
+        // A cancelled order can keep its delivery row, so only orders still open are counted.
         prisma.delivery.count({
-          where: { order: { branchId }, status: { in: ['ASSIGNED', 'ON_THE_WAY'] } },
+          where: {
+            status: { in: ['ASSIGNED', 'ON_THE_WAY'] },
+            order: { branchId, status: { in: ['PAID', 'PREPARING', 'READY', 'OUT_FOR_DELIVERY'] } },
+          },
         }),
         prisma.delivery.count({
           where: {
