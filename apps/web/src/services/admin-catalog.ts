@@ -30,8 +30,15 @@ async function call<T>(path: string, schema: { parse: (data: unknown) => T }, in
   return schema.parse(await response.json());
 }
 
+/** Everything, for pickers. */
 export const fetchAdminProducts = async () =>
   (await call('/admin/products', adminProductListSchema)).items;
+
+export const PRODUCTS_PER_PAGE = 10;
+
+/** One page for the product list, with how many there are in all. */
+export const fetchAdminProductPage = (page: number) =>
+  call(`/admin/products?page=${page}&pageSize=${PRODUCTS_PER_PAGE}`, adminProductListSchema);
 
 export const fetchCategories = async (): Promise<Category[]> =>
   (await call('/categories', categoryListSchema)).items;

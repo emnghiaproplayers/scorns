@@ -9,14 +9,16 @@ import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { OrderActions } from '@/components/admin/order-actions';
 import { DeliveryInfo } from '@/components/shop/delivery-info';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Pager } from '@/components/ui/pager';
 import { LoadingBlock } from '@/components/ui/skeleton';
 import { Table, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { usePaged } from '@/hooks/use-paged';
 import { ApiError } from '@/services/admin-catalog';
 import { fetchStaffOrders } from '@/services/admin-orders';
 import { ringBell } from '@/utils/bell';
@@ -30,6 +32,51 @@ const COLUMNS = [
 
 /** Statuses the table's own title does not already say. */
 const SHOW_STATUS = ['OUT_FOR_DELIVERY', 'DELIVERED', 'PICKED_UP', 'NO_SHOW', 'CANCELLED'];
+
+/** One of the four tables; each turns its own pages. */
+function Column({
+  name,
+  orders,
+  row,
+}: {
+  name: (typeof COLUMNS)[number]['key'];
+  orders: StaffOrder[];
+  row: (order: StaffOrder) => ReactNode;
+}) {
+  const t = useTranslations('adminOrders');
+  const paged = usePaged(orders, 10);
+  return (
+    <section aria-labelledby={`col-${name}`} className="flex flex-col gap-2 print:hidden">
+      <h2 id={`col-${name}`} className="flex items-center gap-2 text-xl">
+        {t(`column.${name}`)}
+        <span className="rounded-full bg-secondary px-2.5 font-body font-semibold text-secondary-foreground text-sm">
+          {orders.length}
+        </span>
+      </h2>
+      <Table className="table-fixed max-md:block">
+        <TableHead className="max-md:hidden">
+          <tr>
+            <TableHeader className="w-[20%]">{t('head.order')}</TableHeader>
+            <TableHeader>{t('head.items')}</TableHeader>
+            <TableHeader className="w-28 text-right">{t('head.total')}</TableHeader>
+            <TableHeader className="w-[30%]">{t('head.actions')}</TableHeader>
+          </tr>
+        </TableHead>
+        <tbody className="max-md:block" data-testid={`column-${name}`}>
+          {paged.shown.map(row)}
+          {orders.length === 0 && (
+            <tr className="max-md:block">
+              <td colSpan={4} className="px-3 py-4 text-center text-muted-foreground max-md:block">
+                {t('columnEmpty')}
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </Table>
+      <Pager {...paged} />
+    </section>
+  );
+}
 
 /** Today's orders as four tables. The API pushes changes over a socket; polling is only the fallback. */
 export function OrderBoard({ apiOrigin }: { apiOrigin: string }) {
@@ -208,48 +255,16 @@ export function OrderBoard({ apiOrigin }: { apiOrigin: string }) {
         </div>
       )}
 
-      {COLUMNS.map((column) => {
-        const inColumn = items.filter((order) =>
-          (column.statuses as readonly string[]).includes(order.status),
-        );
-        return (
-          <section
-            key={column.key}
-            aria-labelledby={`col-${column.key}`}
-            className="flex flex-col gap-2 print:hidden"
-          >
-            <h2 id={`col-${column.key}`} className="flex items-center gap-2 text-xl">
-              {t(`column.${column.key}`)}
-              <span className="rounded-full bg-secondary px-2.5 font-body font-semibold text-secondary-foreground text-sm">
-                {inColumn.length}
-              </span>
-            </h2>
-            <Table className="table-fixed max-md:block">
-              <TableHead className="max-md:hidden">
-                <tr>
-                  <TableHeader className="w-[20%]">{t('head.order')}</TableHeader>
-                  <TableHeader>{t('head.items')}</TableHeader>
-                  <TableHeader className="w-28 text-right">{t('head.total')}</TableHeader>
-                  <TableHeader className="w-[30%]">{t('head.actions')}</TableHeader>
-                </tr>
-              </TableHead>
-              <tbody className="max-md:block" data-testid={`column-${column.key}`}>
-                {inColumn.map(row)}
-                {inColumn.length === 0 && (
-                  <tr className="max-md:block">
-                    <td
-                      colSpan={4}
-                      className="px-3 py-4 text-center text-muted-foreground max-md:block"
-                    >
-                      {t('columnEmpty')}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </Table>
-          </section>
-        );
-      })}
+      {COLUMNS.map((column) => (
+        <Column
+          key={column.key}
+          name={column.key}
+          orders={items.filter((order) =>
+            (column.statuses as readonly string[]).includes(order.status),
+          )}
+          row={row}
+        />
+      ))}
     </div>
   );
 }

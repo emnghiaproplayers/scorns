@@ -24,12 +24,14 @@ async function call(path: string, init?: RequestInit): Promise<Order> {
 export const createOrder = (input: OrderInput) =>
   call('/orders', { method: 'POST', body: JSON.stringify(input) });
 
-/** The signed-in person's own orders, or null when nobody is signed in. */
-export async function fetchMyOrders(): Promise<Order[] | null> {
-  const response = await fetch('/api/orders', { cache: 'no-store' });
+/** A page of the signed-in person's own orders, or null when nobody is signed in. */
+export async function fetchMyOrders(query: { page?: number; pageSize?: number; code?: string }) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) params.set(key, String(value));
+  const response = await fetch(`/api/orders?${params}`, { cache: 'no-store' });
   if (response.status === 401) return null;
   if (!response.ok) throw new ApiError(response.status, 'UNKNOWN');
-  return orderListSchema.parse(await response.json()).items;
+  return orderListSchema.parse(await response.json());
 }
 
 /** The signed-in person's usable vouchers, or null when nobody is signed in. */

@@ -11,7 +11,9 @@ import { useEffect, useState } from 'react';
 import { BakeForm } from '@/components/admin/bake-form';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Pager } from '@/components/ui/pager';
 import { LoadingBlock } from '@/components/ui/skeleton';
+import { usePaged } from '@/hooks/use-paged';
 import { actOnBake, fetchBakes } from '@/services/admin-bakes';
 import { ApiError } from '@/services/admin-catalog';
 
@@ -45,6 +47,7 @@ export function BakeAdmin() {
     },
   });
 
+  const paged = usePaged(bakes.data ?? [], 10);
   const status = bakes.error instanceof ApiError ? bakes.error.status : null;
   useEffect(() => {
     if (status === 401) router.replace('/login');
@@ -64,7 +67,11 @@ export function BakeAdmin() {
           <input
             type="date"
             value={date}
-            onChange={(event) => event.target.value && setDate(event.target.value)}
+            onChange={(event) => {
+              if (!event.target.value) return;
+              setDate(event.target.value);
+              paged.setPage(1);
+            }}
             className="h-11 rounded-md border bg-card px-3"
           />
         </label>
@@ -81,7 +88,7 @@ export function BakeAdmin() {
       )}
       {bakes.data.length === 0 && <p className="text-muted-foreground">{t('empty')}</p>}
       <ul className="flex flex-col gap-3">
-        {bakes.data.map((batch) => (
+        {paged.shown.map((batch) => (
           <li
             key={batch.id}
             className="flex flex-col gap-3 rounded-md border bg-card p-3"
@@ -142,6 +149,7 @@ export function BakeAdmin() {
           </li>
         ))}
       </ul>
+      <Pager {...paged} />
 
       {editing && (
         <BakeForm

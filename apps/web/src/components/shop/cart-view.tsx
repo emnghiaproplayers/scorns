@@ -1,7 +1,7 @@
 'use client';
 
 import { formatVnd } from '@scorns/domain/money';
-import { MAX_PER_BATCH, orderTotals } from '@scorns/domain/order';
+import { HOLD_MINUTES, MAX_PER_BATCH, orderTotals } from '@scorns/domain/order';
 import { formatVnTime, fromVnLocal, isRequestedTimeAllowed, vnDateKey } from '@scorns/domain/time';
 import type { OrderInput } from '@scorns/shared/orders';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -20,6 +20,7 @@ import { ApiError } from '@/services/admin-catalog';
 import { clearCart, useCart } from '@/services/cart';
 import { fetchDeliveryQuote } from '@/services/delivery';
 import { createOrder, fetchMyVouchers } from '@/services/orders';
+import { fetchStoreInBrowser } from '@/services/store';
 import { formatDay } from '@/utils/format-date';
 
 const errorKey: Record<string, string> = {
@@ -54,6 +55,7 @@ export function CartView({ phoneEnabled }: { phoneEnabled: boolean }) {
   const fee = delivering ? (quote.data?.feeVnd ?? null) : null;
   const queryClient = useQueryClient();
   const [voucherCode, setVoucherCode] = useState('');
+  const store = useQuery({ queryKey: ['store'], queryFn: fetchStoreInBrowser });
   const vouchers = useQuery({ queryKey: ['vouchers'], queryFn: fetchMyVouchers, retry: 1 });
   // Only a voucher that is still in the list counts: one used in another tab drops out by itself.
   const voucher = vouchers.data?.find((item) => item.code === voucherCode);
@@ -139,7 +141,9 @@ export function CartView({ phoneEnabled }: { phoneEnabled: boolean }) {
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(19rem,2fr)]">
       <div className="flex flex-col gap-4">
         <CartLines lines={lines} />
-        <p className="text-muted-foreground text-sm">{t('note', { max: MAX_PER_BATCH })}</p>
+        <p className="text-muted-foreground text-sm">
+          {t('note', { max: MAX_PER_BATCH, minutes: store.data?.holdMinutes ?? HOLD_MINUTES })}
+        </p>
         {delivering && (
           // The address and the map need the room of the wide column.
           <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-soft">

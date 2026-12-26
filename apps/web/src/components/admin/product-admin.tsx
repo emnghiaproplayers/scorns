@@ -2,7 +2,7 @@
 
 import { formatVnd } from '@scorns/domain/money';
 import type { AdminProduct } from '@scorns/shared/catalog';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Pencil, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -10,8 +10,9 @@ import { useEffect, useState } from 'react';
 import { ProductForm } from '@/components/admin/product-form';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Pager } from '@/components/ui/pager';
 import { LoadingBlock } from '@/components/ui/skeleton';
-import { ApiError, fetchAdminProducts } from '@/services/admin-catalog';
+import { ApiError, fetchAdminProductPage, PRODUCTS_PER_PAGE } from '@/services/admin-catalog';
 
 /** The admin's list of products. The form opens over it as a dialog, so the page never reloads. */
 export function ProductAdmin() {
@@ -21,7 +22,13 @@ export function ProductAdmin() {
   const router = useRouter();
   // `null` = closed, 'new' = empty form, a product = editing it.
   const [editing, setEditing] = useState<AdminProduct | 'new' | null>(null);
-  const products = useQuery({ queryKey: ['admin', 'products'], queryFn: fetchAdminProducts });
+  const [page, setPage] = useState(1);
+  const products = useQuery({
+    queryKey: ['admin', 'products', 'page', page],
+    queryFn: () => fetchAdminProductPage(page),
+    placeholderData: keepPreviousData,
+  });
+  const pageCount = Math.max(1, Math.ceil((products.data?.total ?? 0) / PRODUCTS_PER_PAGE));
 
   const status = products.error instanceof ApiError ? products.error.status : null;
   useEffect(() => {
@@ -43,9 +50,9 @@ export function ProductAdmin() {
         </Button>
       </div>
 
-      {products.data.length === 0 && <p className="text-muted-foreground">{t('empty')}</p>}
+      {products.data.total === 0 && <p className="text-muted-foreground">{t('empty')}</p>}
       <ul className="flex flex-col gap-3">
-        {products.data.map((product) => (
+        {products.data.items.map((product) => (
           <li
             key={product.id}
             className="flex items-center gap-3 rounded-md border bg-card p-3"
@@ -71,6 +78,7 @@ export function ProductAdmin() {
           </li>
         ))}
       </ul>
+      <Pager page={page} pageCount={pageCount} setPage={setPage} />
 
       {editing && (
         <ProductForm
