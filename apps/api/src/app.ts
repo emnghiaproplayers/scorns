@@ -25,6 +25,7 @@ export type AppDependencies = Pick<
   | 'store'
   | 'staff'
   | 'dashboard'
+  | 'ingredients'
   | 'currentUser'
   | 'updateProfile'
 > & {
@@ -54,6 +55,7 @@ export function createApp({
   store,
   staff,
   dashboard,
+  ingredients,
   currentUser,
   updateProfile,
   authHandler,
@@ -132,6 +134,8 @@ export function createApp({
     '/admin/staff',
     '/admin/staff/*',
     '/admin/dashboard',
+    '/admin/ingredients',
+    '/admin/ingredients/*',
   ]) {
     app.use(path, adminOnly);
   }
@@ -168,6 +172,7 @@ export function createApp({
       store,
       staff,
       dashboard,
+      ingredients,
       currentUser,
       updateProfile,
       otpInbox: devTools?.otpInbox,

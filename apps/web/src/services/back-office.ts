@@ -1,5 +1,17 @@
 import { type Dashboard, dashboardSchema } from '@scorns/shared/dashboard';
 import {
+  INGREDIENTS_PER_PAGE,
+  type IngredientList,
+  type IngredientRename,
+  ingredientListSchema,
+  ingredientSchema,
+  type NewIngredient,
+  PRICES_PER_PAGE,
+  type PriceHistory,
+  type PriceInput,
+  priceHistorySchema,
+} from '@scorns/shared/ingredients';
+import {
   type NewStaff,
   type StaffList,
   type StaffUpdate,
@@ -44,3 +56,33 @@ export const fetchSettings = async (): Promise<StoreSettings> =>
 
 export const saveSettings = async (input: StoreSettings) =>
   storeSettingsSchema.parse(await call('/admin/settings', 'PUT', input));
+
+export const fetchIngredients = async (query: {
+  page: number;
+  q: string;
+  locale: string;
+}): Promise<IngredientList> => {
+  const params = new URLSearchParams({
+    page: String(query.page),
+    pageSize: String(INGREDIENTS_PER_PAGE),
+    locale: query.locale,
+    ...(query.q ? { q: query.q } : {}),
+  });
+  return ingredientListSchema.parse(await call(`/admin/ingredients?${params}`));
+};
+
+const ingredientPath = (id: string) => `/admin/ingredients/${encodeURIComponent(id)}`;
+
+export const addIngredient = async (input: NewIngredient) =>
+  ingredientSchema.parse(await call('/admin/ingredients', 'POST', input));
+
+export const renameIngredient = async (id: string, input: IngredientRename) =>
+  ingredientSchema.parse(await call(ingredientPath(id), 'PATCH', input));
+
+export const addPrice = async (id: string, input: PriceInput) =>
+  ingredientSchema.parse(await call(`${ingredientPath(id)}/prices`, 'POST', input));
+
+export const fetchPrices = async (id: string, page: number): Promise<PriceHistory> =>
+  priceHistorySchema.parse(
+    await call(`${ingredientPath(id)}/prices?page=${page}&pageSize=${PRICES_PER_PAGE}`),
+  );

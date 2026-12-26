@@ -7,7 +7,7 @@
 flowchart TD
   A["Admin enters new pack price<br/>(e.g. butter 1 kg = 265,000đ)"] --> B{"What-if mode?"}
   B -- yes --> C["Compute in memory only<br/>(no DB write)"]
-  B -- no --> D["TX: insert IngredientPrice<br/>update Ingredient.currentUnitCostVnd<br/>insert AuditLog"]
+  B -- no --> D["TX: insert IngredientPrice<br/>insert AuditLog"]
   C --> E
   D --> E["Find recipes using this ingredient"]
   E --> F["For each recipe:<br/>batchCost = Σ qty × (1 + waste%) × unitCost"]

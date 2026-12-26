@@ -131,7 +131,8 @@
     "mainNav": "Back office pages",
     "ovenTabs": "Oven pages",
     "staff": "Staff",
-    "settings": "Settings"
+    "settings": "Settings",
+    "ingredients": "Ingredients"
   },
   "profile": {
     "welcomeTitle": "Welcome to Scorns",
@@ -891,5 +892,49 @@
     "save": "Save changes",
     "saved": "Saved",
     "failed": "Could not save. Please try again."
+  },
+  "ingredients": {
+    "title": "Ingredients and prices",
+    "loading": "Loading…",
+    "search": "Search ingredients",
+    "add": "Add ingredient",
+    "none": "No ingredient matches.",
+    "newPrice": "New price",
+    "history": "Price history",
+    "rename": "Rename",
+    "closeDialog": "Close",
+    "nameVi": "Vietnamese name",
+    "nameEn": "English name",
+    "unit": "Base unit",
+    "packPrice": "Pack price (₫)",
+    "packSize": "Pack holds ({unit})",
+    "from": "In force from",
+    "before": "Before: {price}",
+    "kept": "Old prices stay in the history and are never overwritten.",
+    "unitFixed": "The unit can not be changed later.",
+    "savePrice": "Save price",
+    "saveName": "Save name",
+    "create": "Create ingredient",
+    "up": "Up",
+    "down": "Down",
+    "sample": "Sample data",
+    "trend": "Unit price from {from} to {to}",
+    "units": {
+      "G": "g",
+      "ML": "ml",
+      "PCS": "pcs"
+    },
+    "head": {
+      "name": "Ingredient",
+      "pack": "Pack price",
+      "unitPrice": "Unit price",
+      "change": "Change",
+      "from": "From",
+      "by": "Entered by",
+      "actions": "Actions"
+    },
+    "problem": {
+      "other": "That did not work. Please try again."
+    }
   }
 }

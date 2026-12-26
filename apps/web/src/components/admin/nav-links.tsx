@@ -12,6 +12,7 @@ import {
   Settings,
   Truck,
   Users,
+  Wheat,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -26,6 +27,7 @@ type Place = {
     | 'kitchen'
     | 'bakes'
     | 'products'
+    | 'ingredients'
     | 'staff'
     | 'settings'
     | 'shipperPages';
@@ -41,6 +43,7 @@ const PLACES: Place[] = [
   { href: '/admin/kitchen', key: 'kitchen', icon: ChefHat, roles: ['ADMIN', 'BAKER'] },
   { href: '/admin/bakes', key: 'bakes', icon: CalendarClock, roles: ['ADMIN', 'BAKER'] },
   { href: '/admin/products', key: 'products', icon: Croissant, roles: ['ADMIN'] },
+  { href: '/admin/ingredients', key: 'ingredients', icon: Wheat, roles: ['ADMIN'] },
   { href: '/admin/staff', key: 'staff', icon: Users, roles: ['ADMIN'] },
   { href: '/admin/settings', key: 'settings', icon: Settings, roles: ['ADMIN'] },
   { href: '/shipper', key: 'shipperPages', icon: Bike, roles: ['ADMIN', 'SHIPPER'] },

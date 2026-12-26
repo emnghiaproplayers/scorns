@@ -5,6 +5,7 @@ import {
   branch,
   categories,
   deliveryZones,
+  ingredients,
   products,
   reheatGuides,
   storeSettings,
@@ -50,6 +51,19 @@ for (const [key, value] of Object.entries(storeSettings)) {
     create: { branchId: shop.id, key, value },
     update: {},
   });
+}
+
+// Sample ingredients: only when there are none, so renamed or re-priced ones are never brought back.
+if ((await prisma.ingredient.count()) === 0) {
+  for (const [vi, en, unit, packPriceVnd, packSize] of ingredients) {
+    await prisma.ingredient.create({
+      data: {
+        name: { vi, en },
+        unit,
+        prices: { create: { packPriceVnd, packSize, effectiveFrom: new Date('2026-12-01') } },
+      },
+    });
+  }
 }
 
 const categoryIds = new Map<string, string>();

@@ -131,7 +131,8 @@
     "mainNav": "Các trang quản trị",
     "ovenTabs": "Các trang lò nướng",
     "staff": "Nhân viên",
-    "settings": "Cài đặt"
+    "settings": "Cài đặt",
+    "ingredients": "Nguyên liệu"
   },
   "profile": {
     "welcomeTitle": "Chào mừng đến Scorns",
@@ -891,5 +892,49 @@
     "save": "Lưu thay đổi",
     "saved": "Đã lưu",
     "failed": "Không lưu được. Vui lòng thử lại."
+  },
+  "ingredients": {
+    "title": "Nguyên liệu và giá",
+    "loading": "Đang tải…",
+    "search": "Tìm nguyên liệu",
+    "add": "Thêm nguyên liệu",
+    "none": "Không có nguyên liệu nào khớp.",
+    "newPrice": "Nhập giá mới",
+    "history": "Lịch sử giá",
+    "rename": "Đổi tên",
+    "closeDialog": "Đóng",
+    "nameVi": "Tên tiếng Việt",
+    "nameEn": "Tên tiếng Anh",
+    "unit": "Đơn vị gốc",
+    "packPrice": "Giá cả gói (₫)",
+    "packSize": "Gói chứa ({unit})",
+    "from": "Áp dụng từ ngày",
+    "before": "Trước đó {price}",
+    "kept": "Giá cũ được giữ trong lịch sử, không bị ghi đè.",
+    "unitFixed": "Đơn vị không đổi được sau khi tạo.",
+    "savePrice": "Lưu giá",
+    "saveName": "Lưu tên",
+    "create": "Tạo nguyên liệu",
+    "up": "Tăng",
+    "down": "Giảm",
+    "sample": "Dữ liệu mẫu",
+    "trend": "Giá một đơn vị từ {from} đến {to}",
+    "units": {
+      "G": "g",
+      "ML": "ml",
+      "PCS": "cái"
+    },
+    "head": {
+      "name": "Nguyên liệu",
+      "pack": "Giá gói",
+      "unitPrice": "Giá 1 đơn vị",
+      "change": "So lần trước",
+      "from": "Từ ngày",
+      "by": "Người nhập",
+      "actions": "Thao tác"
+    },
+    "problem": {
+      "other": "Chưa làm được. Bạn thử lại nhé."
+    }
   }
 }
