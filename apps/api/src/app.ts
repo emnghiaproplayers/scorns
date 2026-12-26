@@ -22,6 +22,9 @@ export type AppDependencies = Pick<
   | 'delivery'
   | 'shipping'
   | 'createShipper'
+  | 'store'
+  | 'staff'
+  | 'dashboard'
   | 'currentUser'
   | 'updateProfile'
 > & {
@@ -48,6 +51,9 @@ export function createApp({
   delivery,
   shipping,
   createShipper,
+  store,
+  staff,
+  dashboard,
   currentUser,
   updateProfile,
   authHandler,
@@ -122,6 +128,10 @@ export function createApp({
     '/admin/categories',
     '/admin/categories/*',
     '/admin/uploads/*',
+    '/admin/settings',
+    '/admin/staff',
+    '/admin/staff/*',
+    '/admin/dashboard',
   ]) {
     app.use(path, adminOnly);
   }
@@ -155,6 +165,9 @@ export function createApp({
       delivery,
       shipping,
       createShipper,
+      store,
+      staff,
+      dashboard,
       currentUser,
       updateProfile,
       otpInbox: devTools?.otpInbox,

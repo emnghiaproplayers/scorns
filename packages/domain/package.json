@@ -16,7 +16,9 @@
     "./roles": "./src/roles.ts",
     "./markdown": "./src/markdown.ts",
     "./voucher": "./src/voucher.ts",
-    "./delivery": "./src/delivery.ts"
+    "./delivery": "./src/delivery.ts",
+    "./reorder": "./src/reorder.ts",
+    "./staff": "./src/staff.ts"
   },
   "scripts": {
     "typecheck": "tsc",

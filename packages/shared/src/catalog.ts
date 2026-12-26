@@ -46,7 +46,11 @@ export const productSchema = z.object({
 /** What the admin sees in the admin: everything in the public shape, plus the hidden ones. */
 export const adminProductSchema = productSchema.extend({ isActive: z.boolean() });
 
-export const adminProductListSchema = z.object({ items: z.array(adminProductSchema) });
+export const adminProductListSchema = z.object({
+  items: z.array(adminProductSchema),
+  /** How many there are over all pages. */
+  total: z.number().int(),
+});
 
 const slugSchema = z
   .string()

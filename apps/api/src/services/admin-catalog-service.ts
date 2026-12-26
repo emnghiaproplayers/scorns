@@ -1,6 +1,7 @@
 import { priceChangeAudit } from '@scorns/domain/audit';
 import type { ApiSources } from '@scorns/shared/api';
 import { adminProductSchema, categorySchema } from '@scorns/shared/catalog';
+import { pageWindow } from '@scorns/shared/pages';
 import type { AdminCatalogRepository } from '../repositories/admin-catalog-repository';
 import { AppError } from '../utils/errors';
 
@@ -20,8 +21,9 @@ export function createAdminCatalogService(
   signImageUpload: ApiSources['adminCatalog']['signImageUpload'],
 ): ApiSources['adminCatalog'] {
   return {
-    async listProducts() {
-      return (await repository.products()).map(toAdminProduct);
+    async listProducts(query) {
+      const { rows, total } = await repository.products(pageWindow(query));
+      return { items: rows.map(toAdminProduct), total };
     },
 
     async createProduct(_actorId, input) {

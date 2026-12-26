@@ -27,6 +27,8 @@ export type OrderExtras = {
   onCreated?: (orderId: string) => void;
   /** Prices delivery to a point; absent when delivery is not available. */
   quoteDelivery?: (point: GeoPoint) => Promise<DeliveryQuote>;
+  /** How long portions are held for payment; the admin can change it. */
+  holdMinutes?: () => Promise<number>;
 };
 
 const noExtras: OrderExtras = { payment: () => null, watchToken: () => null };
@@ -133,7 +135,8 @@ export function createOrderService(
       }
       const lines = [...merged].map(([bakeBatchId, quantity]) => ({ bakeBatchId, quantity }));
       const at = clock();
-      const holdExpiresAt = new Date(at.getTime() + HOLD_MINUTES * 60 * 1000);
+      const holdMinutes = (await extras.holdMinutes?.()) ?? HOLD_MINUTES;
+      const holdExpiresAt = new Date(at.getTime() + holdMinutes * 60 * 1000);
 
       const delivery = input.delivery ? await priceDelivery(input.delivery, extras) : null;
       const requestedAt = input.requestedAt ? new Date(input.requestedAt) : null;
@@ -187,9 +190,14 @@ export function createOrderService(
       return row ? toOrder(row, extras) : null;
     },
 
-    async list(actor) {
+    async list(actor, { page, pageSize = 10, code }) {
       await sweep();
-      return (await repository.listForUser(actor.id)).map((row) => toOrder(row, extras));
+      const { rows, total } = await repository.listForUser(actor.id, {
+        ...(code ? { code: code.toUpperCase() } : {}),
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      });
+      return { items: rows.map((row) => toOrder(row, extras)), total };
     },
   };
 }
