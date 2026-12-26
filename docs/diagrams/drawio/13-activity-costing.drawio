@@ -17,7 +17,7 @@
             <mxGeometry height="73" width="240" x="32" y="392" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="TX: insert IngredientPrice&#xa;update Ingredient.currentUnitCostVnd&#xa;insert AuditLog" mermaidId="n:D" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#F6EEDC;strokeColor=#8C5A35;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" mermaidBaseValue="TX: insert IngredientPrice&#xa;update Ingredient.currentUnitCostVnd&#xa;insert AuditLog" id="5">
+        <UserObject label="TX: insert IngredientPrice&#xa;insert AuditLog" mermaidId="n:D" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#F6EEDC;strokeColor=#8C5A35;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" mermaidBaseValue="TX: insert IngredientPrice&#xa;insert AuditLog" id="5">
           <mxCell parent="1" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#F6EEDC;strokeColor=#8C5A35;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" vertex="1">
             <mxGeometry height="93" width="335" x="322" y="382" as="geometry" />
           </mxCell>

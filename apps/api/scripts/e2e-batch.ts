@@ -59,6 +59,12 @@ if (action === 'baker') {
 } else if (action === 'office') {
   await makeStaff(OFFICE_EMAIL, 'Quản trị thử hai', 'ADMIN');
 } else if (action === 'clean-office') {
+  const made = { name: { path: ['vi'], string_starts_with: 'Thử nguyên liệu' } };
+  const ids = (await prisma.ingredient.findMany({ where: made, select: { id: true } })).map(
+    (row) => row.id,
+  );
+  await prisma.auditLog.deleteMany({ where: { entity: 'ingredient', entityId: { in: ids } } });
+  await prisma.ingredient.deleteMany({ where: { id: { in: ids } } });
   await prisma.user.deleteMany({
     where: { OR: [{ email: OFFICE_EMAIL }, { email: { startsWith: STAFF_PREFIX } }] },
   });

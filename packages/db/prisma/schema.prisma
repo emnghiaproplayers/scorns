@@ -111,6 +111,7 @@ model User {
   orders     Order[]
   vouchers   Voucher[]
   deliveries Delivery[] @relation("Shipper")
+  ingredientPrices IngredientPrice[]
 
   @@index([branchId])
   @@map("user")
@@ -507,4 +508,48 @@ model Delivery {
 
   @@index([shipperId, status])
   @@map("delivery")
+}
+
+// ---------------------------------------------------------------- Costing
+
+enum IngredientUnit {
+  G
+  ML
+  PCS
+
+  @@map("ingredient_unit")
+}
+
+/// Something the kitchen buys. Shared by all stores, like the catalogue.
+model Ingredient {
+  id        String         @id @default(cuid())
+  /// { "vi": string, "en": string }
+  name      Json
+  /// The unit every price and recipe amount of this ingredient is counted in.
+  unit      IngredientUnit
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+
+  prices IngredientPrice[]
+
+  @@map("ingredient")
+}
+
+/// Append-only price history. The current price is the latest by effectiveFrom, then createdAt.
+/// The price of one unit is packPriceVnd / packSize, computed and never stored.
+model IngredientPrice {
+  id            String   @id @default(cuid())
+  ingredientId  String   @map("ingredient_id")
+  packPriceVnd  Int      @map("pack_price_vnd")
+  packSize      Int      @map("pack_size")
+  effectiveFrom DateTime @map("effective_from") @db.Date
+  createdById   String?  @map("created_by_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  createdBy  User?      @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([ingredientId, effectiveFrom, createdAt])
+  @@index([createdById])
+  @@map("ingredient_price")
 }

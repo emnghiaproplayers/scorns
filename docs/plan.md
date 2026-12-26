@@ -326,7 +326,7 @@ ERD đầy đủ ở `docs/diagrams/05-erd.md`. Quy ước: tiền lưu **số n
 | | `WebhookEvent` | Bản ghi webhook đã nhận (**khóa duy nhất** theo nhà cung cấp + mã) | Chống xử lý 2 lần |
 | Giao hàng | `DeliveryZone` | Tên vùng, bán kính từ–đến (km), phí | 0–3, 3–7, 7–12 km |
 | | `Delivery` | Đơn, shipper, trạng thái, các mốc thời gian | |
-| Giá vốn | `Ingredient` | Tên, đơn vị gốc (g/ml/cái), giá hiện tại trên 1 đơn vị gốc | |
+| Giá vốn | `Ingredient` | Tên (vi/en), đơn vị gốc (g/ml/cái) | Giá 1 đơn vị được tính từ dòng giá mới nhất, không lưu |
 | | `IngredientPrice` | Lịch sử: giá gói, quy cách gói, ngày hiệu lực, người nhập | Để vẽ xu hướng giá |
 | | `Recipe` | Gắn với sản phẩm, **sản lượng/mẻ**, chi phí bao bì/cái | |
 | | `RecipeItem` | Nguyên liệu, lượng/mẻ, % hao hụt | |
@@ -624,7 +624,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 
 ### Giai đoạn 4: Cost & Batch Scaler (Tuần 4)
 
-- [ ] **4.1 Nguyên liệu + lịch sử giá** (A08)
+- [x] **4.1 Nguyên liệu + lịch sử giá** (A08)
   - Kiểm tra: nhập giá bơ mới thì có dòng `IngredientPrice` mới; giá trên 1 g được tính đúng (unit test).
 - [ ] **4.2 Công thức** (A09)
   - Kiểm tra: tạo công thức croissant (sản lượng 24/mẻ) gồm 8 nguyên liệu; BAKER xem được nhưng không thấy cột giá.

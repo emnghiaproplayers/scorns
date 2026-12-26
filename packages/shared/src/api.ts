@@ -55,6 +55,22 @@ import {
 import { type OtpMessage, otpInboxSchema } from './dev';
 import { type Health, healthSchema } from './health';
 import {
+  type Ingredient,
+  type IngredientList,
+  type IngredientQuery,
+  type IngredientRename,
+  ingredientListSchema,
+  ingredientQuerySchema,
+  ingredientRenameSchema,
+  ingredientSchema,
+  type NewIngredient,
+  newIngredientSchema,
+  type PriceHistory,
+  type PriceInput,
+  priceHistorySchema,
+  priceInputSchema,
+} from './ingredients';
+import {
   type Order,
   type OrderInput,
   type OrderQuery,
@@ -175,6 +191,14 @@ export type ApiSources = {
     list: (actor: Me, query: PageQuery) => Promise<StaffList>;
     create: (actor: Me, input: NewStaff) => Promise<StaffMember>;
     update: (actor: Me, id: string, input: StaffUpdate) => Promise<StaffMember>;
+  };
+  /** Ingredients and their price history, admin only. `actorId` is who to blame in the audit log. */
+  ingredients?: {
+    list: (query: IngredientQuery) => Promise<IngredientList>;
+    create: (actorId: string, input: NewIngredient) => Promise<Ingredient>;
+    rename: (id: string, input: IngredientRename) => Promise<Ingredient>;
+    addPrice: (actorId: string, id: string, input: PriceInput) => Promise<Ingredient>;
+    history: (id: string, query: PageQuery) => Promise<PriceHistory>;
   };
   /** The admin's numbers for today. */
   dashboard?: (actor: Me) => Promise<Dashboard>;
@@ -681,6 +705,59 @@ const dashboardRoute = createRoute({
   },
 });
 
+const ingredientResponses = {
+  ...adminErrors,
+  503: json(errorSchema, 'No database is configured'),
+};
+const oneIngredient = {
+  ...ingredientResponses,
+  404: json(errorSchema, 'No such ingredient'),
+};
+const ingredientsRoute = createRoute({
+  method: 'get',
+  path: '/admin/ingredients',
+  tags: ['Costing'],
+  request: { query: ingredientQuerySchema },
+  responses: {
+    200: json(ingredientListSchema, 'Ingredients by name, with the current price'),
+    ...ingredientResponses,
+  },
+});
+const newIngredientRoute = createRoute({
+  method: 'post',
+  path: '/admin/ingredients',
+  tags: ['Costing'],
+  request: { body: body(newIngredientSchema) },
+  responses: {
+    201: json(ingredientSchema, 'The new ingredient'),
+    ...ingredientResponses,
+  },
+});
+const renameIngredientRoute = createRoute({
+  method: 'patch',
+  path: '/admin/ingredients/{id}',
+  tags: ['Costing'],
+  request: { params: idParam, body: body(ingredientRenameSchema) },
+  responses: { 200: json(ingredientSchema, 'The ingredient, renamed'), ...oneIngredient },
+});
+const priceHistoryRoute = createRoute({
+  method: 'get',
+  path: '/admin/ingredients/{id}/prices',
+  tags: ['Costing'],
+  request: { params: idParam, query: pageQuerySchema },
+  responses: { 200: json(priceHistorySchema, 'Prices, newest first'), ...oneIngredient },
+});
+const newPriceRoute = createRoute({
+  method: 'post',
+  path: '/admin/ingredients/{id}/prices',
+  tags: ['Costing'],
+  request: { params: idParam, body: body(priceInputSchema) },
+  responses: {
+    201: json(ingredientSchema, 'The ingredient at its current price'),
+    ...oneIngredient,
+  },
+});
+
 const notSignedIn = { error: { code: 'UNAUTHENTICATED', message: 'Sign in first' } };
 
 export function createRoutes({
@@ -702,6 +779,7 @@ export function createRoutes({
   store,
   staff,
   dashboard,
+  ingredients,
 }: ApiSources) {
   const app = new OpenAPIHono({
     // Invalid input never reaches a handler.
@@ -938,6 +1016,38 @@ export function createRoutes({
       if (!user) return context.json(notSignedIn, 401);
       context.header('Cache-Control', 'no-store');
       return dashboard ? context.json(await dashboard(user), 200) : context.json(unavailable, 503);
+    })
+    .openapi(ingredientsRoute, async (context) =>
+      ingredients
+        ? context.json(await ingredients.list(context.req.valid('query')), 200)
+        : context.json(unavailable, 503),
+    )
+    .openapi(newIngredientRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      return ingredients
+        ? context.json(await ingredients.create(user.id, context.req.valid('json')), 201)
+        : context.json(unavailable, 503);
+    })
+    .openapi(renameIngredientRoute, async (context) => {
+      const { id } = context.req.valid('param');
+      return ingredients
+        ? context.json(await ingredients.rename(id, context.req.valid('json')), 200)
+        : context.json(unavailable, 503);
+    })
+    .openapi(priceHistoryRoute, async (context) => {
+      const { id } = context.req.valid('param');
+      return ingredients
+        ? context.json(await ingredients.history(id, context.req.valid('query')), 200)
+        : context.json(unavailable, 503);
+    })
+    .openapi(newPriceRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      const { id } = context.req.valid('param');
+      return ingredients
+        ? context.json(await ingredients.addPrice(user.id, id, context.req.valid('json')), 201)
+        : context.json(unavailable, 503);
     })
     .openapi(ovenRoute, async (context) => {
       // Live numbers: nothing along the way may keep a copy.

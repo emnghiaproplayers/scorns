@@ -6,6 +6,18 @@ type Allergen = 'GLUTEN' | 'DAIRY' | 'EGG' | 'NUTS';
 
 const text = (vi: string, en: string): Text => ({ vi, en });
 
+/** Sample croissant ingredients with made-up prices; the admin enters the real ones. */
+export const ingredients = [
+  ['Bột mì T55', 'T55 flour', 'G', 550_000, 25_000],
+  ['Bơ lạt', 'Unsalted butter', 'G', 250_000, 1000],
+  ['Sữa tươi', 'Fresh milk', 'ML', 36_000, 1000],
+  ['Đường cát', 'Sugar', 'G', 24_000, 1000],
+  ['Muối', 'Salt', 'G', 8000, 1000],
+  ['Men khô', 'Dry yeast', 'G', 95_000, 500],
+  ['Trứng gà', 'Eggs', 'PCS', 32_000, 10],
+  ['Vani', 'Vanilla', 'ML', 85_000, 100],
+] as const;
+
 export const branch = {
   slug: 'da-nang',
   name: 'Scorns Da Nang',

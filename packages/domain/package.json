@@ -18,7 +18,8 @@
     "./voucher": "./src/voucher.ts",
     "./delivery": "./src/delivery.ts",
     "./reorder": "./src/reorder.ts",
-    "./staff": "./src/staff.ts"
+    "./staff": "./src/staff.ts",
+    "./costing": "./src/costing.ts"
   },
   "scripts": {
     "typecheck": "tsc",

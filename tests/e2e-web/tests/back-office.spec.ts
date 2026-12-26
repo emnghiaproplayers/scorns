@@ -49,3 +49,30 @@ test('the admin changes a waiting time and puts it back', async ({ page }) => {
     await expect(grace).toHaveValue(value);
   }
 });
+
+test('the admin prices a new ingredient and then re-prices it', async ({ page }) => {
+  await signInStaff(page, admin);
+  await page.goto('/admin/ingredients');
+  const name = `Thử nguyên liệu ${Date.now() % 100_000}`;
+  await page.getByRole('button', { name: 'Thêm nguyên liệu' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Tên tiếng Việt').fill(name);
+  await dialog.getByLabel('Tên tiếng Anh').fill(`Test ${name}`);
+  await dialog.getByLabel('Giá cả gói').fill('250000');
+  await dialog.getByLabel('Gói chứa').fill('1000');
+  await dialog.getByRole('button', { name: 'Tạo nguyên liệu' }).click();
+  await expect(dialog).toBeHidden({ timeout: 30_000 });
+
+  await page.getByRole('searchbox', { name: 'Tìm nguyên liệu' }).fill(name);
+  const row = page.getByTestId('ingredient-row').filter({ hasText: name });
+  await expect(row).toContainText('250 ₫/g');
+  await row.getByRole('button', { name: 'Nhập giá mới' }).click();
+  await dialog.getByLabel('Giá cả gói').fill('265000');
+  await dialog.getByRole('button', { name: 'Lưu giá' }).click();
+  await expect(dialog).toBeHidden({ timeout: 30_000 });
+  await expect(row).toContainText('265 ₫/g');
+  await expect(row).toContainText('6%');
+
+  await row.getByRole('button', { name: 'Lịch sử giá' }).click();
+  await expect(dialog.getByTestId('price-row')).toHaveCount(2);
+});

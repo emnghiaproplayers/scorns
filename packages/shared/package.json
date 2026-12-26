@@ -19,7 +19,8 @@
     "./pages": "./src/pages.ts",
     "./store": "./src/store.ts",
     "./staff": "./src/staff.ts",
-    "./dashboard": "./src/dashboard.ts"
+    "./dashboard": "./src/dashboard.ts",
+    "./ingredients": "./src/ingredients.ts"
   },
   "scripts": {
     "typecheck": "tsc"

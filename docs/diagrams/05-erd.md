@@ -268,16 +268,15 @@ erDiagram
   }
   Ingredient {
     String id PK
-    String name
-    String baseUnit "G|ML|PCS"
-    Decimal currentUnitCostVnd "per base unit"
+    Json name "vi and en"
+    String unit "G|ML|PCS"
   }
   IngredientPrice {
     String id PK
     String ingredientId FK
     Int packPriceVnd
-    Decimal packSize "in base unit"
-    DateTime effectiveFrom
+    Int packSize "in the ingredient's unit"
+    Date effectiveFrom
     String createdById FK
   }
   LoyaltyAccount {

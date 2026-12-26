@@ -13,6 +13,7 @@ import { createBakeRepository } from '../repositories/bake-repository';
 import { createCatalogRepository } from '../repositories/catalog-repository';
 import { createDashboardRepository } from '../repositories/dashboard-repository';
 import { createDeliveryRepository } from '../repositories/delivery-repository';
+import { createIngredientRepository } from '../repositories/ingredient-repository';
 import { createOrderRepository } from '../repositories/order-repository';
 import { createPaymentRepository } from '../repositories/payment-repository';
 import { createShippingRepository } from '../repositories/shipping-repository';
@@ -24,6 +25,7 @@ import { createBakeService } from '../services/bake-service';
 import { createCatalogService } from '../services/catalog-service';
 import { createDashboardService } from '../services/dashboard-service';
 import { createDeliveryService } from '../services/delivery-service';
+import { createIngredientService } from '../services/ingredient-service';
 import { createHoldSweep, createOrderService } from '../services/order-service';
 import { createOvenService } from '../services/oven-service';
 import { createPaymentWebhook } from '../services/payment-service';
@@ -134,6 +136,10 @@ export const staffService = (createAccount: Parameters<typeof createStaffService
 
 export const dashboard: ApiSources['dashboard'] = prisma
   ? createDashboardService(createDashboardRepository(prisma))
+  : undefined;
+
+export const ingredients: ApiSources['ingredients'] = prisma
+  ? createIngredientService(createIngredientRepository(prisma))
   : undefined;
 
 export const orders: ApiSources['orders'] = prisma

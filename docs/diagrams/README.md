@@ -50,3 +50,4 @@ draw.io version to the diagrams.net viewer.
 | 41 | [sequence-pages-and-reorder](41-sequence-pages-and-reorder.md) | Sequence | Paged lists, My orders, one-tap reorder |
 | 42 | [sequence-staff-and-settings](42-sequence-staff-and-settings.md) | Sequence | Staff account changes and store settings |
 | 43 | [use-case-new-screens](43-use-case-new-screens.md) | Use case | My orders, Overview, Staff, Store settings |
+| 44 | [sequence-ingredient-prices](44-sequence-ingredient-prices.md) | Sequence | Ingredient list and entering a new price |
