@@ -13,6 +13,7 @@ export function ThemeSwitch({ label }: { label: string }) {
     <Button
       variant="outline"
       size="icon"
+      className="sm:w-16"
       aria-label={label}
       title={label}
       onClick={() =>
