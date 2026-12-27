@@ -13,7 +13,7 @@ permissions: {}
 jobs:
   sweep:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - name: Call the sweep endpoint
         env:
@@ -23,9 +23,10 @@ jobs:
             echo "JOB_SECRET is not set; nothing to do."
             exit 0
           fi
-          # A sleeping Render server needs up to a minute to wake: wait and retry.
+          # A sleeping Render server answers 502 at once while it wakes, which can take about a minute:
+          # keep retrying for two minutes. Running the sweep twice is harmless.
           curl --fail-with-body --silent --show-error \
-            --max-time 90 --retry 2 --retry-delay 10 --retry-all-errors \
+            --max-time 90 --retry 8 --retry-delay 15 --retry-all-errors \
             --request POST \
             --header "Authorization: Bearer ${JOB_SECRET}" \
             https://scorns-api-zqc3.onrender.com/internal/jobs/sweep
