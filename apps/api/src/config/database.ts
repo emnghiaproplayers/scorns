@@ -16,6 +16,7 @@ import { createDeliveryRepository } from '../repositories/delivery-repository';
 import { createIngredientRepository } from '../repositories/ingredient-repository';
 import { createOrderRepository } from '../repositories/order-repository';
 import { createPaymentRepository } from '../repositories/payment-repository';
+import { createRecipeRepository } from '../repositories/recipe-repository';
 import { createShippingRepository } from '../repositories/shipping-repository';
 import { createStaffRepository } from '../repositories/staff-repository';
 import { createStoreRepository } from '../repositories/store-repository';
@@ -29,6 +30,7 @@ import { createIngredientService } from '../services/ingredient-service';
 import { createHoldSweep, createOrderService } from '../services/order-service';
 import { createOvenService } from '../services/oven-service';
 import { createPaymentWebhook } from '../services/payment-service';
+import { createRecipeService } from '../services/recipe-service';
 import { createShippingService } from '../services/shipping-service';
 import { createStaffService } from '../services/staff-service';
 import { createStoreService } from '../services/store-service';
@@ -138,6 +140,9 @@ export const dashboard: ApiSources['dashboard'] = prisma
   ? createDashboardService(createDashboardRepository(prisma))
   : undefined;
 
+export const recipes: ApiSources['recipes'] = prisma
+  ? createRecipeService(createRecipeRepository(prisma))
+  : undefined;
 export const ingredients: ApiSources['ingredients'] = prisma
   ? createIngredientService(createIngredientRepository(prisma))
   : undefined;

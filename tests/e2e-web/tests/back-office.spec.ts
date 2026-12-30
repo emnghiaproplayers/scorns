@@ -1,6 +1,13 @@
 import { randomBytes } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { cleanOffice, createOffice, findInList, signInStaff } from './helpers';
+import {
+  cleanBaker,
+  cleanOffice,
+  createBaker,
+  createOffice,
+  findInList,
+  signInStaff,
+} from './helpers';
 
 // Same needs as the guest checkout test. It makes its own admin and staff, and removes them.
 let admin = { email: '', password: '' };
@@ -12,7 +19,10 @@ test.beforeAll(() => {
   admin = createOffice();
 });
 
-test.afterAll(() => cleanOffice());
+test.afterAll(() => {
+  cleanOffice();
+  cleanBaker();
+});
 
 test('the admin sees today, adds a staff account and locks it', async ({ page }) => {
   await signInStaff(page, admin);
@@ -75,4 +85,40 @@ test('the admin prices a new ingredient and then re-prices it', async ({ page })
 
   await row.getByRole('button', { name: 'Lịch sử giá' }).click();
   await expect(dialog.getByTestId('price-row')).toHaveCount(2);
+});
+
+test('the admin writes a recipe and a baker reads it without prices', async ({ page, browser }) => {
+  await signInStaff(page, admin);
+  await page.goto('/admin/ingredients');
+  const ingredient = `Thử nguyên liệu công thức ${Date.now() % 100_000}`;
+  await page.getByRole('button', { name: 'Thêm nguyên liệu' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Tên tiếng Việt').fill(ingredient);
+  await dialog.getByLabel('Tên tiếng Anh').fill(`Test ${ingredient}`);
+  await dialog.getByLabel('Giá cả gói').fill('250000');
+  await dialog.getByLabel('Gói chứa').fill('1000');
+  await dialog.getByRole('button', { name: 'Tạo nguyên liệu' }).click();
+  await expect(dialog).toBeHidden({ timeout: 30_000 });
+
+  // A product nobody has written a recipe for, so nothing real is overwritten.
+  await page.goto('/admin/recipes');
+  const write = page.getByRole('link', { name: 'Tạo công thức' }).first();
+  await write.click();
+  await expect(page).toHaveURL(/\/admin\/recipes\/./);
+  const address = new URL(page.url()).pathname;
+  await page.getByLabel('Sản lượng mỗi mẻ').fill('24');
+  await page.getByLabel('Chọn nguyên liệu để thêm').selectOption({ label: `${ingredient} (g)` });
+  await page.getByRole('button', { name: 'Thêm dòng' }).click();
+  await page.getByLabel(`Lượng ${ingredient}`).fill('500');
+  await page.getByRole('button', { name: 'Lưu công thức' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Đã lưu' })).toBeVisible();
+  await expect(page.getByTestId('recipe-line')).toContainText('250 ₫/g');
+
+  const context = await browser.newContext();
+  const kitchen = await context.newPage();
+  await signInStaff(kitchen, createBaker());
+  await kitchen.goto(address);
+  await expect(kitchen.getByTestId('recipe-line')).toContainText('500 g');
+  await expect(kitchen.getByRole('main')).not.toContainText('₫');
+  await context.close();
 });

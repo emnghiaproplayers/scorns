@@ -224,6 +224,7 @@ model Product {
   reheatGuides ReheatGuide[]
   bakeBatches  BakeBatch[]
   orderItems   OrderItem[]
+  recipe       Recipe?
 
   @@index([categoryId])
   @@map("product")
@@ -530,7 +531,8 @@ model Ingredient {
   createdAt DateTime       @default(now()) @map("created_at")
   updatedAt DateTime       @updatedAt @map("updated_at")
 
-  prices IngredientPrice[]
+  prices      IngredientPrice[]
+  recipeItems RecipeItem[]
 
   @@map("ingredient")
 }
@@ -552,4 +554,38 @@ model IngredientPrice {
   @@index([ingredientId, effectiveFrom, createdAt])
   @@index([createdById])
   @@map("ingredient_price")
+}
+
+/// What one oven batch of a product is made of. Shared by all stores, like the catalogue.
+model Recipe {
+  id               String   @id @default(cuid())
+  productId        String   @unique @map("product_id")
+  /// How many sellable pieces one batch makes.
+  yieldQty         Int      @map("yield_qty")
+  packagingCostVnd Int      @map("packaging_cost_vnd")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  product Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  items   RecipeItem[]
+
+  @@map("recipe")
+}
+
+model RecipeItem {
+  id           String @id @default(cuid())
+  recipeId     String @map("recipe_id")
+  ingredientId String @map("ingredient_id")
+  /// Per batch, counted in the ingredient's unit.
+  quantity     Int
+  wastePercent Int    @default(0) @map("waste_percent")
+  /// The order the admin listed the lines in.
+  position     Int    @default(0)
+
+  recipe     Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  @@unique([recipeId, ingredientId])
+  @@index([ingredientId])
+  @@map("recipe_item")
 }

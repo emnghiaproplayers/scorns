@@ -26,6 +26,7 @@ export type AppDependencies = Pick<
   | 'staff'
   | 'dashboard'
   | 'ingredients'
+  | 'recipes'
   | 'currentUser'
   | 'updateProfile'
 > & {
@@ -56,6 +57,7 @@ export function createApp({
   staff,
   dashboard,
   ingredients,
+  recipes,
   currentUser,
   updateProfile,
   authHandler,
@@ -142,6 +144,9 @@ export function createApp({
   // Planning the oven is for the people who bake: the admin and bakers.
   const bakers = requireRole(currentUser, ['ADMIN', 'BAKER']);
   for (const path of ['/admin/bakes', '/admin/bakes/*']) app.use(path, bakers);
+  // Bakers read recipes; only the admin writes them.
+  for (const path of ['/admin/recipes', '/admin/recipes/*']) app.use(path, bakers);
+  app.on('PUT', '/admin/recipes/*', adminOnly);
   // The order board is for the counter and the admin.
   const counter = requireRole(currentUser, ['ADMIN', 'COUNTER_STAFF']);
   for (const path of ['/admin/orders', '/admin/orders/*']) app.use(path, counter);
@@ -173,6 +178,7 @@ export function createApp({
       staff,
       dashboard,
       ingredients,
+      recipes,
       currentUser,
       updateProfile,
       otpInbox: devTools?.otpInbox,

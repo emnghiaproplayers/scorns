@@ -51,3 +51,4 @@ draw.io version to the diagrams.net viewer.
 | 42 | [sequence-staff-and-settings](42-sequence-staff-and-settings.md) | Sequence | Staff account changes and store settings |
 | 43 | [use-case-new-screens](43-use-case-new-screens.md) | Use case | My orders, Overview, Staff, Store settings |
 | 44 | [sequence-ingredient-prices](44-sequence-ingredient-prices.md) | Sequence | Ingredient list and entering a new price |
+| 45 | [sequence-recipes](45-sequence-recipes.md) | Sequence | Writing a recipe and what a baker is sent |

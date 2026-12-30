@@ -89,6 +89,16 @@ import {
 } from './orders';
 import { type PageQuery, pageQuerySchema } from './pages';
 import {
+  type Recipe,
+  type RecipeInput,
+  type RecipeList,
+  type RecipeQuery,
+  recipeInputSchema,
+  recipeListSchema,
+  recipeQuerySchema,
+  recipeSchema,
+} from './recipes';
+import {
   assignShipperSchema,
   type DeliveryBoard,
   type DeliveryJob,
@@ -199,6 +209,12 @@ export type ApiSources = {
     rename: (id: string, input: IngredientRename) => Promise<Ingredient>;
     addPrice: (actorId: string, id: string, input: PriceInput) => Promise<Ingredient>;
     history: (id: string, query: PageQuery) => Promise<PriceHistory>;
+  };
+  /** Recipes. `withCosts` is false for bakers, who see amounts but no money. */
+  recipes?: {
+    list: (query: RecipeQuery) => Promise<RecipeList>;
+    get: (productId: string, withCosts: boolean) => Promise<Recipe>;
+    save: (actorId: string, productId: string, input: RecipeInput) => Promise<Recipe>;
   };
   /** The admin's numbers for today. */
   dashboard?: (actor: Me) => Promise<Dashboard>;
@@ -705,6 +721,37 @@ const dashboardRoute = createRoute({
   },
 });
 
+const recipeResponses = {
+  ...adminErrors,
+  503: json(errorSchema, 'No database is configured'),
+};
+const oneRecipe = { ...recipeResponses, 404: json(errorSchema, 'No such product') };
+const productParam = z.object({ productId: z.string().min(1) });
+const recipesRoute = createRoute({
+  method: 'get',
+  path: '/admin/recipes',
+  tags: ['Costing'],
+  request: { query: recipeQuerySchema },
+  responses: {
+    200: json(recipeListSchema, 'Products and whether they have a recipe'),
+    ...recipeResponses,
+  },
+});
+const recipeRoute = createRoute({
+  method: 'get',
+  path: '/admin/recipes/{productId}',
+  tags: ['Costing'],
+  request: { params: productParam },
+  responses: { 200: json(recipeSchema, 'The recipe; bakers get no money in it'), ...oneRecipe },
+});
+const saveRecipeRoute = createRoute({
+  method: 'put',
+  path: '/admin/recipes/{productId}',
+  tags: ['Costing'],
+  request: { params: productParam, body: body(recipeInputSchema) },
+  responses: { 200: json(recipeSchema, 'The saved recipe'), ...oneRecipe },
+});
+
 const ingredientResponses = {
   ...adminErrors,
   503: json(errorSchema, 'No database is configured'),
@@ -780,6 +827,7 @@ export function createRoutes({
   staff,
   dashboard,
   ingredients,
+  recipes,
 }: ApiSources) {
   const app = new OpenAPIHono({
     // Invalid input never reaches a handler.
@@ -1047,6 +1095,27 @@ export function createRoutes({
       const { id } = context.req.valid('param');
       return ingredients
         ? context.json(await ingredients.addPrice(user.id, id, context.req.valid('json')), 201)
+        : context.json(unavailable, 503);
+    })
+    .openapi(recipesRoute, async (context) =>
+      recipes
+        ? context.json(await recipes.list(context.req.valid('query')), 200)
+        : context.json(unavailable, 503),
+    )
+    .openapi(recipeRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      const { productId } = context.req.valid('param');
+      return recipes
+        ? context.json(await recipes.get(productId, user.role === 'ADMIN'), 200)
+        : context.json(unavailable, 503);
+    })
+    .openapi(saveRecipeRoute, async (context) => {
+      const user = await currentUser(context.req.raw.headers);
+      if (!user) return context.json(notSignedIn, 401);
+      const { productId } = context.req.valid('param');
+      return recipes
+        ? context.json(await recipes.save(user.id, productId, context.req.valid('json')), 200)
         : context.json(unavailable, 503);
     })
     .openapi(ovenRoute, async (context) => {

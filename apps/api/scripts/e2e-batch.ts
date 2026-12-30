@@ -64,6 +64,15 @@ if (action === 'baker') {
     (row) => row.id,
   );
   await prisma.auditLog.deleteMany({ where: { entity: 'ingredient', entityId: { in: ids } } });
+  // Recipes written with a test ingredient go first: they would keep it from being removed.
+  const recipes = await prisma.recipe.findMany({
+    where: { items: { some: { ingredientId: { in: ids } } } },
+    select: { id: true, productId: true },
+  });
+  await prisma.auditLog.deleteMany({
+    where: { entity: 'recipe', entityId: { in: recipes.map((row) => row.productId) } },
+  });
+  await prisma.recipe.deleteMany({ where: { id: { in: recipes.map((row) => row.id) } } });
   await prisma.ingredient.deleteMany({ where: { id: { in: ids } } });
   await prisma.user.deleteMany({
     where: { OR: [{ email: OFFICE_EMAIL }, { email: { startsWith: STAFF_PREFIX } }] },

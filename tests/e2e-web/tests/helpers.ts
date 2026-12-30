@@ -58,6 +58,9 @@ export const cleanAdmin = () => script('clean-admin');
 export const createOffice = (): { email: string; password: string } => lastJson(script('office'));
 export const cleanOffice = () => script('clean-office');
 
+export const createBaker = (): { email: string; password: string } => lastJson(script('baker'));
+export const cleanBaker = () => script('clean-baker');
+
 /**
  * Turns pages until the row is on screen. The development database keeps older rows, so a new one
  * may not be on the first page.

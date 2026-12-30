@@ -132,7 +132,8 @@
     "ovenTabs": "Oven pages",
     "staff": "Staff",
     "settings": "Settings",
-    "ingredients": "Ingredients"
+    "ingredients": "Ingredients",
+    "recipes": "Recipes"
   },
   "profile": {
     "welcomeTitle": "Welcome to Scorns",
@@ -935,6 +936,42 @@
     },
     "problem": {
       "other": "That did not work. Please try again."
+    }
+  },
+  "recipes": {
+    "title": "Recipes",
+    "loading": "Loading…",
+    "search": "Search products",
+    "none": "No product matches.",
+    "missing": "No recipe yet",
+    "open": "Open",
+    "write": "Write recipe",
+    "pieces": "{count, plural, one {# piece} other {# pieces}}",
+    "lines": "{count, plural, one {# ingredient} other {# ingredients}}",
+    "makes": "One batch makes {count, plural, one {# piece} other {# pieces}}",
+    "notYet": "This product has no recipe yet.",
+    "yield": "Yield per batch (pieces)",
+    "packaging": "Packaging per piece (₫)",
+    "empty": "Pick an ingredient below to add the first line.",
+    "pick": "Pick an ingredient to add",
+    "addLine": "Add line",
+    "quantityOf": "Amount of {name}",
+    "wasteOf": "Waste of {name}",
+    "removeLine": "Remove {name}",
+    "save": "Save recipe",
+    "saved": "Recipe saved.",
+    "problem": {
+      "other": "Something went wrong, please try again."
+    },
+    "head": {
+      "product": "Product",
+      "yield": "Yield per batch",
+      "count": "Ingredients",
+      "actions": "Actions",
+      "ingredient": "Ingredient",
+      "quantity": "Per batch",
+      "waste": "Waste",
+      "unitPrice": "Unit price"
     }
   }
 }

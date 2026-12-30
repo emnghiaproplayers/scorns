@@ -2514,10 +2514,10 @@
         <mxCell id="24" parent="3" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=1;fillColor=#ffffff;strokeColor=inherit;strokeWidth=1;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" vertex="1">
           <mxGeometry height="43" width="433" y="215" as="geometry" />
         </mxCell>
-        <mxCell id="25" parent="24" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="Int" vertex="1">
+        <mxCell id="25" parent="24" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="DateTime" vertex="1">
           <mxGeometry height="43" width="67" as="geometry" />
         </mxCell>
-        <mxCell id="26" parent="24" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="version" vertex="1">
+        <mxCell id="26" parent="24" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="updatedAt" vertex="1">
           <mxGeometry height="43" width="154" x="67" as="geometry" />
         </mxCell>
         <mxCell id="27" parent="24" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="" vertex="1">
@@ -2579,7 +2579,7 @@
         <mxCell id="45" parent="29" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=1;fillColor=#F1F1FF;strokeColor=inherit;strokeWidth=1;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" vertex="1">
           <mxGeometry height="43" width="420" y="172" as="geometry" />
         </mxCell>
-        <mxCell id="46" parent="45" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="Decimal" vertex="1">
+        <mxCell id="46" parent="45" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="Int" vertex="1">
           <mxGeometry height="43" width="82" as="geometry" />
         </mxCell>
         <mxCell id="47" parent="45" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="quantity" vertex="1">
@@ -2588,22 +2588,22 @@
         <mxCell id="48" parent="45" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="" vertex="1">
           <mxGeometry height="43" width="43" x="194" as="geometry" />
         </mxCell>
-        <mxCell id="49" parent="45" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="in base unit per batch" vertex="1">
+        <mxCell id="49" parent="45" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="per batch, ingredient unit" vertex="1">
           <mxGeometry height="43" width="183" x="237" as="geometry" />
         </mxCell>
         <mxCell id="50" parent="29" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=1;fillColor=#ffffff;strokeColor=inherit;strokeWidth=1;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" vertex="1">
           <mxGeometry height="43" width="420" y="215" as="geometry" />
         </mxCell>
-        <mxCell id="51" parent="50" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="Decimal" vertex="1">
+        <mxCell id="51" parent="50" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="Int" vertex="1">
           <mxGeometry height="43" width="82" as="geometry" />
         </mxCell>
-        <mxCell id="52" parent="50" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="wastePct" vertex="1">
+        <mxCell id="52" parent="50" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="wastePercent" vertex="1">
           <mxGeometry height="43" width="112" x="82" as="geometry" />
         </mxCell>
         <mxCell id="53" parent="50" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="" vertex="1">
           <mxGeometry height="43" width="43" x="194" as="geometry" />
         </mxCell>
-        <mxCell id="54" parent="50" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="" vertex="1">
+        <mxCell id="54" parent="50" style="shape=partialRectangle;connectable=0;fillColor=none;strokeColor=#8C5A35;strokeWidth=1;fontColor=#3B2A1E;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;top=1;left=1;bottom=1;right=1;align=left;spacingLeft=8;overflow=hidden;fontSize=16;" value="0 to 100" vertex="1">
           <mxGeometry height="43" width="183" x="237" as="geometry" />
         </mxCell>
         <UserObject label="Ingredient" mermaidId="n:Ingredient" mermaidBaseStyle="shape=table;startSize=43;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=1;fontSize=16;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;strokeWidth=1;align=center;resizeLast=1;html=1;fillColor=#F6EEDC;strokeColor=#8C5A35;fontColor=#3B2A1E;" mermaidBaseValue="Ingredient" id="55">

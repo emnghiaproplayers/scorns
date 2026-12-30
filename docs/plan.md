@@ -626,7 +626,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 
 - [x] **4.1 Nguyên liệu + lịch sử giá** (A08)
   - Kiểm tra: nhập giá bơ mới thì có dòng `IngredientPrice` mới; giá trên 1 g được tính đúng (unit test).
-- [ ] **4.2 Công thức** (A09)
+- [x] **4.2 Công thức** (A09)
   - Kiểm tra: tạo công thức croissant (sản lượng 24/mẻ) gồm 8 nguyên liệu; BAKER xem được nhưng không thấy cột giá.
 - [ ] **4.3 Bộ máy tính giá vốn** (`packages/domain/costing`)
   - Kiểm tra: ≥ 15 unit test với số liệu tính tay (gồm hao hụt, bao bì, làm tròn); độ phủ ≥ 95%.
