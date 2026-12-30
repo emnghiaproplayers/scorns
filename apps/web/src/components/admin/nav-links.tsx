@@ -3,6 +3,7 @@
 import type { UserRole } from '@scorns/shared/auth';
 import {
   Bike,
+  BookOpen,
   CalendarClock,
   ChefHat,
   Croissant,
@@ -28,6 +29,7 @@ type Place = {
     | 'bakes'
     | 'products'
     | 'ingredients'
+    | 'recipes'
     | 'staff'
     | 'settings'
     | 'shipperPages';
@@ -42,6 +44,7 @@ const PLACES: Place[] = [
   { href: '/admin/delivery', key: 'delivery', icon: Truck, roles: ['ADMIN', 'COUNTER_STAFF'] },
   { href: '/admin/kitchen', key: 'kitchen', icon: ChefHat, roles: ['ADMIN', 'BAKER'] },
   { href: '/admin/bakes', key: 'bakes', icon: CalendarClock, roles: ['ADMIN', 'BAKER'] },
+  { href: '/admin/recipes', key: 'recipes', icon: BookOpen, roles: ['ADMIN', 'BAKER'] },
   { href: '/admin/products', key: 'products', icon: Croissant, roles: ['ADMIN'] },
   { href: '/admin/ingredients', key: 'ingredients', icon: Wheat, roles: ['ADMIN'] },
   { href: '/admin/staff', key: 'staff', icon: Users, roles: ['ADMIN'] },

@@ -8,6 +8,7 @@ import {
   ingredients,
   products,
   reheatGuides,
+  sampleRecipe,
   storeSettings,
 } from './seed-data';
 
@@ -105,5 +106,22 @@ const counts = {
   products: await prisma.product.count(),
   reheatGuides: await prisma.reheatGuide.count(),
 };
+// A sample recipe, only while there is none at all and every ingredient it names still exists.
+if ((await prisma.recipe.count()) === 0) {
+  const product = await prisma.product.findUnique({ where: { slug: sampleRecipe.productSlug } });
+  const stock = await prisma.ingredient.findMany({ select: { id: true, name: true } });
+  const idByName = new Map(stock.map((row) => [(row.name as { en: string }).en, row.id]));
+  const items = sampleRecipe.items.flatMap(([name, quantity, wastePercent], position) => {
+    const ingredientId = idByName.get(name);
+    return ingredientId ? [{ ingredientId, quantity, wastePercent, position }] : [];
+  });
+  if (product && items.length === sampleRecipe.items.length) {
+    const { yieldQty, packagingCostVnd } = sampleRecipe;
+    await prisma.recipe.create({
+      data: { productId: product.id, yieldQty, packagingCostVnd, items: { create: items } },
+    });
+  }
+}
+
 await prisma.$disconnect();
 console.log('Seed complete', counts);

@@ -4,6 +4,7 @@
 export type PackPrice = { packPriceVnd: number; packSize: number };
 
 export const INGREDIENT_PRICE_CHANGED = 'INGREDIENT_PRICE_CHANGED';
+export const RECIPE_SAVED = 'RECIPE_SAVED';
 
 /** VND for one base unit. May have a fraction, for example 0.5 VND. */
 export function unitCost({ packPriceVnd, packSize }: PackPrice): number {

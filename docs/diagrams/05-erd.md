@@ -257,14 +257,14 @@ erDiagram
     String productId FK, UK
     Int yieldQty "pieces per batch"
     Int packagingCostVnd "per piece"
-    Int version
+    DateTime updatedAt
   }
   RecipeItem {
     String id PK
     String recipeId FK
     String ingredientId FK
-    Decimal quantity "in base unit per batch"
-    Decimal wastePct
+    Int quantity "per batch, in the ingredient's unit"
+    Int wastePercent "0 to 100"
   }
   Ingredient {
     String id PK

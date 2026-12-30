@@ -132,7 +132,8 @@
     "ovenTabs": "Các trang lò nướng",
     "staff": "Nhân viên",
     "settings": "Cài đặt",
-    "ingredients": "Nguyên liệu"
+    "ingredients": "Nguyên liệu",
+    "recipes": "Công thức"
   },
   "profile": {
     "welcomeTitle": "Chào mừng đến Scorns",
@@ -935,6 +936,42 @@
     },
     "problem": {
       "other": "Chưa làm được. Bạn thử lại nhé."
+    }
+  },
+  "recipes": {
+    "title": "Công thức",
+    "loading": "Đang tải…",
+    "search": "Tìm bánh",
+    "none": "Không có bánh nào khớp.",
+    "missing": "Chưa có công thức",
+    "open": "Mở",
+    "write": "Tạo công thức",
+    "pieces": "{count} cái",
+    "lines": "{count} nguyên liệu",
+    "makes": "Một mẻ ra {count} cái",
+    "notYet": "Bánh này chưa có công thức.",
+    "yield": "Sản lượng mỗi mẻ (cái)",
+    "packaging": "Bao bì mỗi cái (₫)",
+    "empty": "Chọn nguyên liệu bên dưới để thêm dòng đầu tiên.",
+    "pick": "Chọn nguyên liệu để thêm",
+    "addLine": "Thêm dòng",
+    "quantityOf": "Lượng {name}",
+    "wasteOf": "Hao hụt {name}",
+    "removeLine": "Bỏ {name}",
+    "save": "Lưu công thức",
+    "saved": "Đã lưu công thức.",
+    "problem": {
+      "other": "Có lỗi xảy ra, hãy thử lại."
+    },
+    "head": {
+      "product": "Bánh",
+      "yield": "Sản lượng mỗi mẻ",
+      "count": "Nguyên liệu",
+      "actions": "Thao tác",
+      "ingredient": "Nguyên liệu",
+      "quantity": "Lượng mỗi mẻ",
+      "waste": "Hao hụt",
+      "unitPrice": "Giá 1 đơn vị"
     }
   }
 }

@@ -12,6 +12,13 @@ import {
   priceHistorySchema,
 } from '@scorns/shared/ingredients';
 import {
+  RECIPES_PER_PAGE,
+  type RecipeInput,
+  type RecipeList,
+  recipeListSchema,
+  recipeSchema,
+} from '@scorns/shared/recipes';
+import {
   type NewStaff,
   type StaffList,
   type StaffUpdate,
@@ -86,3 +93,27 @@ export const fetchPrices = async (id: string, page: number): Promise<PriceHistor
   priceHistorySchema.parse(
     await call(`${ingredientPath(id)}/prices?page=${page}&pageSize=${PRICES_PER_PAGE}`),
   );
+
+/** Every ingredient, for picking recipe lines. */
+export const fetchAllIngredients = async (locale: string): Promise<IngredientList> =>
+  ingredientListSchema.parse(await call(`/admin/ingredients?locale=${locale}`));
+
+export const fetchRecipes = async (query: {
+  page: number;
+  q: string;
+  locale: string;
+}): Promise<RecipeList> => {
+  const params = new URLSearchParams({
+    page: String(query.page),
+    pageSize: String(RECIPES_PER_PAGE),
+    locale: query.locale,
+    ...(query.q ? { q: query.q } : {}),
+  });
+  return recipeListSchema.parse(await call(`/admin/recipes?${params}`));
+};
+
+export const fetchRecipe = async (productId: string) =>
+  recipeSchema.parse(await call(`/admin/recipes/${encodeURIComponent(productId)}`));
+
+export const saveRecipe = async (productId: string, input: RecipeInput) =>
+  recipeSchema.parse(await call(`/admin/recipes/${encodeURIComponent(productId)}`, 'PUT', input));

@@ -18,6 +18,23 @@ export const ingredients = [
   ['Vani', 'Vanilla', 'ML', 85_000, 100],
 ] as const;
 
+/** A sample recipe with made-up amounts: [ingredient's English name, amount per batch, waste %]. */
+export const sampleRecipe = {
+  productSlug: 'butter-croissant',
+  yieldQty: 24,
+  packagingCostVnd: 1500,
+  items: [
+    ['T55 flour', 1000, 2],
+    ['Unsalted butter', 500, 3],
+    ['Fresh milk', 500, 2],
+    ['Sugar', 120, 0],
+    ['Salt', 20, 0],
+    ['Dry yeast', 15, 0],
+    ['Eggs', 2, 0],
+    ['Vanilla', 5, 0],
+  ],
+} as const;
+
 export const branch = {
   slug: 'da-nang',
   name: 'Scorns Da Nang',
