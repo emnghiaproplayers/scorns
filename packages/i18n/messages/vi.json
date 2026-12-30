@@ -133,7 +133,8 @@
     "staff": "Nhân viên",
     "settings": "Cài đặt",
     "ingredients": "Nguyên liệu",
-    "recipes": "Công thức"
+    "recipes": "Công thức",
+    "costing": "Giá vốn"
   },
   "profile": {
     "welcomeTitle": "Chào mừng đến Scorns",
@@ -839,7 +840,9 @@
       "product": "Bánh",
       "state": "Trạng thái",
       "left": "Còn"
-    }
+    },
+    "lowMargin": "{count} bánh đang lãi dưới {threshold}%.",
+    "seeCosting": "Xem giá vốn"
   },
   "staff": {
     "title": "Nhân viên",
@@ -972,6 +975,34 @@
       "quantity": "Lượng mỗi mẻ",
       "waste": "Hao hụt",
       "unitPrice": "Giá 1 đơn vị"
+    }
+  },
+  "costing": {
+    "title": "Giá vốn và biên lãi",
+    "loading": "Đang tải…",
+    "failed": "Không tải được số liệu.",
+    "warnBelow": "Cảnh báo khi lãi dưới {threshold}%.",
+    "low": "dưới {threshold}%",
+    "whatIf": "Giả sử giá thay đổi",
+    "ingredient": "Nguyên liệu",
+    "change": "Thay đổi: {percent}%",
+    "reset": "Đặt lại",
+    "notSaved": "Chỉ để xem thử, không lưu vào giá.",
+    "none": "Chưa có bánh nào có công thức.",
+    "withoutRecipe": "{count} bánh chưa có công thức nên chưa tính được.",
+    "toRecipes": "Xem công thức",
+    "unit": {
+      "G": "g",
+      "ML": "ml",
+      "PCS": "cái"
+    },
+    "head": {
+      "product": "Bánh",
+      "cost": "Giá vốn 1 cái",
+      "price": "Giá bán",
+      "margin": "Lãi gộp",
+      "after": "Lãi nếu đổi giá",
+      "suggested": "Giá bán gợi ý"
     }
   }
 }

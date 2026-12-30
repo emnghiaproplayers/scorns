@@ -1,3 +1,4 @@
+import { type Costing, costingSchema } from '@scorns/shared/costing';
 import { type Dashboard, dashboardSchema } from '@scorns/shared/dashboard';
 import {
   INGREDIENTS_PER_PAGE,
@@ -48,6 +49,9 @@ export const STAFF_PER_PAGE = 10;
 
 export const fetchDashboard = async (): Promise<Dashboard> =>
   dashboardSchema.parse(await call('/admin/dashboard'));
+
+export const fetchCosting = async (): Promise<Costing> =>
+  costingSchema.parse(await call('/admin/costing'));
 
 export const fetchStaff = async (page: number): Promise<StaffList> =>
   staffListSchema.parse(await call(`/admin/staff?page=${page}&pageSize=${STAFF_PER_PAGE}`));

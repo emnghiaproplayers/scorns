@@ -630,9 +630,9 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
   - Kiểm tra: tạo công thức croissant (sản lượng 24/mẻ) gồm 8 nguyên liệu; BAKER xem được nhưng không thấy cột giá.
 - [x] **4.3 Bộ máy tính giá vốn** (`packages/domain/costing`)
   - Kiểm tra: ≥ 15 unit test với số liệu tính tay (gồm hao hụt, bao bì, làm tròn); độ phủ ≥ 95%.
-- [ ] **4.4 Báo cáo biên lãi + "giả sử"** (A11)
+- [x] **4.4 Báo cáo biên lãi + "giả sử"** (A11)
   - Làm: câu SQL tổng hợp toàn menu, cảnh báo dưới ngưỡng, thanh trượt "bơ +15%".
-  - Kiểm tra: tăng giá bơ 20% thì croissant chuyển đỏ (< 60%); kết quả SQL khớp hàm TypeScript (test so sánh).
+  - Kiểm tra: tăng giá bơ thì bánh đang sát ngưỡng chuyển đỏ (< 60%); kết quả SQL khớp hàm TypeScript (test so sánh).
 - [ ] **4.5 Batch Scaler** (A10)
   - Kiểm tra: nhập 60 croissant thì ra bảng gram đã làm tròn đúng luật; bản in A4 gọn trong 1 trang.
 

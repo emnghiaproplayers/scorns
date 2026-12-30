@@ -133,7 +133,8 @@
     "staff": "Staff",
     "settings": "Settings",
     "ingredients": "Ingredients",
-    "recipes": "Recipes"
+    "recipes": "Recipes",
+    "costing": "Costing"
   },
   "profile": {
     "welcomeTitle": "Welcome to Scorns",
@@ -839,7 +840,9 @@
       "product": "Bake",
       "state": "Status",
       "left": "Left"
-    }
+    },
+    "lowMargin": "{count, plural, one {# product has} other {# products have}} a margin below {threshold}%.",
+    "seeCosting": "See costing"
   },
   "staff": {
     "title": "Staff",
@@ -972,6 +975,34 @@
       "quantity": "Per batch",
       "waste": "Waste",
       "unitPrice": "Unit price"
+    }
+  },
+  "costing": {
+    "title": "Cost and margin",
+    "loading": "Loading…",
+    "failed": "Could not load the numbers.",
+    "warnBelow": "Warns when the margin is below {threshold}%.",
+    "low": "below {threshold}%",
+    "whatIf": "What if a price changed?",
+    "ingredient": "Ingredient",
+    "change": "Change: {percent}%",
+    "reset": "Reset",
+    "notSaved": "A preview only; no price is saved.",
+    "none": "No product has a recipe yet.",
+    "withoutRecipe": "{count, plural, one {# product has} other {# products have}} no recipe yet, so no cost.",
+    "toRecipes": "See recipes",
+    "unit": {
+      "G": "g",
+      "ML": "ml",
+      "PCS": "pc"
+    },
+    "head": {
+      "product": "Product",
+      "cost": "Cost per piece",
+      "price": "Price",
+      "margin": "Gross margin",
+      "after": "Margin after change",
+      "suggested": "Suggested price"
     }
   }
 }

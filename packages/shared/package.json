@@ -21,7 +21,8 @@
     "./staff": "./src/staff.ts",
     "./dashboard": "./src/dashboard.ts",
     "./ingredients": "./src/ingredients.ts",
-    "./recipes": "./src/recipes.ts"
+    "./recipes": "./src/recipes.ts",
+    "./costing": "./src/costing.ts"
   },
   "scripts": {
     "typecheck": "tsc"

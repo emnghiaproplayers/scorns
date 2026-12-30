@@ -1,13 +1,15 @@
 'use client';
 
+import { grossMargin, isLowMargin, MARGIN_WARNING_PERCENT } from '@scorns/domain/costing';
 import { formatVnd } from '@scorns/domain/money';
 import { formatVnTime } from '@scorns/domain/time';
 import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { LoadingBlock } from '@/components/ui/skeleton';
 import { Table, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { fetchDashboard } from '@/services/back-office';
+import { fetchCosting, fetchDashboard } from '@/services/back-office';
 
 const STATUSES = ['PAID', 'PREPARING', 'READY', 'OUT_FOR_DELIVERY', 'DONE'] as const;
 const card = 'rounded-xl border bg-card p-4 shadow-soft';
@@ -24,6 +26,11 @@ export function Dashboard() {
     refetchInterval: 30_000,
     retry: false,
   });
+
+  const costing = useQuery({ queryKey: ['admin', 'costing'], queryFn: fetchCosting, retry: false });
+  const thin = (costing.data?.items ?? []).filter((item) =>
+    isLowMargin(grossMargin(item.priceVnd, item.unitCostVnd), MARGIN_WARNING_PERCENT),
+  ).length;
 
   if (today.isPending) return <LoadingBlock label={t('loading')} />;
   if (today.isError) return <p className="text-destructive">{t('failed')}</p>;
@@ -54,6 +61,14 @@ export function Dashboard() {
           </li>
         ))}
       </ul>
+      {thin > 0 && (
+        <p className={`${card} text-destructive`}>
+          {t('lowMargin', { count: thin, threshold: MARGIN_WARNING_PERCENT })}{' '}
+          <Link href="/admin/costing" className="underline">
+            {t('seeCosting')}
+          </Link>
+        </p>
+      )}
       <div className="grid items-start gap-4 lg:grid-cols-[2fr_3fr]">
         <section className={`${card} flex flex-col gap-3`} aria-labelledby="by-status">
           <h2 id="by-status" className="text-2xl">

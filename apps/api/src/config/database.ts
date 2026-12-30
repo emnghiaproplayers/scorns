@@ -11,6 +11,7 @@ import { createAdminCatalogRepository } from '../repositories/admin-catalog-repo
 import { createAdminOrderRepository } from '../repositories/admin-order-repository';
 import { createBakeRepository } from '../repositories/bake-repository';
 import { createCatalogRepository } from '../repositories/catalog-repository';
+import { createCostingRepository } from '../repositories/costing-repository';
 import { createDashboardRepository } from '../repositories/dashboard-repository';
 import { createDeliveryRepository } from '../repositories/delivery-repository';
 import { createIngredientRepository } from '../repositories/ingredient-repository';
@@ -24,6 +25,7 @@ import { createAdminCatalogService } from '../services/admin-catalog-service';
 import { createAdminOrderService } from '../services/admin-order-service';
 import { createBakeService } from '../services/bake-service';
 import { createCatalogService } from '../services/catalog-service';
+import { createCostingService } from '../services/costing-service';
 import { createDashboardService } from '../services/dashboard-service';
 import { createDeliveryService } from '../services/delivery-service';
 import { createIngredientService } from '../services/ingredient-service';
@@ -138,6 +140,10 @@ export const staffService = (createAccount: Parameters<typeof createStaffService
 
 export const dashboard: ApiSources['dashboard'] = prisma
   ? createDashboardService(createDashboardRepository(prisma))
+  : undefined;
+
+export const costing: ApiSources['costing'] = prisma
+  ? createCostingService(createCostingRepository(prisma))
   : undefined;
 
 export const recipes: ApiSources['recipes'] = prisma

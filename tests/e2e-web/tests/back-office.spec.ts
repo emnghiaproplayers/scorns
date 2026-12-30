@@ -114,6 +114,13 @@ test('the admin writes a recipe and a baker reads it without prices', async ({ p
   await expect(page.getByRole('status').filter({ hasText: 'Đã lưu' })).toBeVisible();
   await expect(page.getByTestId('recipe-line')).toContainText('250 ₫/g');
 
+  // The margin report picks the new recipe up, and a what-if changes nothing but the screen.
+  await page.goto('/admin/costing');
+  await expect(page.getByTestId('costing-row').first()).toBeVisible();
+  await page.getByLabel('Nguyên liệu').selectOption({ label: `${ingredient} (250 ₫/g)` });
+  await page.getByRole('slider').fill('40');
+  await expect(page.getByRole('columnheader', { name: 'Lãi nếu đổi giá' })).toBeVisible();
+
   const context = await browser.newContext();
   const kitchen = await context.newPage();
   await signInStaff(kitchen, createBaker());

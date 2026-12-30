@@ -80,6 +80,9 @@ export function grossMargin(priceVnd: number, unitCostVnd: number): number {
   return ((priceVnd - unitCostVnd) * 100) / priceVnd;
 }
 
+/** The menu warns below this margin. */
+export const MARGIN_WARNING_PERCENT = 60;
+
 /** A margin exactly on the threshold is fine; only below it is a warning. */
 export const isLowMargin = (marginPercent: number, thresholdPercent: number) =>
   marginPercent < thresholdPercent;
