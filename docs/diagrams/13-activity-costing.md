@@ -45,11 +45,11 @@ classDiagram
     +roundToDong() int
   }
   class CostingService {
-    +unitCost(ingredientPack) Decimal
-    +batchCost(recipe, unitCosts) Decimal
-    +pieceCost(recipe, unitCosts) int
-    +margin(priceVnd, pieceCost) number
-    +suggestedPrice(pieceCost, targetMargin) int
+    +unitCost(packPrice) number
+    +recipeCost(recipe, prices) RecipeCost
+    +raisePrice(prices, ingredientId, percent) PriceList
+    +grossMargin(priceVnd, unitCostVnd) number
+    +suggestedPrice(unitCostVnd, targetMargin) int
   }
   class BatchScaler {
     +scale(recipe, targetQty) ScaledLine[]

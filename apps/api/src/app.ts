@@ -25,6 +25,7 @@ export type AppDependencies = Pick<
   | 'store'
   | 'staff'
   | 'dashboard'
+  | 'costing'
   | 'ingredients'
   | 'recipes'
   | 'currentUser'
@@ -56,6 +57,7 @@ export function createApp({
   store,
   staff,
   dashboard,
+  costing,
   ingredients,
   recipes,
   currentUser,
@@ -136,6 +138,7 @@ export function createApp({
     '/admin/staff',
     '/admin/staff/*',
     '/admin/dashboard',
+    '/admin/costing',
     '/admin/ingredients',
     '/admin/ingredients/*',
   ]) {
@@ -177,6 +180,7 @@ export function createApp({
       store,
       staff,
       dashboard,
+      costing,
       ingredients,
       recipes,
       currentUser,

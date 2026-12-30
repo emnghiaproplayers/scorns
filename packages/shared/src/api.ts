@@ -41,6 +41,7 @@ import {
   type UploadSignature,
   uploadSignatureSchema,
 } from './catalog';
+import { type Costing, costingSchema } from './costing';
 import { type Dashboard, dashboardSchema } from './dashboard';
 import {
   type DeliveryArea,
@@ -218,6 +219,8 @@ export type ApiSources = {
   };
   /** The admin's numbers for today. */
   dashboard?: (actor: Me) => Promise<Dashboard>;
+  /** The margin report. */
+  costing?: () => Promise<Costing>;
 };
 
 const errorSchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
@@ -721,6 +724,17 @@ const dashboardRoute = createRoute({
   },
 });
 
+const costingRoute = createRoute({
+  method: 'get',
+  path: '/admin/costing',
+  tags: ['Costing'],
+  responses: {
+    200: json(costingSchema, 'Cost per piece of every product with a recipe, lowest margin first'),
+    ...adminErrors,
+    503: json(errorSchema, 'No database is configured'),
+  },
+});
+
 const recipeResponses = {
   ...adminErrors,
   503: json(errorSchema, 'No database is configured'),
@@ -826,6 +840,7 @@ export function createRoutes({
   store,
   staff,
   dashboard,
+  costing,
   ingredients,
   recipes,
 }: ApiSources) {
@@ -1097,6 +1112,9 @@ export function createRoutes({
         ? context.json(await ingredients.addPrice(user.id, id, context.req.valid('json')), 201)
         : context.json(unavailable, 503);
     })
+    .openapi(costingRoute, async (context) =>
+      costing ? context.json(await costing(), 200) : context.json(unavailable, 503),
+    )
     .openapi(recipesRoute, async (context) =>
       recipes
         ? context.json(await recipes.list(context.req.valid('query')), 200)
