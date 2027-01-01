@@ -105,3 +105,39 @@ export function raisePrice(prices: PriceList, ingredientId: string, percent: num
     packPriceVnd: (price.packPriceVnd * (100 + percent)) / 100,
   });
 }
+
+export type IngredientUnit = 'G' | 'ML' | 'PCS';
+
+/**
+ * An amount somebody can weigh: whole grams and millilitres, half ones below ten, and whole eggs
+ * rounded up. Never rounds an ingredient away to nothing.
+ */
+export function roundQuantity(quantity: number, unit: IngredientUnit): number {
+  if (!(quantity > 0)) throw new RangeError('An amount must be above zero');
+  if (unit === 'PCS') return Math.ceil(quantity);
+  if (quantity >= 10) return Math.round(quantity);
+  return Math.max(0.5, Math.round(quantity * 2) / 2);
+}
+
+/**
+ * The weighing table for a number of pieces other than one batch. Waste is not added: it is part of
+ * the cost of a batch, not of what goes on the scale.
+ */
+export function scaleRecipe<T extends { quantity: number; unit: IngredientUnit }>(
+  recipe: { yieldQty: number; items: T[] },
+  wanted: number,
+): (T & { scaled: number })[] {
+  if (!(recipe.yieldQty > 0)) throw new RangeError('A batch must make at least one piece');
+  if (!(Number.isInteger(wanted) && wanted > 0)) {
+    throw new RangeError('The number of pieces must be a whole number above zero');
+  }
+  // Multiplied before divided, so whole results stay exact.
+  return recipe.items.map((item) => ({
+    ...item,
+    scaled: roundQuantity((item.quantity * wanted) / recipe.yieldQty, item.unit),
+  }));
+}
+
+/** Grams and millilitres added together, for the baker to check the bowl; pieces are left out. */
+export const doughWeight = (lines: { scaled: number; unit: IngredientUnit }[]) =>
+  lines.reduce((sum, line) => (line.unit === 'PCS' ? sum : sum + line.scaled), 0);

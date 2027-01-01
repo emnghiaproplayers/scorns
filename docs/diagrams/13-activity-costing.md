@@ -52,14 +52,15 @@ classDiagram
     +suggestedPrice(unitCostVnd, targetMargin) int
   }
   class BatchScaler {
-    +scale(recipe, targetQty) ScaledLine[]
+    +scaleRecipe(recipe, wanted) ScaledLine[]
+    +doughWeight(lines) number
     +roundQuantity(qty, unit) number
   }
   class ScaledLine {
     +ingredientName
     +unit
-    +baseQty
-    +scaledQty
+    +quantity
+    +scaled
   }
   CostingService ..> Money
   BatchScaler ..> ScaledLine

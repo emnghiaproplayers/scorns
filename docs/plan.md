@@ -633,7 +633,7 @@ Gantt: `docs/diagrams/19-roadmap-gantt.md`. Ước lượng: khoảng 30 ngày l
 - [x] **4.4 Báo cáo biên lãi + "giả sử"** (A11)
   - Làm: câu SQL tổng hợp toàn menu, cảnh báo dưới ngưỡng, thanh trượt "bơ +15%".
   - Kiểm tra: tăng giá bơ thì bánh đang sát ngưỡng chuyển đỏ (< 60%); kết quả SQL khớp hàm TypeScript (test so sánh).
-- [ ] **4.5 Batch Scaler** (A10)
+- [x] **4.5 Batch Scaler** (A10)
   - Kiểm tra: nhập 60 croissant thì ra bảng gram đã làm tròn đúng luật; bản in A4 gọn trong 1 trang.
 
 ### Giai đoạn 5: Tích điểm và đổi thưởng (Tuần 4–5)

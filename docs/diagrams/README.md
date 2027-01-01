@@ -53,3 +53,4 @@ draw.io version to the diagrams.net viewer.
 | 44 | [sequence-ingredient-prices](44-sequence-ingredient-prices.md) | Sequence | Ingredient list and entering a new price |
 | 45 | [sequence-recipes](45-sequence-recipes.md) | Sequence | Writing a recipe and what a baker is sent |
 | 46 | [sequence-margin-report](46-sequence-margin-report.md) | Sequence | The menu-wide margin report and what-if |
+| 47 | [sequence-batch-scaler](47-sequence-batch-scaler.md) | Sequence | Weighing table for any number of pieces, and printing it |
