@@ -1004,5 +1004,21 @@
       "after": "Lãi nếu đổi giá",
       "suggested": "Giá bán gợi ý"
     }
+  },
+  "scaler": {
+    "title": "Nhân mẻ",
+    "open": "Nhân mẻ",
+    "wanted": "Số bánh muốn nướng",
+    "batches": "{count} ({batches} mẻ)",
+    "factor": "Gấp {factor} lần mẻ chuẩn ({count} cái).",
+    "invalid": "Nhập số nguyên từ 1 đến {max}.",
+    "oneBatch": "1 mẻ ({count})",
+    "weigh": "Cần cân ({count})",
+    "done": "Đã cân",
+    "total": "Tổng khối lượng: khoảng {grams} g",
+    "totalNote": "(g và ml cộng chung, không tính đơn vị “cái”)",
+    "print": "In bảng cân",
+    "pieces": "{count} cái",
+    "printedOn": "In ngày {date}"
   }
 }

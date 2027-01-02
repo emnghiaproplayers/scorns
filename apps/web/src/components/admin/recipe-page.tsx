@@ -1,18 +1,20 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Scale } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { RecipeEditor } from '@/components/admin/recipe-editor';
 import { RECIPES_KEY } from '@/components/admin/recipe-list';
 import { RecipeView } from '@/components/admin/recipe-view';
+import { Button } from '@/components/ui/button';
 import { LoadingBlock } from '@/components/ui/skeleton';
 import { fetchAllIngredients, fetchRecipe } from '@/services/back-office';
 
 /** One product's recipe: a form for the admin, a plain list for bakers. */
 export function RecipePage({ productId, canEdit }: { productId: string; canEdit: boolean }) {
   const t = useTranslations('recipes');
+  const scaler = useTranslations('scaler');
   const locale = useLocale() as 'vi' | 'en';
   const recipe = useQuery({
     queryKey: [...RECIPES_KEY, 'one', productId],
@@ -40,7 +42,17 @@ export function RecipePage({ productId, canEdit }: { productId: string; canEdit:
           <ArrowLeft className="size-4" aria-hidden="true" />
           {t('title')}
         </Link>
-        <h1 className="text-4xl">{recipe.data?.name[locale] ?? t('title')}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-4xl">{recipe.data?.name[locale] ?? t('title')}</h1>
+          {recipe.data?.recipe && (
+            <Button variant="outline" asChild>
+              <Link href={`/admin/recipes/${productId}/scale`}>
+                <Scale aria-hidden="true" />
+                {scaler('open')}
+              </Link>
+            </Button>
+          )}
+        </div>
       </div>
       {failed ? (
         <p className="text-destructive">{t('problem.other')}</p>

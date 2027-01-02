@@ -127,5 +127,11 @@ test('the admin writes a recipe and a baker reads it without prices', async ({ p
   await kitchen.goto(address);
   await expect(kitchen.getByTestId('recipe-line')).toContainText('500 g');
   await expect(kitchen.getByRole('main')).not.toContainText('₫');
+
+  // 60 pieces of a 24-piece batch is two and a half times each amount.
+  await kitchen.getByRole('link', { name: 'Nhân mẻ' }).click();
+  await kitchen.getByLabel('Số bánh muốn nướng').fill('60');
+  await expect(kitchen.getByTestId('scale-line')).toContainText('1.250 g');
+  await expect(kitchen.getByRole('main')).not.toContainText('₫');
   await context.close();
 });

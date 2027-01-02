@@ -236,3 +236,11 @@
     transform: none !important;
   }
 }
+
+/* Paper is white, whatever theme the screen is in. */
+@media print {
+  html,
+  body {
+    background: white;
+  }
+}
